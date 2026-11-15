@@ -1,16 +1,49 @@
 {
   "auth": {
+    "brandName": "NIRDC",
+    "brandText": "National Initiative for Research & Development Commercialisation",
+    "welcomeBack": "Welcome Back",
+    "welcomeSubtext": "Sign in to access your research proposals, track applications, and connect with investors.",
+    "signIn": "Sign In",
+    "enterCredentials": "Enter your credentials to continue",
+    "email": "Email Address",
+    "password": "Password",
+    "forgotPassword": "Forgot Password?",
+    "signInButton": "Sign In",
+    "or": "OR",
+    "createAccount": "Create Account",
+    "verifyAccount": "Verify Account",
+    "backToLogin": "Already have an account? Sign in",
     "register": {
+      "joinNirdc": "Accelerate Innovation",
+      "joinText": "Join the premier platform connecting Sri Lankan researchers with visionary investors to commercialize high-impact R&D projects.",
+      "createAccount": "Create Account",
+      "fillDetails": "Enter your professional details to access the portal.",
       "firstName": "First Name",
       "lastName": "Last Name",
       "designation": "Designation",
       "institution": "Institution",
       "selectCountry": "Select Country",
-      "mobilePlaceholder": "Mobile Number *",
       "emailAddress": "Email Address",
-      "selectExpertise": "Select Areas of Expertise *",
-      "password": "Password",
+      "mobilePlaceholder": "Mobile Number *",
+      "mobileHelper": "Used for account verification and project updates.",
       "confirmPassword": "Confirm Password"
+    },
+    "verify": {
+      "title": "Verify Account",
+      "subtitle": "Enter the OTP sent to your email",
+      "almostThere": "Almost There!",
+      "almostText": "Complete your account verification by entering the code we sent to your email address.",
+      "emailOtp": "Email OTP",
+      "didntReceive": "Didn't Receive OTP?",
+      "verifyButton": "Verify Account"
+    },
+    "resend": {
+      "title": "Resend OTP",
+      "subtitle": "Enter your email address to receive a new OTP",
+      "needNewCode": "Need a New Code?",
+      "needNewText": "We'll send a fresh OTP to your registered email and mobile number.",
+      "resendButton": "Resend OTP"
     }
   },
   "reviewerRegistration": {
@@ -358,61 +391,17 @@
     "presidentialWebsite": "Presidential Secretariat Website"
   },
   "proposal": {
-    "submitNewProposal": "SUBMIT NEW PROPOSAL",
-    "viewMyProposals": "VIEW MY PROPOSALS"
+    "titleLine1": "Manage Your",
+    "titleLine2": "Proposals",
+    "subtitle": "Choose whether to submit a new application or track your existing submissions.",
+    "submitNewProposal": "Submit New Proposal",
+    "viewMyProposals": "View My Proposals"
   },
   "notFound": {
     "title": "Page Not Found",
     "description": "The page you're looking for doesn't exist or has been moved. Please check the URL or navigate back to the homepage.",
     "backToHome": "Back to Home",
     "goBack": "Go Back"
-  },
-  "auth": {
-    "brandName": "NIRDC",
-    "brandText": "National Initiative for Research & Development Commercialisation",
-    "welcomeBack": "Welcome Back",
-    "welcomeSubtext": "Sign in to access your research proposals, track applications, and connect with investors.",
-    "signIn": "Sign In",
-    "enterCredentials": "Enter your credentials to continue",
-    "email": "Email Address",
-    "password": "Password",
-    "forgotPassword": "Forgot Password?",
-    "signInButton": "Sign In",
-    "or": "OR",
-    "createAccount": "Create Account",
-    "verifyAccount": "Verify Account",
-    "backToLogin": "Already have an account? Sign in",
-    "register": {
-      "joinNirdc": "Accelerate Innovation",
-      "joinText": "Join the premier platform connecting Sri Lankan researchers with visionary investors to commercialize high-impact R&D projects.",
-      "createAccount": "Create Account",
-      "fillDetails": "Enter your professional details to access the portal.",
-      "firstName": "First Name",
-      "lastName": "Last Name",
-      "designation": "Designation",
-      "institution": "Institution",
-      "selectCountry": "Select Country",
-      "emailAddress": "Email Address",
-      "mobilePlaceholder": "Mobile Number *",
-      "mobileHelper": "Used for account verification and project updates.",
-      "confirmPassword": "Confirm Password"
-    },
-    "verify": {
-      "title": "Verify Account",
-      "subtitle": "Enter the OTP sent to your email",
-      "almostThere": "Almost There!",
-      "almostText": "Complete your account verification by entering the code we sent to your email address.",
-      "emailOtp": "Email OTP",
-      "didntReceive": "Didn't Receive OTP?",
-      "verifyButton": "Verify Account"
-    },
-    "resend": {
-      "title": "Resend OTP",
-      "subtitle": "Enter your email address to receive a new OTP",
-      "needNewCode": "Need a New Code?",
-      "needNewText": "We'll send a fresh OTP to your registered email and mobile number.",
-      "resendButton": "Resend OTP"
-    }
   },
   "welcome": {
     "title": "Upload Your CV/Resume",
@@ -527,5 +516,453 @@
     "send": "Send Message",
     "success": "Your message has been received. We will get back to you soon!",
     "backHome": "Back to Home"
+  },
+  "formsV2": {
+    "common": {
+      "backToSelection": "Back to Application Categories",
+      "backToProposals": "Back to Proposals Portal",
+      "stepProgressLabel": "Step {{current}} of {{total}}",
+      "statusCurrent": "Current",
+      "statusCompleted": "Completed",
+      "statusLocked": "Locked",
+      "previous": "Previous Step",
+      "nextStep": "Save & Continue",
+      "submitApplication": "Submit Application",
+      "submitting": "Submitting Application...",
+      "validationHeader": "Please complete the required fields in this step before proceeding:",
+      "submissionFailed": "Submission failed. Please review your details and try again.",
+      "submissionComplete": "Submission Complete",
+      "thankYouTitle": "Application Submitted Successfully",
+      "thankYouMessage": "Your application has been recorded with the National Initiative for Research and Development Commercialisation (NIRDC). Please keep your reference ID below for future inquiries.",
+      "applicationReferenceId": "Application Reference ID",
+      "submitAnother": "Submit Another Application",
+      "inputLanguageToggle": "Field input language",
+      "fileAttached": "Attached",
+      "remove": "Remove",
+      "filesSelectedCount": "{{count}} file(s) attached",
+      "selectOption": "-- Select an option --",
+      "yes": "Yes",
+      "no": "No",
+      "currencyLKR": "LKR (Sri Lankan Rupees)",
+      "currencyUSD": "USD (US Dollars)",
+      "providedCheckbox": "Provided / Confirmed",
+      "validationRequired": "{{field}} is required.",
+      "validationEmail": "{{field}} must be a valid email address.",
+      "validationSelectAtLeastOne": "Please select at least one option for {{field}}.",
+      "validationAgreeTerms": "You must agree to the declaration terms before submitting.",
+      "validationConfirmSignature": "Please confirm all required declarations and approvals."
+    },
+    "portal": {
+      "badge": "NIRDC Application Portal",
+      "heading": "Select an Application Stream",
+      "subheading": "Choose the application pathway that matches your current Research & Development, investor matching, or problem-solving needs.",
+      "startApplication": "Start Application",
+      "legacyNote": "Looking for sector-specific legacy questionnaires?",
+      "openLegacy": "Open Legacy Questionnaire Flow",
+      "cards": {
+        "rnd50m": {
+          "title": "Application for financial assistance up to 50 million LKR (Category 1 and 2)"
+        },
+        "comm500m": {
+          "title": "Application for financial assistance up to 500 million LKR (Category 3)"
+        },
+        "investorMatching": {
+          "title": "Application for investor-researcher matching"
+        },
+        "problemSolving": {
+          "title": "Application for problem solving (administration, legal, regulatory, etc.)"
+        }
+      },
+      "headingLine1": "Select an",
+      "headingLine2": "Application"
+    },
+    "commercialization": {
+      "pageTitle": "Commercialisation Application",
+      "pageSubtitle": "Complete each step accurately to submit your Research & Development Commercialisation Application.",
+      "steps": {
+        "step1": {
+          "title": "Project & Institution Details",
+          "description": "Section A1: Provide project overview, institution details, and key officers."
+        },
+        "step2": {
+          "title": "TRL Readiness & Document Checklist",
+          "description": "Sections B & C: Confirm minimum TRL 6+ qualifications and verify available supporting documents."
+        },
+        "step3": {
+          "title": "Financial Provisions & Milestones",
+          "description": "Sections D & E: Enter total project financial estimates and planned tranche-by-tranche disbursements."
+        },
+        "step4": {
+          "title": "Required Documents & Declarations",
+          "description": "Section F & Attachments: Attach supporting documents and complete investigator and institutional approvals."
+        }
+      },
+      "sections": {
+        "projectOverview": "Project Overview",
+        "institutionDetails": "Applying Institution & Registration Details",
+        "institutionNature": "Nature of Applying Institution",
+        "principalInvestigator": "Principal Investigator Details",
+        "coordinatingOfficer": "Application Coordinating Officer Details",
+        "trlQualifications": "Section B: TRL & Minimum Qualifications",
+        "checklistTechnical": "Section C1: Technical & Scientific Merit Checklist",
+        "checklistCommercial": "Section C2: Commercialisation & Market Potential Checklist",
+        "checklistFinancial": "Section C3: Bank Confirmation & Financial Documents Checklist",
+        "checklistLegal": "Section C4: Legal & Regulatory Compliance Checklist",
+        "financialSummary": "Section D: Financial Provisions Summary (LKR)",
+        "milestonePlan": "Section E: Milestone Disbursement Plan",
+        "requiredDocuments": "Required Document Uploads",
+        "piDeclaration": "Section F1: Principal Investigator Declaration",
+        "headApproval": "Section F2: Head of Institution Approval"
+      },
+      "fields": {
+        "projectName": "Project Name",
+        "briefDescriptionOfInnovation": "Brief Description of Innovation",
+        "applyingInstitutionName": "Applying Institution Name",
+        "institutionAddress": "Institution Address",
+        "isGovernmentInstitution": "Government Institution",
+        "isUniversityOrHigherEd": "University or Higher Education Institute",
+        "isResearchInstitution": "Research Institution",
+        "isPrivateCompany": "Private Company",
+        "isStartup": "Startup Enterprise",
+        "isOther": "Other Institution Type",
+        "otherDescription": "Specify Other Institution Type",
+        "businessRegistrationNumber": "Business Registration Number",
+        "taxIdentificationNumber": "Tax Identification Number (TIN)",
+        "projectImplementationLocation": "Project Implementation Location",
+        "officerName": "Full Name",
+        "officerDesignation": "Designation / Position",
+        "telephoneNumber": "Telephone Number",
+        "emailAddress": "Email Address",
+        "rndMethodologyFollowed": "Proper R&D methodology was followed during research",
+        "prototypeCreatedAndTested": "Working prototype has been created and tested",
+        "pilotProjectSuccessfullyCompleted": "Pilot project has been successfully completed",
+        "projectIsTrl6OrHigher": "Project has reached Technology Readiness Level (TRL) 6 or higher",
+        "detailedProjectProposal": "Detailed Project Proposal",
+        "proofOfConceptData": "Proof of Concept (PoC) Data",
+        "freedomToOperate": "Freedom to Operate (FTO) Analysis",
+        "cvsAndSkillsOfTeam": "CVs & Skills Profile of Research Team",
+        "technicalSpecsAndDiagrams": "Technical Specifications & Diagrams",
+        "researchResultsAndCertificates": "Research Results & Validation Certificates",
+        "businessAndCommercializationPlan": "Business & Commercialisation Plan",
+        "marketAnalysis": "Market Analysis Report",
+        "scalingRoadmap": "Commercial Scaling Roadmap",
+        "bankConfirmation": "Bank Account Confirmation Letter",
+        "financialStatementsAndETF_EPF": "Financial Statements & ETF / EPF Records",
+        "budgetBreakdown": "Detailed Budget Breakdown",
+        "threeQuotationsForCapEx": "Three Competitive Quotations for Capital Expenditure (CapEx)",
+        "fiveYearFinancialProjections": "Five-Year Financial Projections",
+        "coFundingEvidence": "Evidence of Co-Funding / Partner Contributions",
+        "institutionalRegistrationDocs": "Institutional Registration Documents",
+        "certifiedOrganizationalStructureAndTIN": "Certified Organizational Structure & TIN Certificate",
+        "regulatoryPathwayAndApproval": "Regulatory Pathway & Statutory Approvals",
+        "declarationsOfComplianceAndRights": "Declarations of Compliance & Intellectual Property Rights",
+        "utilityBillsLeaseDeedSurvey": "Utility Bills, Lease Agreement, Deed & Survey Plan",
+        "totalEstimatedProjectCost": "Total Estimated Project Cost (LKR)",
+        "expectedFinancialProvisionFromNIRDC": "Expected Financial Provision from NIRDC (LKR)",
+        "provisionsFromOtherSources": "Financial Provisions from Other Sources (LKR)",
+        "applicantInstitutionContribution": "Applicant Institution Contribution (LKR)",
+        "trancheNumber": "Tranche Label / Number (e.g., Tranche 01)",
+        "expectedFundPercentage": "Expected Fund Percentage (%)",
+        "maximumAmount": "Maximum Disbursement Amount (LKR)",
+        "milestonesAndExpectedKPIs": "Key Milestones & Expected KPIs",
+        "addTranche": "Add Disbursement Tranche",
+        "removeTranche": "Remove Tranche",
+        "documentTypeLabel": "Document Title / Category",
+        "documentFileLabel": "Upload Document File",
+        "addDocument": "Add Document",
+        "removeDocument": "Remove Document",
+        "piSignedConfirm": "Confirmed & Signed by Principal Investigator",
+        "headSignedConfirm": "Approved, Signed & Officially Sealed by Head of Institution",
+        "dateSigned": "Date Signed"
+      }
+    },
+    "investorMatching": {
+      "pageTitle": "Investor Matching Application",
+      "pageSubtitle": "Submit your venture profile, technology readiness details, capital structure, and market projections for investor matchmaking.",
+      "steps": {
+        "step1": {
+          "title": "Applicant & Founder Profile",
+          "description": "Enter enterprise details, primary contact information, and founders / technical leads."
+        },
+        "step2": {
+          "title": "Technology & IP Overview",
+          "description": "Describe the R&D technology, target industry sector, TRL level, and IP protection."
+        },
+        "step3": {
+          "title": "Investment Proposal & Fund Use",
+          "description": "Specify target investors, capital requirements, equity / investment structure, and fund allocation."
+        },
+        "step4": {
+          "title": "Market Opportunity & Traction",
+          "description": "Outline competitive advantage, geographic markets, revenue projections, and current traction."
+        },
+        "step5": {
+          "title": "Attachments & Signatory Declaration",
+          "description": "Upload supporting due-diligence files and complete the authorized signatory declaration."
+        }
+      },
+      "sections": {
+        "enterpriseInfo": "Enterprise Profile",
+        "foundersProfile": "Key Founders & Technical Leads Profile",
+        "technologyDetails": "Technology & Sector Classification",
+        "ipAndTrl": "Readiness Level & Intellectual Property",
+        "investorTargeting": "Target Investor & Investment Structure",
+        "capitalRequirement": "Capital & Valuation Requirement",
+        "fundUtilization": "Proposed Fund Utilization Breakdown (%)",
+        "valueProposition": "Value Proposition & Commercial Traction",
+        "marketProjections": "Market Size & Financial Projections",
+        "attachmentsSection": "Supporting Documents",
+        "declarationSection": "Authorized Signatory Declaration"
+      },
+      "fields": {
+        "enterpriseName": "Enterprise / Venture Name",
+        "enterpriseType": "Enterprise Classification",
+        "incorporationDate": "Date of Incorporation",
+        "businessRegistrationNumber": "Business Registration Number",
+        "keyContactPersonNameAndDesignation": "Key Contact Person Name & Designation",
+        "officialAddress": "Official Registered Address",
+        "emailAndPhone": "Contact Email & Telephone Number",
+        "founderName": "Founder / Lead Name",
+        "founderDesignation": "Designation / Role",
+        "founderQualifications": "Academic & Professional Qualifications",
+        "addFounder": "Add Founder / Tech Lead",
+        "removeFounder": "Remove",
+        "rdTechnologyName": "R&D Technology / Product Name",
+        "targetSectorIndustry": "Target Sector / Industry",
+        "otherSectorIndustry": "Specify Other Sector / Industry",
+        "currentTechReadinessLevel": "Current Technology Readiness Level (TRL)",
+        "intellectualPropertyStatus": "Intellectual Property (IP) Status",
+        "ipRegistrationDetails": "IP Registration / Patent Reference Details",
+        "targetInvestorProfile": "Target Investor Profile",
+        "requestedCapitalAmount": "Requested Capital Amount",
+        "requestedCapitalCurrency": "Requested Capital Currency",
+        "valuationEquityOfferingPercentage": "Equity Offering / Stake (%)",
+        "valuationEquityOfferingAmount": "Enterprise Valuation / Offering Value",
+        "valuationEquityOfferingCurrency": "Valuation Currency",
+        "proposedInvestmentStructure": "Proposed Investment Structure",
+        "scalingManufacturingMachineryPercent": "Scaling, Manufacturing & Machinery (%)",
+        "localRegionalRegulatoryCompliancePercent": "Local & Regional Regulatory Compliance (%)",
+        "internationalPatentProtectionIpPercent": "International Patent Protection & IP (%)",
+        "marketEntryDistributionExportLogisticsPercent": "Market Entry, Distribution & Export Logistics (%)",
+        "workingCapitalTeamExpansionPercent": "Working Capital & Team Expansion (%)",
+        "fundUtilizationTotal": "Total Allocated Utilization",
+        "coreValuePrepositionAndCompetitiveAdvantage": "Core Value Proposition & Competitive Advantage",
+        "targetGeographicMarket": "Target Geographic Market(s)",
+        "tamSamMarketSizeUSD": "TAM / SAM Market Size (USD)",
+        "expectedRevenueYear1": "Expected Revenue — Year 1",
+        "expectedRevenueYear1Currency": "Year 1 Revenue Currency",
+        "expectedRevenueYear3": "Expected Revenue — Year 3",
+        "expectedRevenueYear3Currency": "Year 3 Revenue Currency",
+        "expectedExportRevenueAnnualUSD": "Expected Annual Export Revenue (USD)",
+        "expectedImportSubstitutionValue": "Expected Annual Import Substitution Value",
+        "expectedImportSubstitutionValueCurrency": "Import Substitution Currency",
+        "currentTractionAndCommercialValidation": "Current Traction & Commercial Validation",
+        "pitchDeck": "Investor Pitch Deck",
+        "comprehensiveBusinessPlan": "Comprehensive Business Plan",
+        "financialProjections3To5Years": "Financial Projections (3–5 Years)",
+        "ipEvidencePatentFiling": "IP Evidence / Patent Filing Documents",
+        "loisOffTakeAgreements": "Letters of Intent (LOIs) / Off-Take Agreements",
+        "companyRegistrationBoardResolution": "Company Registration & Board Resolution",
+        "authorizedSignatoryName": "Authorized Signatory Name",
+        "authorizedSignatoryDesignation": "Authorized Signatory Designation",
+        "signatureDate": "Date Signed",
+        "authorizedSignatorySignatureUrl": "Authorized Signatory Signature File (Image / PDF)",
+        "agreedToTerms": "I hereby declare that all information and attachments provided are true, accurate, and authorized for investor matchmaking evaluation by NIRDC."
+      },
+      "enums": {
+        "enterpriseType": {
+          "PRIVATE_LIMITED_COMPANY": "Private Limited Company",
+          "UNIVERSITY_RESEARCH_SPIN_OFF": "University / Research Spin-Off",
+          "EARLY_STAGE_STARTUP_LONE_INNOVATOR": "Early-Stage Startup / Lone Innovator",
+          "JOINT_VENTURE_ESTABLISHED_ENTERPRISE": "Joint Venture / Established Enterprise"
+        },
+        "targetSectorIndustry": {
+          "MEDICAL_DEVICES_HEALTH_BIO_TECH": "Medical Devices, Health & Biotechnology",
+          "AGRI_BIO_FOOD_TECH_PLANT_EXTRACTS": "Agri-Bio, Food Technology & Plant Extracts",
+          "CLEAN_ENERGY_ENVIRONMENT_SUSTAINABILITY": "Clean Energy, Environment & Sustainability",
+          "ADVANCED_MATERIALS_CHEMICAL_TECH": "Advanced Materials & Chemical Technology",
+          "ELECTRONICS_ICT_INDUSTRIAL_AUTOMATION": "Electronics, ICT & Industrial Automation",
+          "OTHER": "Other Sector"
+        },
+        "currentTechReadinessLevel": {
+          "TRL_5_SYSTEM_PROTOTYPE_VALIDATED": "TRL 5 — System / Prototype Validated in Relevant Environment",
+          "TRL_6_PROTOTYPE_DEMONSTRATED_IN_RELEVANT_ENVIRONMENT": "TRL 6 — Prototype Demonstrated in Operational Environment",
+          "TRL_7_PRE_COMMERCIAL_PILOT_FULL_SCALE_PROTOTYPE": "TRL 7 — Pre-Commercial Pilot / Full-Scale Prototype",
+          "TRL_8_9_COMMERCIAL_LAUNCH_READY_FOR_MARKET_ENTRY": "TRL 8–9 — Commercial Launch / Market-Ready System"
+        },
+        "intellectualPropertyStatus": {
+          "PATENT_GRANTED": "Patent Granted",
+          "PATENT_PENDING_FILED": "Patent Pending / Application Filed",
+          "TRADE_SECRET": "Trade Secret / Proprietary Know-How",
+          "TECH_TRANSFER_LICENSING_AGREEMENT_IN_PLACE": "Technology Transfer / Licensing Agreement in Place"
+        },
+        "targetInvestorProfile": {
+          "LOCAL_STRATEGIC_INSTITUTIONAL_INVESTOR": "Local Strategic / Institutional Investor",
+          "FOREIGN_FDI_INTERNATIONAL_VENTURE_CAPITAL": "Foreign FDI / International Venture Capital",
+          "ANGEL_INVESTOR_HNWI_NETWORK": "Angel Investor / HNWI Network",
+          "JOINT_VENTURE_CONTRACT_MANUFACTURING_PARTNER": "Joint Venture / Contract Manufacturing Partner",
+          "TECH_TRANSFER_INTERNATIONAL_LICENSING_PARTNER": "Technology Transfer / International Licensing Partner"
+        },
+        "proposedInvestmentStructure": {
+          "DIRECT_EQUITY_PURCHASE_STAKE_SALE": "Direct Equity Purchase / Stake Sale",
+          "CONVERTIBLE_NOTE_SAFE": "Convertible Note / SAFE",
+          "JOINT_VENTURE_BOT": "Joint Venture / Build-Operate-Transfer (BOT)",
+          "ROYALTY_LICENSING_FEE_AGREEMENT": "Royalty / Licensing Fee Agreement",
+          "CO_DEVELOPMENT_DISTRIBUTION_PARTNERSHIP": "Co-Development / Distribution Partnership"
+        },
+        "targetGeographicMarket": {
+          "LOCAL_SRI_LANKA": "Local (Sri Lanka)",
+          "REGIONAL_SOUTH_ASIA": "Regional (South Asia)",
+          "GLOBAL": "Global Market"
+        }
+      }
+    },
+    "rnd": {
+      "pageTitle": "R&D Commercialisation Funding Application",
+      "pageSubtitle": "Complete all four stages sequentially to submit your Research & Development application (Category 01 or Category 02).",
+      "steps": {
+        "step1": {
+          "title": "Project Details & Personnel",
+          "description": "Select project category, institution classification, and key contact officers."
+        },
+        "step2": {
+          "title": "Technical Documents & Prototypes",
+          "description": "Upload and confirm technical specifications, research data, IP, and prototype media."
+        },
+        "step3": {
+          "title": "Financial & Marketing Documents",
+          "description": "Attach financial statements, tax/statutory records, CRIB, and property agreements."
+        },
+        "step4": {
+          "title": "Financial Summary & Declarations",
+          "description": "Provide cost breakdown, NIRDC funding request, and institutional signatory approvals."
+        }
+      },
+      "sections": {
+        "projectClassification": "Project Classification & Overview",
+        "institutionInfo": "Applying Institution Details",
+        "principalInvestigator": "Principal Investigator",
+        "coordinatingOfficer": "Application Coordinating Officer",
+        "technicalDocs": "Technical & Scientific Documentation",
+        "prototypesMediaSection": "Prototypes Photos, Videos & Supporting Media",
+        "financialDocs": "Financial, Marketing & Statutory Documentation",
+        "financialSummary": "Project Financial Summary (LKR)",
+        "declarations": "Declarations & Official Signatures"
+      },
+      "fields": {
+        "projectCategory": "Application Funding Category",
+        "projectName": "Project Name",
+        "innovationDescription": "Description of Innovation",
+        "institutionName": "Institution / Organization Name",
+        "institutionAddress": "Institution Address",
+        "institutionType": "Institution Type",
+        "otherInstitutionType": "Specify Other Institution Type",
+        "businessRegistrationNumber": "Business Registration Number",
+        "taxIdentificationNumber": "Tax Identification Number (TIN)",
+        "implementationLocation": "Project Implementation Location",
+        "officerName": "Full Name",
+        "officerDesignation": "Designation",
+        "phone": "Telephone Number",
+        "email": "Email Address",
+        "totalEstimatedCost": "Total Estimated Project Cost (LKR)",
+        "requestedFundNIRDC": "Requested Fund Amount from NIRDC (LKR)",
+        "fundsFromOtherSources": "Funds from Other Sources (LKR)",
+        "applicantContribution": "Applicant Contribution (LKR)",
+        "piSignerName": "Principal Investigator Signatory Name",
+        "piSignatureDate": "Principal Investigator Signature Date",
+        "piSignatureFile": "Principal Investigator Signature Image / PDF",
+        "headOfInstituteSignerName": "Head of Institution Signatory Name",
+        "headOfInstituteSignatureDate": "Head of Institution Signature Date",
+        "headOfInstituteSignatureFile": "Head of Institution Signature Image / PDF",
+        "agreedToTerms": "I certify that all statements and uploaded records in this R&D funding application are accurate and comply with NIRDC guidelines."
+      },
+      "enums": {
+        "projectCategory": {
+          "CATEGORY_01": "Category 01 — Emerging / Institutional R&D Commercialisation",
+          "CATEGORY_02": "Category 02 — High-Scale / Industrial Commercialisation"
+        },
+        "institutionType": {
+          "GOVERNMENT": "Government Institution",
+          "UNIVERSITY": "University / Higher Education Institute",
+          "RESEARCH_INSTITUTE": "Research Institute",
+          "PRIVATE_COMPANY": "Private Company",
+          "STARTUP": "Startup Enterprise",
+          "OTHER": "Other Institution Type"
+        }
+      },
+      "technicalDocLabels": {
+        "innovationDescription": "Detailed Innovation Description Document",
+        "methodology": "Research & Development Methodology",
+        "qualifications": "Team Qualifications & CVs",
+        "commercializationPlan": "Commercialisation & Go-to-Market Plan",
+        "expenditurePlan": "Detailed Expenditure & Procurement Plan",
+        "milestonePlan": "Project Milestone & Implementation Plan",
+        "technicalSpecs": "Technical Specifications & Engineering Drawings",
+        "prototypesMedia": "Prototype Media Files (Photos / Videos / Diagrams)",
+        "legalDocuments": "Legal & Regulatory Clearances",
+        "validationReports": "Test & Validation Reports",
+        "researchData": "Primary Research Data & Experimental Results",
+        "patentsIP": "Patent Filings & Intellectual Property Documents",
+        "qualityStandards": "Quality Standards & Compliance Certificates"
+      },
+      "financialDocLabels": {
+        "marketingPlan": "Comprehensive Marketing Plan",
+        "profitAndLoss": "Profit & Loss Statements (Past 3 Years)",
+        "cashFlow": "Cash Flow Statements & Projections",
+        "balanceSheet": "Balance Sheet Statements",
+        "questionnaire": "Completed Financial Evaluation Questionnaire",
+        "businessRegistrationCert": "Business Registration Certificate",
+        "organizationalStructure": "Certified Organizational Structure Chart",
+        "taxDocs": "Tax Clearance & Inland Revenue Documents",
+        "cribReport": "Credit Information Bureau (CRIB) Report",
+        "auditedFinancials": "Audited Financial Statements",
+        "etfReports": "Employees' Trust Fund (ETF) Payment Records",
+        "epfReports": "Employees' Provident Fund (EPF) Payment Records",
+        "utilityBills": "Recent Utility Bills (Electricity / Water)",
+        "leaseAgreement": "Facility Lease / Tenancy Agreement",
+        "deedAndSurveyPlan": "Property Deed & Approved Survey Plan"
+      }
+    },
+    "problemSolving": {
+      "pageTitle": "Problem Solving Assistance Application",
+      "pageSubtitle": "Submit administrative, legal, regulatory, or operational issues faced while working with investors so NIRDC can assist in resolving bottlenecks.",
+      "steps": {
+        "step1": {
+          "title": "Applicant & Project Details",
+          "description": "Provide researcher, institution, and ongoing investor engagement details."
+        },
+        "step2": {
+          "title": "Problem Areas & Support Requested",
+          "description": "Identify the nature of the issue and describe the assistance required from NIRDC."
+        }
+      },
+      "sections": {
+        "applicantDetails": "Researcher & Institution Information",
+        "engagementDetails": "Project & Investor Engagement Information",
+        "problemCategories": "Nature of Problem / Bottleneck",
+        "issueDescription": "Problem Statement & Assistance Requested"
+      },
+      "fields": {
+        "applicantName": "Researcher / Applicant Full Name",
+        "institutionName": "Institution / Enterprise Name",
+        "email": "Email Address",
+        "phone": "Telephone Number",
+        "projectTitle": "Research / Commercialisation Project Title",
+        "investorName": "Engaged Investor / Partner Name (if applicable)",
+        "categories": "Select Applicable Problem Category(ies)",
+        "subject": "Short Subject / Issue Summary",
+        "detailedDescription": "Detailed Description of the Issue",
+        "requestedAssistance": "Expected Assistance / Facilitation from NIRDC"
+      },
+      "categories": {
+        "ADMINISTRATION": "Administration & Institutional Procedures",
+        "LEGAL": "Legal, Contracts & Agreement Matters",
+        "REGULATORY": "Regulatory, Licensing & Compliance Approvals",
+        "IP_RIGHTS": "Intellectual Property & Patent Disputes",
+        "COMMERCIALIZATION": "Commercialisation, Scaling & Investor Coordination",
+        "OTHER": "Other Commercialisation Hurdles"
+      },
+      "thankYouMessage": "Your problem-solving request has been submitted to NIRDC. Our facilitation team will review your case and contact you shortly."
+    }
   }
 }

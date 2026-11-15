@@ -1,16 +1,49 @@
 {
   "auth": {
+    "brandName": "NIRDC",
+    "brandText": "පර්යේෂණ සහ සංවර්ධන වාණිජකරණ ජාතික ප්‍රවේශය",
+    "welcomeBack": "නැවත සාදරයෙන් පිළිගනිමු",
+    "welcomeSubtext": "ඔබේ පර්යේෂණ යෝජනා වෙත ප්‍රවේශ වීමට, අයදුම්පත් නිරීක්ෂණය කිරීමට සහ ආයෝජකයින් සමඟ සම්බන්ධ වීමට ඇතුල් වන්න.",
+    "signIn": "ඇතුල් වන්න",
+    "enterCredentials": "ඉදිරියට යාමට ඔබේ පිවිසුම් තොරතුරු ඇතුළත් කරන්න",
+    "email": "විද්‍යුත් තැපෑල",
+    "password": "මුරපදය",
+    "forgotPassword": "මුරපදය අමතකද?",
+    "signInButton": "ඇතුල් වීම",
+    "or": "හෝ",
+    "createAccount": "නව ගිණුමක්",
+    "verifyAccount": "ගිණුම සත්‍යාපනය",
+    "backToLogin": "දැනටමත් ගිණුමක් තිබේද? ඇතුල් වන්න",
     "register": {
+      "joinNirdc": "නවෝත්පාදනය වේගවත් කරන්න",
+      "joinText": "ශ්‍රී ලංකික පර්යේෂකයින් සහ දැක්ම ඇති ආයෝජකයින් සම්බන්ධ කරන ප්‍රමුඛ වේදිකාවට එක්වී ඉහළ බලපෑමක් ඇති R&D ව්‍යාපෘති වාණිජකරණය කරන්න.",
+      "createAccount": "ගිණුම සාදන්න",
+      "fillDetails": "පෝර්ටලයට ප්‍රවේශ වීමට ඔබේ වෘත්තීය විස්තර ඇතුළත් කරන්න.",
       "firstName": "මුල් නම",
-      "lastName": "අවසන් නම",
+      "lastName": "අවසාන නම",
       "designation": "තනතුර",
       "institution": "ආයතනය",
       "selectCountry": "රට තෝරන්න",
-      "mobilePlaceholder": "ජංගම දුරකථන අංකය *",
       "emailAddress": "විද්‍යුත් තැපැල් ලිපිනය",
-      "selectExpertise": "විශේෂඥ ක්ෂේත්‍ර තෝරන්න *",
-      "password": "මුරපදය",
+      "mobilePlaceholder": "ජංගම දුරකථන අංකය *",
+      "mobileHelper": "ගිණුම සත්‍යාපනය සහ ව්‍යාපෘති යාවත්කාලීන කිරීම් සඳහා භාවිතා වේ.",
       "confirmPassword": "මුරපදය තහවුරු කරන්න"
+    },
+    "verify": {
+      "title": "ගිණුම සත්‍යාපනය කරන්න",
+      "subtitle": "ඔබේ විද්‍යුත් තැපෑලට යවන ලද OTP ඇතුළත් කරන්න",
+      "almostThere": "තවත් ටිකයි!",
+      "almostText": "අපි ඔබේ විද්‍යුත් තැපෑලට යවන ලද කේතය ඇතුළත් කර ඔබේ ගිණුම සත්‍යාපනය සම්පූර්ණ කරන්න.",
+      "emailOtp": "විද්‍යුත් තැපෑල OTP",
+      "didntReceive": "OTP ලැබුණේ නැද්ද?",
+      "verifyButton": "ගිණුම තහවුරු කරන්න"
+    },
+    "resend": {
+      "title": "OTP නැවත යවන්න",
+      "subtitle": "නව OTP එකක් ලබා ගැනීමට ඔබේ විද්‍යුත් තැපෑල ඇතුළත් කරන්න",
+      "needNewCode": "නව කේතයක් අවශ්‍යද?",
+      "needNewText": "ඔබේ ලියාපදිංචි විද්‍යුත් තැපෑලට සහ ජංගම දුරකථන අංකයට නව OTP එකක් යවනු ලැබේ.",
+      "resendButton": "OTP නැවත යවන්න"
     }
   },
   "reviewerRegistration": {
@@ -358,6 +391,9 @@
     "presidentialWebsite": "ජනාධිපති ලේකම් කාර්යාලයීය වෙබ් අඩවිය"
   },
   "proposal": {
+    "titleLine1": "ඔබගේ යෝජනා",
+    "titleLine2": "කළමනාකරණය කරන්න",
+    "subtitle": "නව අයදුම්පතක් ඉදිරිපත් කිරීමට හෝ ඔබගේ පවතින අයදුම්පත් පරීක්ෂා කිරීමට තෝරන්න.",
     "submitNewProposal": "නව යෝජනා ඉදිරිපත් කරන්න",
     "viewMyProposals": "මගේ යෝජනා බලන්න"
   },
@@ -366,53 +402,6 @@
     "description": "ඔබ සොයන පිටුව නොපවතී හෝ ගෙන ගොස් ඇත. කරුණාකර URL පරීක්ෂා කරන්න හෝ මුල් පිටුවට ආපසු යන්න.",
     "backToHome": "මුල් පිටුවට",
     "goBack": "ආපසු යන්න"
-  },
-  "auth": {
-    "brandName": "NIRDC",
-    "brandText": "පර්යේෂණ සහ සංවර්ධන වාණිජකරණ ජාතික ප්‍රවේශය",
-    "welcomeBack": "නැවත සාදරයෙන් පිළිගනිමු",
-    "welcomeSubtext": "ඔබේ පර්යේෂණ යෝජනා වෙත ප්‍රවේශ වීමට, අයදුම්පත් නිරීක්ෂණය කිරීමට සහ ආයෝජකයින් සමඟ සම්බන්ධ වීමට ඇතුල් වන්න.",
-    "signIn": "ඇතුල් වන්න",
-    "enterCredentials": "ඉදිරියට යාමට ඔබේ පිවිසුම් තොරතුරු ඇතුළත් කරන්න",
-    "email": "විද්‍යුත් තැපෑල",
-    "password": "මුරපදය",
-    "forgotPassword": "මුරපදය අමතකද?",
-    "signInButton": "ඇතුල් වීම",
-    "or": "හෝ",
-    "createAccount": "නව ගිණුමක්",
-    "verifyAccount": "ගිණුම සත්‍යාපනය",
-    "backToLogin": "දැනටමත් ගිණුමක් තිබේද? ඇතුල් වන්න",
-    "register": {
-      "joinNirdc": "නවෝත්පාදනය වේගවත් කරන්න",
-      "joinText": "ශ්‍රී ලංකික පර්යේෂකයින් සහ දැක්ම ඇති ආයෝජකයින් සම්බන්ධ කරන ප්‍රමුඛ වේදිකාවට එක්වී ඉහළ බලපෑමක් ඇති R&D ව්‍යාපෘති වාණිජකරණය කරන්න.",
-      "createAccount": "ගිණුම සාදන්න",
-      "fillDetails": "පෝර්ටලයට ප්‍රවේශ වීමට ඔබේ වෘත්තීය විස්තර ඇතුළත් කරන්න.",
-      "firstName": "මුල් නම",
-      "lastName": "අවසාන නම",
-      "designation": "තනතුර",
-      "institution": "ආයතනය",
-      "selectCountry": "රට තෝරන්න",
-      "emailAddress": "විද්‍යුත් තැපැල් ලිපිනය",
-      "mobilePlaceholder": "ජංගම දුරකථන අංකය *",
-      "mobileHelper": "ගිණුම සත්‍යාපනය සහ ව්‍යාපෘති යාවත්කාලීන කිරීම් සඳහා භාවිතා වේ.",
-      "confirmPassword": "මුරපදය තහවුරු කරන්න"
-    },
-    "verify": {
-      "title": "ගිණුම සත්‍යාපනය කරන්න",
-      "subtitle": "ඔබේ විද්‍යුත් තැපෑලට යවන ලද OTP ඇතුළත් කරන්න",
-      "almostThere": "තවත් ටිකයි!",
-      "almostText": "අපි ඔබේ විද්‍යුත් තැපෑලට යවන ලද කේතය ඇතුළත් කර ඔබේ ගිණුම සත්‍යාපනය සම්පූර්ණ කරන්න.",
-      "emailOtp": "විද්‍යුත් තැපෑල OTP",
-      "didntReceive": "OTP ලැබුණේ නැද්ද?",
-      "verifyButton": "ගිණුම තහවුරු කරන්න"
-    },
-    "resend": {
-      "title": "OTP නැවත යවන්න",
-      "subtitle": "නව OTP එකක් ලබා ගැනීමට ඔබේ විද්‍යුත් තැපෑල ඇතුළත් කරන්න",
-      "needNewCode": "නව කේතයක් අවශ්‍යද?",
-      "needNewText": "ඔබේ ලියාපදිංචි විද්‍යුත් තැපෑලට සහ ජංගම දුරකථන අංකයට නව OTP එකක් යවනු ලැබේ.",
-      "resendButton": "OTP නැවත යවන්න"
-    }
   },
   "welcome": {
     "title": "ඔබේ CV/Resume උඩුගත කරන්න",
@@ -527,5 +516,453 @@
     "send": "පණිවිඩය එවන්න",
     "success": "ඔබගේ පණිවිඩය සාර්ථකව ලැබුණි. අප කඩිනමින් ඔබ හා සම්බන්ධ වන්නෙමු!",
     "backHome": "මුල් පිටුවට"
+  },
+  "formsV2": {
+    "common": {
+      "backToSelection": "අයදුම්පත් කාණ්ඩ වෙත ආපසු යන්න",
+      "backToProposals": "යෝජනා පෝර්ටලය වෙත ආපසු යන්න",
+      "stepProgressLabel": "පියවර {{current}} / {{total}}",
+      "statusCurrent": "වත්මන්",
+      "statusCompleted": "සම්පූර්ණයි",
+      "statusLocked": "අගුලු දමා ඇත",
+      "previous": "පෙර පියවර",
+      "nextStep": "සුරැක ඉදිරියට යන්න",
+      "submitApplication": "අයදුම්පත ඉදිරිපත් කරන්න",
+      "submitting": "අයදුම්පත ඉදිරිපත් කරමින් පවතී...",
+      "validationHeader": "ඊළඟ පියවරට යාමට පෙර කරුණාකර පහත අත්‍යවශ්‍ය තොරතුරු සම්පූර්ණ කරන්න:",
+      "submissionFailed": "අයදුම්පත යොමු කිරීම අසාර්ථක විය. කරුණාකර තොරතුරු පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
+      "submissionComplete": "ඉදිරිපත් කිරීම සම්පූර්ණයි",
+      "thankYouTitle": "අයදුම්පත සාර්ථකව ඉදිරිපත් කරන ලදී",
+      "thankYouMessage": "ඔබගේ අයදුම්පත ජාතික පර්යේෂණ හා සංවර්ධන වාණිජකරණ ප්‍රවේශය (NIRDC) වෙත සාර්ථකව ලියාපදිංචි කරන ලදී. ඉදිරි විමසීම් සඳහා පහත යොමු අංකය සුරැක තබා ගන්න.",
+      "applicationReferenceId": "අයදුම්පත් යොමු අංකය",
+      "submitAnother": "තවත් අයදුම්පතක් ඉදිරිපත් කරන්න",
+      "inputLanguageToggle": "දත්ත ඇතුළත් කරන භාෂාව",
+      "fileAttached": "අමුණා ඇත",
+      "remove": "ඉවත් කරන්න",
+      "filesSelectedCount": "ගොනු {{count}} ක් තෝරා ඇත",
+      "selectOption": "-- විකල්පයක් තෝරන්න --",
+      "yes": "ඔව්",
+      "no": "නැත",
+      "currencyLKR": "LKR (ශ්‍රී ලංකා රුපියල්)",
+      "currencyUSD": "USD (ඇමරිකානු ඩොලර්)",
+      "providedCheckbox": "සපයා ඇත / තහවුරු කරමි",
+      "validationRequired": "{{field}} අනිවාර්ය වේ.",
+      "validationEmail": "{{field}} සඳහා වලංගු විද්‍යුත් තැපැල් ලිපිනයක් ඇතුළත් කරන්න.",
+      "validationSelectAtLeastOne": "කරුණාකර {{field}} සඳහා අවම වශයෙන් එක් විකල්පයක්වත් තෝරන්න.",
+      "validationAgreeTerms": "ඉදිරිපත් කිරීමට පෙර ඔබ ප්‍රකාශන කොන්දේසිවලට එකඟ විය යුතුය.",
+      "validationConfirmSignature": "කරුණාකර අත්‍යවශ්‍ය ප්‍රකාශන සහ අනුමැතීන් සියල්ල තහවුරු කරන්න."
+    },
+    "portal": {
+      "badge": "NIRDC අයදුම්පත් පෝර්ටලය",
+      "heading": "අයදුම්පත් මාර්ගයක් තෝරන්න",
+      "subheading": "ඔබගේ පර්යේෂණ හා සංවර්ධන මූල්‍ය පහසුකම්, ආයෝජක ගැළපීම හෝ ගැටලු විසඳීමේ අවශ්‍යතාවයට ගැළපෙන අයදුම්පත තෝරන්න.",
+      "startApplication": "අයදුම්පත ආරම්භ කරන්න",
+      "legacyNote": "පැරණි ක්ෂේත්‍රගත ප්‍රශ්නාවලි වෙත යාමට අවශ්‍යද?",
+      "openLegacy": "පැරණි ප්‍රශ්නාවලි විවෘත කරන්න",
+      "cards": {
+        "rnd50m": {
+          "title": "මූල්‍ය පහසුකම රුපියල් මිලියන 50ක් දක්වා ඉල්ලුම් කල හැකි අයදුම්පත"
+        },
+        "comm500m": {
+          "title": "මූල්‍ය පහසුකම රුපියල් මිලියන 500ක් දක්වා ඉල්ලුම් කල හැකි අයදුම්පත"
+        },
+        "investorMatching": {
+          "title": "පර්යේෂකයන් ආයෝජකයන් සමග ගැලපීමේ අයදුම්පත"
+        },
+        "problemSolving": {
+          "title": "දැනටමත් ආයෝජකයන් සමග කටයුතු කරන පර්යේෂකයන්ගේ ගැටලු විසදීමේ අයදුම්පත"
+        }
+      },
+      "headingLine1": "අයදුම්පත් කාණ්ඩය",
+      "headingLine2": "තෝරන්න"
+    },
+    "commercialization": {
+      "pageTitle": "වාණිජකරණ අයදුම්පත",
+      "pageSubtitle": "පර්යේෂණ හා සංවර්ධන වාණිජකරණ අයදුම්පත ඉදිරිපත් කිරීම සඳහා සෑම පියවරක්ම නිවැරදිව සම්පූර්ණ කරන්න.",
+      "steps": {
+        "step1": {
+          "title": "ව්‍යාපෘති සහ ආයතන තොරතුරු",
+          "description": "A1 කොටස: ව්‍යාපෘති විස්තර, අයදුම් කරන ආයතනය සහ ප්‍රධාන නිලධාරීන්ගේ තොරතුරු."
+        },
+        "step2": {
+          "title": "TRL සුදුසුකම් සහ ලේඛන පිරික්සුම් ලැයිස්තුව",
+          "description": "B සහ C කොටස්: TRL 6+ අවම සුදුසුකම් සහ පවතින ලේඛන තහවුරු කරන්න."
+        },
+        "step3": {
+          "title": "මූල්‍ය ප්‍රතිපාදන සහ වාරික සැලැස්ම",
+          "description": "D සහ E කොටස්: ඇස්තමේන්තුගත ව්‍යාපෘති පිරිවැය සහ සන්ධිස්ථාන අනුව මුදල් නිදහස් කිරීමේ සැලැස්ම."
+        },
+        "step4": {
+          "title": "අත්‍යවශ්‍ය ලේඛන සහ ප්‍රකාශන",
+          "description": "F කොටස සහ ඇමුණුම්: අදාළ ලේඛන අමුණා ප්‍රධාන පර්යේෂක හා ආයතන ප්‍රධානී අනුමැතිය සම්පූර්ණ කරන්න."
+        }
+      },
+      "sections": {
+        "projectOverview": "ව්‍යාපෘති දළ විශ්ලේෂණය",
+        "institutionDetails": "අයදුම් කරන ආයතනයේ සහ ලියාපදිංචි තොරතුරු",
+        "institutionNature": "අයදුම් කරන ආයතනයේ ස්වභාවය",
+        "principalInvestigator": "ප්‍රධාන පර්යේෂකගේ (PI) තොරතුරු",
+        "coordinatingOfficer": "අයදුම්පත් සම්බන්ධීකරණ නිලධාරියාගේ තොරතුරු",
+        "trlQualifications": "B කොටස: තාක්ෂණික සූදානම් මට්ටම (TRL) සහ අවම සුදුසුකම්",
+        "checklistTechnical": "C1 කොටස: තාක්ෂණික හා විද්‍යාත්මක යෝග්‍යතා ලේඛන",
+        "checklistCommercial": "C2 කොටස: වාණිජකරණ හා වෙළඳපොළ විභව ලේඛන",
+        "checklistFinancial": "C3 කොටස: බැංකු තහවුරු කිරීම් සහ මූල්‍ය ලේඛන",
+        "checklistLegal": "C4 කොටස: නීතිමය හා නියාමන අනුකූලතා ලේඛන",
+        "financialSummary": "D කොටස: මූල්‍ය ප්‍රතිපාදන සාරාංශය (රුපියල්)",
+        "milestonePlan": "E කොටස: සන්ධිස්ථාන අනුව අරමුදල් නිදහස් කිරීමේ සැලැස්ම",
+        "requiredDocuments": "අවශ්‍ය ලේඛන උඩුගත කිරීම",
+        "piDeclaration": "F1 කොටස: ප්‍රධාන පර්යේෂකගේ ප්‍රකාශනය",
+        "headApproval": "F2 කොටස: ආයතන ප්‍රධානියාගේ අනුමැතිය"
+      },
+      "fields": {
+        "projectName": "ව්‍යාපෘතියේ නම",
+        "briefDescriptionOfInnovation": "නවෝත්පාදනය පිළිබඳ කෙටි විස්තරය",
+        "applyingInstitutionName": "අයදුම් කරන ආයතනයේ නම",
+        "institutionAddress": "ආයතනයේ ලිපිනය",
+        "isGovernmentInstitution": "රාජ්‍ය ආයතනයකි",
+        "isUniversityOrHigherEd": "විශ්වවිද්‍යාලය හෝ උසස් අධ්‍යාපන ආයතනයකි",
+        "isResearchInstitution": "පර්යේෂණ ආයතනයකි",
+        "isPrivateCompany": "පෞද්ගලික සමාගමකි",
+        "isStartup": "නව ව්‍යාපාරයකි (Startup)",
+        "isOther": "වෙනත් ආයතන වර්ගයකි",
+        "otherDescription": "වෙනත් ආයතන ස්වභාවය සඳහන් කරන්න",
+        "businessRegistrationNumber": "ව්‍යාපාර ලියාපදිංචි අංකය",
+        "taxIdentificationNumber": "බදු හඳුනාගැනීමේ අංකය (TIN)",
+        "projectImplementationLocation": "ව්‍යාපෘතිය ක්‍රියාත්මක කරන ස්ථානය",
+        "officerName": "සම්පූර්ණ නම",
+        "officerDesignation": "තනතුර",
+        "telephoneNumber": "දුරකථන අංකය",
+        "emailAddress": "විද්‍යුත් තැපැල් ලිපිනය",
+        "rndMethodologyFollowed": "විධිමත් පර්යේෂණ හා සංවර්ධන ක්‍රමවේදයක් අනුගමනය කර ඇත",
+        "prototypeCreatedAndTested": "ක්‍රියාකාරී මූලාකෘතියක් නිපදවා පරීක්ෂා කර ඇත",
+        "pilotProjectSuccessfullyCompleted": "නියමු ව්‍යාපෘතිය සාර්ථකව නිම කර ඇත",
+        "projectIsTrl6OrHigher": "ව්‍යාපෘතිය තාක්ෂණික සූදානම් මට්ටම (TRL) 6 හෝ ඊට ඉහළ මට්ටමක පවතී",
+        "detailedProjectProposal": "සවිස්තරාත්මක ව්‍යාපෘති යෝජනාව",
+        "proofOfConceptData": "සංකල්ප සනාථ කිරීමේ (Proof of Concept) දත්ත",
+        "freedomToOperate": "ක්‍රියාත්මක වීමේ නිදහස (Freedom to Operate) විශ්ලේෂණය",
+        "cvsAndSkillsOfTeam": "කණ්ඩායමේ ජීව දත්ත පත්‍රිකා (CV) සහ කුසලතා",
+        "technicalSpecsAndDiagrams": "තාක්ෂණික පිරිවිතර සහ රූප සටහන්",
+        "researchResultsAndCertificates": "පර්යේෂණ ප්‍රතිඵල සහ සහතික",
+        "businessAndCommercializationPlan": "ව්‍යාපාරික හා වාණිජකරණ සැලැස්ම",
+        "marketAnalysis": "වෙළඳපොළ විශ්ලේෂණ වාර්තාව",
+        "scalingRoadmap": "ව්‍යාප්ති මාර්ග සිතියම (Scaling Roadmap)",
+        "bankConfirmation": "බැංකු ගිණුම් තහවුරු කිරීමේ ලිපිය",
+        "financialStatementsAndETF_EPF": "මූල්‍ය ප්‍රකාශන සහ ETF / EPF වාර්තා",
+        "budgetBreakdown": "සවිස්තරාත්මක අයවැය විශ්ලේෂණය",
+        "threeQuotationsForCapEx": "ප්‍රාග්ධන වියදම් (CapEx) සඳහා මිල ගණන් තුනක්",
+        "fiveYearFinancialProjections": "පස් අවුරුදු මූල්‍ය පුරෝකථන",
+        "coFundingEvidence": "සම-අරමුදල් සැපයීමේ සාක්ෂි",
+        "institutionalRegistrationDocs": "ආයතනික ලියාපදිංචි ලේඛන",
+        "certifiedOrganizationalStructureAndTIN": "සහතික කළ ආයතන ව්‍යුහය සහ TIN සහතිකය",
+        "regulatoryPathwayAndApproval": "නියාමන අනුමැතීන් සහ බලපත්‍ර",
+        "declarationsOfComplianceAndRights": "අනුකූලතා හා බුද්ධිමය දේපළ අයිතිවාසිකම් ප්‍රකාශන",
+        "utilityBillsLeaseDeedSurvey": "උපයෝගිතා බිල්පත්, බදු ගිවිසුම්, ඔප්පු සහ මිනින්දෝරු සැලසුම්",
+        "totalEstimatedProjectCost": "මුළු ඇස්තමේන්තුගත ව්‍යාපෘති පිරිවැය (රු.)",
+        "expectedFinancialProvisionFromNIRDC": "NIRDC වෙතින් අපේක්ෂිත මූල්‍ය ප්‍රතිපාදන (රු.)",
+        "provisionsFromOtherSources": "වෙනත් මූලාශ්‍රවලින් ලැබෙන ප්‍රතිපාදන (රු.)",
+        "applicantInstitutionContribution": "අයදුම් කරන ආයතනයේ දායකත්වය (රු.)",
+        "trancheNumber": "වාරික අංකය (උදා: වාරික 01)",
+        "expectedFundPercentage": "අපේක්ෂිත අරමුදල් ප්‍රතිශතය (%)",
+        "maximumAmount": "උපරිම මුදල (රු.)",
+        "milestonesAndExpectedKPIs": "සන්ධිස්ථාන සහ අපේක්ෂිත කාර්ය සාධන දර්ශක (KPI)",
+        "addTranche": "වාරිකයක් එක් කරන්න",
+        "removeTranche": "ඉවත් කරන්න",
+        "documentTypeLabel": "ලේඛනයේ වර්ගය / නම",
+        "documentFileLabel": "ලේඛන ගොනුව අමුණන්න",
+        "addDocument": "ලේඛනයක් එක් කරන්න",
+        "removeDocument": "ලේඛනය ඉවත් කරන්න",
+        "piSignedConfirm": "ප්‍රධාන පර්යේෂක විසින් තහවුරු කර අත්සන් කරන ලදී",
+        "headSignedConfirm": "ආයතන ප්‍රධානියා විසින් අනුමත කර අත්සන් හා නිල මුද්‍රාව තබන ලදී",
+        "dateSigned": "අත්සන් කළ දිනය"
+      }
+    },
+    "investorMatching": {
+      "pageTitle": "ආයෝජකයින් ගැළපීමේ අයදුම්පත",
+      "pageSubtitle": "ආයෝජක සම්බන්ධතා සඳහා ඔබගේ ව්‍යාපාර පැතිකඩ, තාක්ෂණික සූදානම, ප්‍රාග්ධන අවශ්‍යතා සහ වෙළඳපොළ දත්ත ඉදිරිපත් කරන්න.",
+      "steps": {
+        "step1": {
+          "title": "අයදුම්කරු සහ නිර්මාතෘ පැතිකඩ",
+          "description": "ව්‍යවසාය තොරතුරු, ප්‍රධාන සම්බන්ධතා නිලධාරී සහ නිර්මාතෘවරුන්ගේ විස්තර ඇතුළත් කරන්න."
+        },
+        "step2": {
+          "title": "තාක්ෂණය සහ බුද්ධිමය දේපළ",
+          "description": "පර්යේෂණ තාක්ෂණය, ක්ෂේත්‍රය, TRL මට්ටම සහ IP තත්ත්වය සඳහන් කරන්න."
+        },
+        "step3": {
+          "title": "ආයෝජන යෝජනාව සහ අරමුදල් භාවිතය",
+          "description": "ඉලක්කගත ආයෝජකයින්, ප්‍රාග්ධන අවශ්‍යතා, ආයෝජන ව්‍යුහය සහ අරමුදල් බෙදාහැරීම දක්වන්න."
+        },
+        "step4": {
+          "title": "වෙළඳපොළ අවස්ථා සහ ආදායම් පුරෝකථන",
+          "description": "තරඟකාරී වාසිය, ඉලක්කගත වෙළඳපොළවල් සහ අපේක්ෂිත ආදායම් ඇස්තමේන්තු ඇතුළත් කරන්න."
+        },
+        "step5": {
+          "title": "ඇමුණුම් සහ බලයලත් ප්‍රකාශනය",
+          "description": "සහය දක්වන ලේඛන උඩුගත කර බලයලත් අත්සන්කරුගේ ප්‍රකාශනය සම්පූර්ණ කරන්න."
+        }
+      },
+      "sections": {
+        "enterpriseInfo": "ව්‍යවසාය තොරතුරු",
+        "foundersProfile": "ප්‍රධාන නිර්මාතෘවරුන් සහ තාක්ෂණික නායකයින්",
+        "technologyDetails": "තාක්ෂණික සහ කර්මාන්ත වර්ගීකරණය",
+        "ipAndTrl": "සූදානම් මට්ටම සහ බුද්ධිමය දේපළ (IP)",
+        "investorTargeting": "ඉලක්කගත ආයෝජකයින් සහ ආයෝජන ව්‍යුහය",
+        "capitalRequirement": "ප්‍රාග්ධන සහ තක්සේරු අවශ්‍යතා",
+        "fundUtilization": "යෝජිත අරමුදල් භාවිතය (%)",
+        "valueProposition": "වටිනාකම් යෝජනාව සහ වත්මන් ප්‍රගතිය",
+        "marketProjections": "වෙළඳපොළ ප්‍රමාණය සහ මූල්‍ය පුරෝකථන",
+        "attachmentsSection": "අවශ්‍ය ඇමුණුම් ලේඛන",
+        "declarationSection": "බලයලත් අත්සන්කරුගේ ප්‍රකාශනය"
+      },
+      "fields": {
+        "enterpriseName": "ව්‍යවසායේ / සමාගමේ නම",
+        "enterpriseType": "ව්‍යවසාය වර්ගය",
+        "incorporationDate": "සංස්ථාපිත දිනය",
+        "businessRegistrationNumber": "ව්‍යාපාර ලියාපදිංචි අංකය",
+        "keyContactPersonNameAndDesignation": "ප්‍රධාන සම්බන්ධතා පුද්ගලයාගේ නම සහ තනතුර",
+        "officialAddress": "නිල ලිපිනය",
+        "emailAndPhone": "විද්‍යුත් තැපෑල සහ දුරකථන අංකය",
+        "founderName": "නිර්මාතෘ / නායකයාගේ නම",
+        "founderDesignation": "තනතුර",
+        "founderQualifications": "අධ්‍යාපනික හා වෘත්තීය සුදුසුකම්",
+        "addFounder": "නිර්මාතෘ / තාක්ෂණික නායකයෙකු එක් කරන්න",
+        "removeFounder": "ඉවත් කරන්න",
+        "rdTechnologyName": "පර්යේෂණ හා සංවර්ධන තාක්ෂණයේ / නිෂ්පාදනයේ නම",
+        "targetSectorIndustry": "ඉලක්කගත ක්ෂේත්‍රය / කර්මාන්තය",
+        "otherSectorIndustry": "වෙනත් ක්ෂේත්‍රය සඳහන් කරන්න",
+        "currentTechReadinessLevel": "වත්මන් තාක්ෂණික සූදානම් මට්ටම (TRL)",
+        "intellectualPropertyStatus": "බුද්ධිමය දේපළ (IP) තත්ත්වය",
+        "ipRegistrationDetails": "IP ලියාපදිංචි / පේටන්ට් විස්තර",
+        "targetInvestorProfile": "අපේක්ෂිත ආයෝජක පැතිකඩ",
+        "requestedCapitalAmount": "අපේක්ෂිත ප්‍රාග්ධන මුදල",
+        "requestedCapitalCurrency": "මුදල් ඒකකය",
+        "valuationEquityOfferingPercentage": "පිරිනමන කොටස් ප්‍රතිශතය (%)",
+        "valuationEquityOfferingAmount": "සමාගම් තක්සේරු / කොටස් වටිනාකම",
+        "valuationEquityOfferingCurrency": "තක්සේරු මුදල් ඒකකය",
+        "proposedInvestmentStructure": "යෝජිත ආයෝජන ව්‍යුහය",
+        "scalingManufacturingMachineryPercent": "නිෂ්පාදන පුළුල් කිරීම සහ යන්ත්‍රෝපකරණ (%)",
+        "localRegionalRegulatoryCompliancePercent": "දේශීය හා කලාපීය නියාමන අනුකූලතා (%)",
+        "internationalPatentProtectionIpPercent": "ජාත්‍යන්තර පේටන්ට් ආරක්ෂාව සහ IP (%)",
+        "marketEntryDistributionExportLogisticsPercent": "වෙළඳපොළ ප්‍රවේශය, බෙදාහැරීම සහ අපනයන කටයුතු (%)",
+        "workingCapitalTeamExpansionPercent": "කාරක ප්‍රාග්ධනය සහ කණ්ඩායම් පුළුල් කිරීම (%)",
+        "fundUtilizationTotal": "මුළු වෙන් කළ ප්‍රතිශතය",
+        "coreValuePrepositionAndCompetitiveAdvantage": "මූලික වටිනාකම් යෝජනාව සහ තරඟකාරී වාසිය",
+        "targetGeographicMarket": "ඉලක්කගත භූගෝලීය වෙළඳපොළ",
+        "tamSamMarketSizeUSD": "මුළු වෙළඳපොළ විභවය TAM / SAM (USD)",
+        "expectedRevenueYear1": "පළමු වසරේ අපේක්ෂිත ආදායම",
+        "expectedRevenueYear1Currency": "පළමු වසරේ මුදල් ඒකකය",
+        "expectedRevenueYear3": "තෙවන වසරේ අපේක්ෂිත ආදායම",
+        "expectedRevenueYear3Currency": "තෙවන වසරේ මුදල් ඒකකය",
+        "expectedExportRevenueAnnualUSD": "අපේක්ෂිත වාර්ෂික අපනයන ආදායම (USD)",
+        "expectedImportSubstitutionValue": "අපේක්ෂිත වාර්ෂික ආනයන ආදේශන වටිනාකම",
+        "expectedImportSubstitutionValueCurrency": "ආනයන ආදේශන මුදල් ඒකකය",
+        "currentTractionAndCommercialValidation": "වත්මන් වාණිජ ප්‍රගතිය සහ වෙළඳපොළ තහවුරු කිරීම්",
+        "pitchDeck": "ආයෝජක ඉදිරිපත් කිරීම (Pitch Deck)",
+        "comprehensiveBusinessPlan": "සවිස්තරාත්මක ව්‍යාපාර සැලැස්ම",
+        "financialProjections3To5Years": "වසර 3–5 මූල්‍ය පුරෝකථන",
+        "ipEvidencePatentFiling": "IP / පේටන්ට් ගොනු කිරීමේ සාක්ෂි",
+        "loisOffTakeAgreements": "අභිප්‍රාය ලිපි (LOIs) / මිලදී ගැනීමේ ගිවිසුම්",
+        "companyRegistrationBoardResolution": "සමාගම් ලියාපදිංචිය සහ අධ්‍යක්ෂ මණ්ඩල යෝජනාව",
+        "authorizedSignatoryName": "බලයලත් අත්සන්කරුගේ නම",
+        "authorizedSignatoryDesignation": "තනතුර",
+        "signatureDate": "අත්සන් කළ දිනය",
+        "authorizedSignatorySignatureUrl": "බලයලත් අත්සන්කරුගේ අත්සන (රූපය / PDF)",
+        "agreedToTerms": "මෙම අයදුම්පතේ සඳහන් සියලු තොරතුරු සහ ඇමුණුම් සත්‍ය බවත්, NIRDC ආයෝජක ගැළපීමේ ක්‍රියාවලිය සඳහා අවසර දෙන බවත් ප්‍රකාශ කරමි."
+      },
+      "enums": {
+        "enterpriseType": {
+          "PRIVATE_LIMITED_COMPANY": "පෞද්ගලික සීමිත සමාගම",
+          "UNIVERSITY_RESEARCH_SPIN_OFF": "විශ්වවිද්‍යාල / පර්යේෂණ අනුබද්ධ ව්‍යාපාරය",
+          "EARLY_STAGE_STARTUP_LONE_INNOVATOR": "මූලික අදියරේ නව ව්‍යාපාරය / තනි නවෝත්පාදකයා",
+          "JOINT_VENTURE_ESTABLISHED_ENTERPRISE": "බද්ධ ව්‍යාපාරය / ස්ථාපිත ව්‍යවසාය"
+        },
+        "targetSectorIndustry": {
+          "MEDICAL_DEVICES_HEALTH_BIO_TECH": "වෛද්‍ය උපකරණ, සෞඛ්‍ය සහ ජෛව තාක්ෂණය",
+          "AGRI_BIO_FOOD_TECH_PLANT_EXTRACTS": "කෘෂි ජෛව, ආහාර තාක්ෂණය සහ ශාක සාර",
+          "CLEAN_ENERGY_ENVIRONMENT_SUSTAINABILITY": "පිරිසිදු බලශක්තිය, පරිසරය සහ තිරසාරත්වය",
+          "ADVANCED_MATERIALS_CHEMICAL_TECH": "උසස් ද්‍රව්‍ය සහ රසායනික තාක්ෂණය",
+          "ELECTRONICS_ICT_INDUSTRIAL_AUTOMATION": "ඉලෙක්ට්‍රොනික, තොරතුරු තාක්ෂණය සහ කාර්මික ස්වයංක්‍රීයකරණය",
+          "OTHER": "වෙනත් ක්ෂේත්‍රයකි"
+        },
+        "currentTechReadinessLevel": {
+          "TRL_5_SYSTEM_PROTOTYPE_VALIDATED": "TRL 5 — පද්ධති මූලාකෘතිය තහවුරු කර ඇත",
+          "TRL_6_PROTOTYPE_DEMONSTRATED_IN_RELEVANT_ENVIRONMENT": "TRL 6 — අදාළ පරිසරයේ මූලාකෘතිය නිරූපණය කර ඇත",
+          "TRL_7_PRE_COMMERCIAL_PILOT_FULL_SCALE_PROTOTYPE": "TRL 7 — පූර්ව වාණිජ නියමු / පූර්ණ පරිමාණ මූලාකෘතිය",
+          "TRL_8_9_COMMERCIAL_LAUNCH_READY_FOR_MARKET_ENTRY": "TRL 8–9 — වාණිජ දියත් කිරීම සඳහා සූදානම්"
+        },
+        "intellectualPropertyStatus": {
+          "PATENT_GRANTED": "පේටන්ට් බලපත්‍රය ලබා ඇත",
+          "PATENT_PENDING_FILED": "පේටන්ට් අයදුම්පත ගොනු කර ඇත / අපේක්ෂාවෙන් පවතී",
+          "TRADE_SECRET": "වෙළඳ රහස / හිමිකාර දැනුම",
+          "TECH_TRANSFER_LICENSING_AGREEMENT_IN_PLACE": "තාක්ෂණ හුවමාරු / බලපත්‍ර ගිවිසුමක් පවතී"
+        },
+        "targetInvestorProfile": {
+          "LOCAL_STRATEGIC_INSTITUTIONAL_INVESTOR": "දේශීය උපායමාර්ගික / ආයතනික ආයෝජක",
+          "FOREIGN_FDI_INTERNATIONAL_VENTURE_CAPITAL": "විදේශීය සෘජු ආයෝජන (FDI) / ජාත්‍යන්තර ව්‍යාපාර ප්‍රාග්ධන",
+          "ANGEL_INVESTOR_HNWI_NETWORK": "ඒන්ජල් ආයෝජක / ඉහළ ශුද්ධ වත්කම් ජාල",
+          "JOINT_VENTURE_CONTRACT_MANUFACTURING_PARTNER": "බද්ධ ව්‍යාපාර / කොන්ත්‍රාත් නිෂ්පාදන හවුල්කරු",
+          "TECH_TRANSFER_INTERNATIONAL_LICENSING_PARTNER": "තාක්ෂණ හුවමාරු / ජාත්‍යන්තර බලපත්‍ර හවුල්කරු"
+        },
+        "proposedInvestmentStructure": {
+          "DIRECT_EQUITY_PURCHASE_STAKE_SALE": "සෘජු කොටස් මිලදී ගැනීම",
+          "CONVERTIBLE_NOTE_SAFE": "පරිවර්තනය කළ හැකි ණය සටහන / SAFE",
+          "JOINT_VENTURE_BOT": "බද්ධ ව්‍යාපාරය / BOT ගිවිසුම",
+          "ROYALTY_LICENSING_FEE_AGREEMENT": "රාජ්‍ය භාග / බලපත්‍ර ගාස්තු ගිවිසුම",
+          "CO_DEVELOPMENT_DISTRIBUTION_PARTNERSHIP": "සහ-සංවර්ධන හා බෙදාහැරීමේ හවුල්කාරිත්වය"
+        },
+        "targetGeographicMarket": {
+          "LOCAL_SRI_LANKA": "දේශීය (ශ්‍රී ලංකාව)",
+          "REGIONAL_SOUTH_ASIA": "කලාපීය (දකුණු ආසියාව)",
+          "GLOBAL": "ගෝලීය වෙළඳපොළ"
+        }
+      }
+    },
+    "rnd": {
+      "pageTitle": "පර්යේෂණ හා සංවර්ධන අරමුදල් අයදුම්පත",
+      "pageSubtitle": "කාණ්ඩය 01 හෝ කාණ්ඩය 02 යටතේ පර්යේෂණ හා සංවර්ධන අයදුම්පත ඉදිරිපත් කිරීමට පියවර හතර පිළිවෙලින් සම්පූර්ණ කරන්න.",
+      "steps": {
+        "step1": {
+          "title": "ව්‍යාපෘති විස්තර සහ නිලධාරීන්",
+          "description": "ව්‍යාපෘති කාණ්ඩය, ආයතන තොරතුරු සහ සම්බන්ධතා නිලධාරීන්ගේ විස්තර ඇතුළත් කරන්න."
+        },
+        "step2": {
+          "title": "තාක්ෂණික ලේඛන සහ මූලාකෘති",
+          "description": "තාක්ෂණික පිරිවිතර, පර්යේෂණ දත්ත, IP ලේඛන සහ මූලාකෘති මාධ්‍ය උඩුගත කරන්න."
+        },
+        "step3": {
+          "title": "මූල්‍ය හා අලෙවිකරණ ලේඛන",
+          "description": "මූල්‍ය ප්‍රකාශන, බදු වාර්තා, CRIB, ETF/EPF සහ දේපළ ලේඛන අමුණන්න."
+        },
+        "step4": {
+          "title": "මූල්‍ය සාරාංශය සහ ප්‍රකාශන",
+          "description": "ඇස්තමේන්තුගත පිරිවැය, NIRDC අරමුදල් ඉල්ලීම සහ අත්සන් තහවුරු කිරීම් සම්පූර්ණ කරන්න."
+        }
+      },
+      "sections": {
+        "projectClassification": "ව්‍යාපෘති වර්ගීකරණය සහ දළ විශ්ලේෂණය",
+        "institutionInfo": "අයදුම් කරන ආයතනයේ තොරතුරු",
+        "principalInvestigator": "ප්‍රධාන පර්යේෂක (PI)",
+        "coordinatingOfficer": "අයදුම්පත් සම්බන්ධීකරණ නිලධාරී",
+        "technicalDocs": "තාක්ෂණික හා විද්‍යාත්මක ලේඛන",
+        "prototypesMediaSection": "මූලාකෘති ඡායාරූප, වීඩියෝ සහ මාධ්‍ය ගොනු",
+        "financialDocs": "මූල්‍ය, අලෙවිකරණ සහ ව්‍යවස්ථාපිත ලේඛන",
+        "financialSummary": "ව්‍යාපෘති මූල්‍ය සාරාංශය (රුපියල්)",
+        "declarations": "ප්‍රකාශන සහ නිල අත්සන්"
+      },
+      "fields": {
+        "projectCategory": "අයදුම්පත් කාණ්ඩය",
+        "projectName": "ව්‍යාපෘතියේ නම",
+        "innovationDescription": "නවෝත්පාදනය පිළිබඳ විස්තරය",
+        "institutionName": "ආයතනයේ නම",
+        "institutionAddress": "ආයතනයේ ලිපිනය",
+        "institutionType": "ආයතන වර්ගය",
+        "otherInstitutionType": "වෙනත් ආයතන වර්ගය සඳහන් කරන්න",
+        "businessRegistrationNumber": "ව්‍යාපාර ලියාපදිංචි අංකය",
+        "taxIdentificationNumber": "බදු හඳුනාගැනීමේ අංකය (TIN)",
+        "implementationLocation": "ව්‍යාපෘතිය ක්‍රියාත්මක කරන ස්ථානය",
+        "officerName": "සම්පූර්ණ නම",
+        "officerDesignation": "තනතුර",
+        "phone": "දුරකථන අංකය",
+        "email": "විද්‍යුත් තැපැල් ලිපිනය",
+        "totalEstimatedCost": "මුළු ඇස්තමේන්තුගත පිරිවැය (රු.)",
+        "requestedFundNIRDC": "NIRDC වෙතින් ඉල්ලා සිටින මුදල (රු.)",
+        "fundsFromOtherSources": "වෙනත් මූලාශ්‍රවලින් ලැබෙන මුදල් (රු.)",
+        "applicantContribution": "අයදුම්කරුගේ දායකත්වය (රු.)",
+        "piSignerName": "ප්‍රධාන පර්යේෂක අත්සන්කරුගේ නම",
+        "piSignatureDate": "ප්‍රධාන පර්යේෂක අත්සන් කළ දිනය",
+        "piSignatureFile": "ප්‍රධාන පර්යේෂකගේ අත්සන (රූපය / PDF)",
+        "headOfInstituteSignerName": "ආයතන ප්‍රධානී අත්සන්කරුගේ නම",
+        "headOfInstituteSignatureDate": "ආයතන ප්‍රධානී අත්සන් කළ දිනය",
+        "headOfInstituteSignatureFile": "ආයතන ප්‍රධානියාගේ අත්සන (රූපය / PDF)",
+        "agreedToTerms": "මෙම පර්යේෂණ හා සංවර්ධන අරමුදල් අයදුම්පතේ ඇති සියලු තොරතුරු සහ ලේඛන නිවැරදි බවත් NIRDC මාර්ගෝපදේශවලට අනුකූල බවත් සහතික කරමි."
+      },
+      "enums": {
+        "projectCategory": {
+          "CATEGORY_01": "කාණ්ඩය 01 — නැගී එන / ආයතනික පර්යේෂණ වාණිජකරණය",
+          "CATEGORY_02": "කාණ්ඩය 02 — මහා පරිමාණ / කාර්මික වාණිජකරණය"
+        },
+        "institutionType": {
+          "GOVERNMENT": "රාජ්‍ය ආයතනය",
+          "UNIVERSITY": "විශ්වවිද්‍යාලය / උසස් අධ්‍යාපන ආයතනය",
+          "RESEARCH_INSTITUTE": "පර්යේෂණ ආයතනය",
+          "PRIVATE_COMPANY": "පෞද්ගලික සමාගම",
+          "STARTUP": "නව ව්‍යාපාරය (Startup)",
+          "OTHER": "වෙනත් ආයතන වර්ගයකි"
+        }
+      },
+      "technicalDocLabels": {
+        "innovationDescription": "සවිස්තරාත්මක නවෝත්පාදන විස්තර ලේඛනය",
+        "methodology": "පර්යේෂණ හා සංවර්ධන ක්‍රමවේදය",
+        "qualifications": "කණ්ඩායම් සුදුසුකම් සහ ජීව දත්ත පත්‍රිකා",
+        "commercializationPlan": "වාණිජකරණ සහ වෙළඳපොළ සැලැස්ම",
+        "expenditurePlan": "සවිස්තරාත්මක වියදම් සහ ප්‍රසම්පාදන සැලැස්ම",
+        "milestonePlan": "සන්ධිස්ථාන සහ ක්‍රියාත්මක කිරීමේ සැලැස්ම",
+        "technicalSpecs": "තාක්ෂණික පිරිවිතර සහ ඉංජිනේරු සැලසුම්",
+        "prototypesMedia": "මූලාකෘති මාධ්‍ය ගොනු (ඡායාරූප / වීඩියෝ)",
+        "legalDocuments": "නීතිමය සහ නියාමන අනුමැතීන්",
+        "validationReports": "පරීක්ෂණ සහ තහවුරු කිරීමේ වාර්තා",
+        "researchData": "මූලික පර්යේෂණ දත්ත සහ පරීක්ෂණ ප්‍රතිඵල",
+        "patentsIP": "පේටන්ට් අයදුම්පත් සහ බුද්ධිමය දේපළ ලේඛන",
+        "qualityStandards": "තත්ත්ව ප්‍රමිති සහ අනුකූලතා සහතික"
+      },
+      "financialDocLabels": {
+        "marketingPlan": "සවිස්තරාත්මක අලෙවිකරණ සැලැස්ම",
+        "profitAndLoss": "ලාභ සහ අලාභ ප්‍රකාශන (පසුගිය වසර 3)",
+        "cashFlow": "මුදල් ප්‍රවාහ ප්‍රකාශන සහ පුරෝකථන",
+        "balanceSheet": "ශේෂ පත්‍ර ප්‍රකාශන",
+        "questionnaire": "සම්පූර්ණ කළ මූල්‍ය ඇගයීම් ප්‍රශ්නාවලිය",
+        "businessRegistrationCert": "ව්‍යාපාර ලියාපදිංචි සහතිකය",
+        "organizationalStructure": "සහතික කළ ආයතනික ව්‍යුහ සටහන",
+        "taxDocs": "බදු නිෂ්කාශන සහ දේශීය ආදායම් ලේඛන",
+        "cribReport": "ණය තොරතුරු කාර්යාංශ (CRIB) වාර්තාව",
+        "auditedFinancials": "විගණනය කළ මූල්‍ය ප්‍රකාශන",
+        "etfReports": "සේවක භාරකාර අරමුදල් (ETF) වාර්තා",
+        "epfReports": "සේවක අර්ථසාධක අරමුදල් (EPF) වාර්තා",
+        "utilityBills": "මෑතකාලීන උපයෝගිතා බිල්පත් (විදුලි / ජල)",
+        "leaseAgreement": "ස්ථාන බදු / කුලී ගිවිසුම",
+        "deedAndSurveyPlan": "දේපළ ඔප්පුව සහ අනුමත මිනින්දෝරු සැලසුම"
+      }
+    },
+    "problemSolving": {
+      "pageTitle": "ගැටලු විසඳීමේ සහාය අයදුම්පත",
+      "pageSubtitle": "ආයෝජකයින් සමඟ කටයුතු කිරීමේදී පැනනගින පරිපාලන, නීතිමය, නියාමන හෝ මෙහෙයුම් ගැටලු විසඳා ගැනීම සඳහා NIRDC සහාය ඉල්ලුම් කරන්න.",
+      "steps": {
+        "step1": {
+          "title": "අයදුම්කරු සහ ව්‍යාපෘති තොරතුරු",
+          "description": "පර්යේෂක, ආයතනය සහ දැනටමත් සම්බන්ධ වී සිටින ආයෝජකයා පිළිබඳ විස්තර ඇතුළත් කරන්න."
+        },
+        "step2": {
+          "title": "ගැටලු ක්ෂේත්‍ර සහ අපේක්ෂිත සහාය",
+          "description": "මුහුණ දෙන ගැටලුවේ ස්වභාවය සහ NIRDC වෙතින් අපේක්ෂිත මැදිහත්වීම විස්තර කරන්න."
+        }
+      },
+      "sections": {
+        "applicantDetails": "පර්යේෂක සහ ආයතන තොරතුරු",
+        "engagementDetails": "ව්‍යාපෘති සහ ආයෝජක සම්බන්ධතා තොරතුරු",
+        "problemCategories": "ගැටලුවේ ස්වභාවය",
+        "issueDescription": "ගැටලු විස්තරය සහ අපේක්ෂිත සහාය"
+      },
+      "fields": {
+        "applicantName": "පර්යේෂකයාගේ / අයදුම්කරුගේ සම්පූර්ණ නම",
+        "institutionName": "ආයතනයේ / ව්‍යවසායේ නම",
+        "email": "විද්‍යුත් තැපැල් ලිපිනය",
+        "phone": "දුරකථන අංකය",
+        "projectTitle": "පර්යේෂණ / වාණිජකරණ ව්‍යාපෘතියේ නම",
+        "investorName": "සම්බන්ධ වී සිටින ආයෝජකයාගේ / හවුල්කරුගේ නම",
+        "categories": "අදාළ ගැටලු කාණ්ඩය(න්) තෝරන්න",
+        "subject": "ගැටලුව පිළිබඳ කෙටි මාතෘකාව",
+        "detailedDescription": "ගැටලුව පිළිබඳ සවිස්තරාත්මක විස්තරය",
+        "requestedAssistance": "NIRDC වෙතින් අපේක්ෂිත සහාය / මැදිහත්වීම"
+      },
+      "categories": {
+        "ADMINISTRATION": "පරිපාලන සහ ආයතනික ක්‍රියාපටිපාටි ගැටලු",
+        "LEGAL": "නීතිමය, ගිවිසුම් සහ කොන්ත්‍රාත් ගැටලු",
+        "REGULATORY": "නියාමන, බලපත්‍ර සහ අනුමැති ගැටලු",
+        "IP_RIGHTS": "බුද්ධිමය දේපළ සහ පේටන්ට් අයිතිවාසිකම් ගැටලු",
+        "COMMERCIALIZATION": "වාණිජකරණ සහ ආයෝජක සම්බන්ධීකරණ ගැටලු",
+        "OTHER": "වෙනත් වාණිජකරණ බාධා"
+      },
+      "thankYouMessage": "ඔබගේ ගැටලු විසඳීමේ ඉල්ලීම NIRDC වෙත සාර්ථකව යොමු කරන ලදී. අපගේ කණ්ඩායම ඔබගේ කරුණු සමාලෝචනය කර කඩිනමින් ඔබ හා සම්බන්ධ වනු ඇත."
+    }
   }
 }

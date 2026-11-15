@@ -75,6 +75,7 @@ instance.interceptors.response.use(
                 pathname.startsWith('/reviewer') ||
                 pathname.startsWith('/director') ||
                 pathname.startsWith('/proposal') ||
+                pathname.startsWith('/applications') ||
                 pathname.startsWith('/main-page');
 
             if (isProtectedRoute) {

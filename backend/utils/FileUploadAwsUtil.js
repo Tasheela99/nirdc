@@ -1,8 +1,16 @@
+const dns = require('dns');
+const https = require('https');
 const fs = require('fs').promises; // Use promise-based fs
 const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
+const { NodeHttpHandler } = require('@smithy/node-http-handler');
 const dotenv = require('dotenv');
 
 dotenv.config();
+
+// Prefer IPv4 DNS resolution so TLS sockets to S3 do not stall on broken IPv6 routes.
+if (typeof dns.setDefaultResultOrder === 'function') {
+    dns.setDefaultResultOrder('ipv4first');
+}
 
 const s3Client = new S3Client({
     region: process.env.AWS_REGION,
@@ -10,9 +18,13 @@ const s3Client = new S3Client({
         accessKeyId: process.env.AWS_ACCESSKEYID,
         secretAccessKey: process.env.AWS_SECRETACCESSKEY,
     },
-    requestHandler: new (require('@smithy/node-http-handler').NodeHttpHandler)({
-        connectionTimeout: 30000,
-        socketTimeout: 30000,
+    requestHandler: new NodeHttpHandler({
+        connectionTimeout: 60000,
+        socketTimeout: 600000,
+        httpsAgent: new https.Agent({
+            keepAlive: false,
+            family: 4,
+        }),
     }),
 });
 
@@ -107,11 +119,13 @@ const handleFileUploads = async (files, folder, userId, internalFolder) => {
 
             const fileUrl = getFileUrlFromAws(fileName);
             uploadedUrls.push(fileUrl);
-
-            await fs.unlink(file.tempFilePath);
         } catch (error) {
             console.error(`Error processing file ${file.name}:`, error);
             throw new Error(`Failed to upload ${file.name}: ${error.message}`);
+        } finally {
+            if (file.tempFilePath) {
+                await fs.unlink(file.tempFilePath).catch(() => {});
+            }
         }
     }
 

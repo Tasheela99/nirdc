@@ -52,6 +52,10 @@ const RelevantAvenuesScreen = lazy(() => import("@/pages/user/proposals/Relevant
 const InvestorApplicationScreen = lazy(() => import("@/pages/user/proposals/applications/InvestorApplicationPage.tsx"));
 const ResearchInvestmentApplicationScreen = lazy(() => import("@/pages/user/proposals/applications/ResearchInvestmentApplicationPage.tsx"));
 const ResearchProposalApplicationScreen = lazy(() => import("@/pages/user/proposals/applications/ResearchProposalApplicationPage.tsx"));
+const CommercializationApplicationV2Screen = lazy(() => import("@/pages/user/proposals/applications/v2/CommercializationApplicationV2Page.tsx"));
+const InvestorMatchingV2Screen = lazy(() => import("@/pages/user/proposals/applications/v2/InvestorMatchingV2Page.tsx"));
+const RndApplicationV2Screen = lazy(() => import("@/pages/user/proposals/applications/v2/RndApplicationV2Page.tsx"));
+const ProblemSolvingApplicationScreen = lazy(() => import("@/pages/user/proposals/applications/v2/ProblemSolvingApplicationPage.tsx"));
 const ProposalDetails = lazy(() => import("@/pages/proposals/ProposalDetailsPage.tsx"));
 const ViewProposalsScreen = lazy(() => import("@/pages/admin/proposals/ViewProposalsPage.tsx"));
 const ViewMyProposals = lazy(() => import("@/pages/user/proposals/my-proposals/ViewMyProposals.tsx"));
@@ -171,8 +175,15 @@ const AppRouter = () => {
                             <Route path="/proposal" element={<ProtectedRoute path="/proposal"><Proposal /></ProtectedRoute>} />
                             <Route path="/forgotten-password" element={<ForgottenPasswordPage />} />
                             <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
-                            <Route path="/main-page" element={<ProtectedRoute path="/main-page"><MainPageScreen /></ProtectedRoute>} />
+                            <Route path="/applications" element={<ProtectedRoute path="/applications"><MainPageScreen /></ProtectedRoute>} />
+                            <Route path="/main-page" element={<Navigate to="/applications" replace />} />
                             <Route path="/relevant" element={<RelevantAvenuesScreen />} />
+
+                            {/* V2 Step-by-Step User Applications */}
+                            <Route path="/applications/commercialization" element={<ProtectedRoute requiredRole={[USER_ROLE.USER]}><CommercializationApplicationV2Screen /></ProtectedRoute>} />
+                            <Route path="/applications/investor-matching" element={<ProtectedRoute requiredRole={[USER_ROLE.USER]}><InvestorMatchingV2Screen /></ProtectedRoute>} />
+                            <Route path="/applications/rnd" element={<ProtectedRoute requiredRole={[USER_ROLE.USER]}><RndApplicationV2Screen /></ProtectedRoute>} />
+                            <Route path="/applications/problem-solving" element={<ProtectedRoute requiredRole={[USER_ROLE.USER]}><ProblemSolvingApplicationScreen /></ProtectedRoute>} />
 
                             {/* User-only Routes */}
                             {(userInfo?.role === USER_ROLE.USER) && (

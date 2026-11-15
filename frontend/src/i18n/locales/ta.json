@@ -1,16 +1,49 @@
 {
   "auth": {
+    "brandName": "NIRDC",
+    "brandText": "ஆராய்ச்சி மற்றும் அபிவிருத்தி வர்த்தகமயமாக்கலுக்கான தேசிய முன்னெடுப்பு",
+    "welcomeBack": "மீண்டும் வருக",
+    "welcomeSubtext": "உங்கள் ஆராய்ச்சி முன்மொழிவுகளை அணுகவும், விண்ணப்பங்களைக் கண்காணிக்கவும், முதலீட்டாளர்களுடன் இணையவும் உள்நுழையவும்.",
+    "signIn": "உள்நுழைக",
+    "enterCredentials": "தொடர உங்கள் சான்றுகளை உள்ளிடவும்",
+    "email": "மின்னஞ்சல்",
+    "password": "கடவுச்சொல்",
+    "forgotPassword": "உங்கள் கடவுச்சொல்லை மறந்தால்?",
+    "signInButton": "உள்நுழைக",
+    "or": "அல்லது",
+    "createAccount": "புதிய கணக்கு",
+    "verifyAccount": "கணக்கு சரிபார்ப்பு",
+    "backToLogin": "இக்கணக்கு உள்நுழையுங்கள்",
     "register": {
+      "joinNirdc": "நவீனத்தை முடுக்கிடுங்கள்",
+      "joinText": "இலங்கை ஆராய்ச்சியாளர்களை நேர்முக முதலீட்டாளர்களுடன் இணைக்கும் முன்னணி தளத்தில் உயர் தாக்கம் R&D திட்டங்களை வர்த்தகமயமாக்குங்கள்.",
+      "createAccount": "கணக்கை உருவாக்குங்கள்",
+      "fillDetails": "போர்ட்டலை அணுக உங்கள் தொழில்முகம் விவரங்களை நிரப்புங்கள்.",
       "firstName": "முதல் பெயர்",
-      "lastName": "கடைசி பெயர்",
+      "lastName": "கடைசிப் பெயர்",
       "designation": "பதவி",
       "institution": "நிறுவனம்",
-      "selectCountry": "நாட்டைத் தேர்ந்தெடுக்கவும்",
-      "mobilePlaceholder": "கைபேசி எண் *",
+      "selectCountry": "நாட்டைத் தேர்வுசெய்யவும்",
       "emailAddress": "மின்னஞ்சல் முகவரி",
-      "selectExpertise": "நிபுணத்துவப் பகுதிகளைத் தேர்ந்தெடுக்கவும் *",
-      "password": "கடவுச்சொல்",
-      "confirmPassword": "கடவுச்சொல்லை உறுதிப்படுத்தவும்"
+      "mobilePlaceholder": "கைபேசி எண் *",
+      "mobileHelper": "கணக்கு சரிபார்ப்பு மற்றும் திட்ட இற்றைப்படுத்தல்களுக்கு பயன்படுத்தப்படுகிறது.",
+      "confirmPassword": "கடவுச்சொல்லை உறுதிசெய்யவும்"
+    },
+    "verify": {
+      "title": "கணக்கைச் சரிபார்க்கவும்",
+      "subtitle": "உங்கள் மின்னஞ்சலுக்கு அனுப்பிய OTP-ஐ உள்ளிடவும்",
+      "almostThere": "கிட்டத்தட்ட முடிந்தது!",
+      "almostText": "நாங்கள் உங்கள் மின்னஞ்சலுக்கு அனுப்பிய குறியீட்டை உள்ளிட்டு உங்கள் கணக்கு சரிபார்ப்பை முடிக்கவும்.",
+      "emailOtp": "மின்னஞ்சல் OTP",
+      "didntReceive": "OTP பெறவில்லையா?",
+      "verifyButton": "கணக்கைச் சரிபார்க்கவும்"
+    },
+    "resend": {
+      "title": "OTP மீண்டும் அனுப்பவும்",
+      "subtitle": "புதிய OTP பெற உங்கள் மின்னஞ்சலை உள்ளிடவும்",
+      "needNewCode": "புதிய குறியீடு தேவையா?",
+      "needNewText": "உங்கள் பதிவுசெய்த மின்னஞ்சல் மற்றும் கைபேசி எண்ணுக்கு புதிய OTP அனுப்பப்படும்.",
+      "resendButton": "OTP மீண்டும் அனுப்பவும்"
     }
   },
   "reviewerRegistration": {
@@ -358,7 +391,10 @@
     "presidentialWebsite": "සනාතිபதி செயலக இணையதளம்"
   },
   "proposal": {
-    "submitNewProposal": "புதிய முன்மொழிவைச் சமர்ப்பித்தல்",
+    "titleLine1": "உங்கள் திட்டங்களை",
+    "titleLine2": "நிர்வகிக்கவும்",
+    "subtitle": "புதிய விண்ணப்பத்தைச் சமர்ப்பிக்கவும் அல்லது ஏற்கனவே உள்ள சமர்ப்பிப்புகளைக் கண்காணிக்கவும்.",
+    "submitNewProposal": "புதிய முன்மொழிவைச் சமர்ப்பிக்கவும்",
     "viewMyProposals": "எனது முன்மொழிவுகளைப் பார்க்க"
   },
   "notFound": {
@@ -366,53 +402,6 @@
     "description": "நீங்கள் தேடும் பக்கம் இல்லை அல்லது நகர்த்தப்பட்டுள்ளது. URL ஐ சரிபார்க்கவும் அல்லது முகப்புப் பக்கத்திற்குத் திரும்பவும்.",
     "backToHome": "முகப்புக்குத் திரும்ப",
     "goBack": "பின்செல்ல"
-  },
-  "auth": {
-    "brandName": "NIRDC",
-    "brandText": "ஆராய்ச்சி மற்றும் அபிவிருத்தி வர்த்தகமயமாக்கலுக்கான தேசிய முன்னெடுப்பு",
-    "welcomeBack": "மீண்டும் வருக",
-    "welcomeSubtext": "உங்கள் ஆராய்ச்சி முன்மொழிவுகளை அணுகவும், விண்ணப்பங்களைக் கண்காணிக்கவும், முதலீட்டாளர்களுடன் இணையவும் உள்நுழையவும்.",
-    "signIn": "உள்நுழைக",
-    "enterCredentials": "தொடர உங்கள் சான்றுகளை உள்ளிடவும்",
-    "email": "மின்னஞ்சல்",
-    "password": "கடவுச்சொல்",
-    "forgotPassword": "உங்கள் கடவுச்சொல்லை மறந்தால்?",
-    "signInButton": "உள்நுழைக",
-    "or": "அல்லது",
-    "createAccount": "புதிய கணக்கு",
-    "verifyAccount": "கணக்கு சரிபார்ப்பு",
-    "backToLogin": "இக்கணக்கு உள்நுழையுங்கள்",
-    "register": {
-      "joinNirdc": "நவீனத்தை முடுக்கிடுங்கள்",
-      "joinText": "இலங்கை ஆராய்ச்சியாளர்களை நேர்முக முதலீட்டாளர்களுடன் இணைக்கும் முன்னணி தளத்தில் உயர் தாக்கம் R&D திட்டங்களை வர்த்தகமயமாக்குங்கள்.",
-      "createAccount": "கணக்கை உருவாக்குங்கள்",
-      "fillDetails": "போர்ட்டலை அணுக உங்கள் தொழில்முகம் விவரங்களை நிரப்புங்கள்.",
-      "firstName": "முதல் பெயர்",
-      "lastName": "கடைசிப் பெயர்",
-      "designation": "பதவி",
-      "institution": "நிறுவனம்",
-      "selectCountry": "நாட்டைத் தேர்வுசெய்யவும்",
-      "emailAddress": "மின்னஞ்சல் முகவரி",
-      "mobilePlaceholder": "கைபேசி எண் *",
-      "mobileHelper": "கணக்கு சரிபார்ப்பு மற்றும் திட்ட இற்றைப்படுத்தல்களுக்கு பயன்படுத்தப்படுகிறது.",
-      "confirmPassword": "கடவுச்சொல்லை உறுதிசெய்யவும்"
-    },
-    "verify": {
-      "title": "கணக்கைச் சரிபார்க்கவும்",
-      "subtitle": "உங்கள் மின்னஞ்சலுக்கு அனுப்பிய OTP-ஐ உள்ளிடவும்",
-      "almostThere": "கிட்டத்தட்ட முடிந்தது!",
-      "almostText": "நாங்கள் உங்கள் மின்னஞ்சலுக்கு அனுப்பிய குறியீட்டை உள்ளிட்டு உங்கள் கணக்கு சரிபார்ப்பை முடிக்கவும்.",
-      "emailOtp": "மின்னஞ்சல் OTP",
-      "didntReceive": "OTP பெறவில்லையா?",
-      "verifyButton": "கணக்கைச் சரிபார்க்கவும்"
-    },
-    "resend": {
-      "title": "OTP மீண்டும் அனுப்பவும்",
-      "subtitle": "புதிய OTP பெற உங்கள் மின்னஞ்சலை உள்ளிடவும்",
-      "needNewCode": "புதிய குறியீடு தேவையா?",
-      "needNewText": "உங்கள் பதிவுசெய்த மின்னஞ்சல் மற்றும் கைபேசி எண்ணுக்கு புதிய OTP அனுப்பப்படும்.",
-      "resendButton": "OTP மீண்டும் அனுப்பவும்"
-    }
   },
   "welcome": {
     "title": "உங்கள் CV/Resume ஐ பதிவேற்றவும்",
@@ -527,5 +516,453 @@
     "send": "செய்தியை அனுப்புக",
     "success": "உங்கள் செய்தி வெற்றிகரமாகப் பெறப்பட்டது. விரைவில் தொடர்பு கொள்வோம்!",
     "backHome": "முகப்புக்குத் திரும்பு"
+  },
+  "formsV2": {
+    "common": {
+      "backToSelection": "விண்ணப்ப வகைகளுக்குத் திரும்பு",
+      "backToProposals": "திட்ட முன்மொழிவு பக்கத்திற்குத் திரும்பு",
+      "stepProgressLabel": "படி {{current}} / {{total}}",
+      "statusCurrent": "தற்போதையது",
+      "statusCompleted": "நிறைவடைந்தது",
+      "statusLocked": "பூட்டப்பட்டது",
+      "previous": "முந்தைய படி",
+      "nextStep": "சேமித்து தொடரவும்",
+      "submitApplication": "விண்ணப்பத்தைச் சமர்ப்பிக்கவும்",
+      "submitting": "சமர்ப்பிக்கப்படுகிறது...",
+      "validationHeader": "தொடர்வதற்கு முன் இந்தப் படியில் உள்ள தேவையான புலங்களைப் பூர்த்தி செய்யவும்:",
+      "submissionFailed": "சமர்ப்பிப்பு தோல்வியடைந்தது. விவரங்களைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+      "submissionComplete": "சமர்ப்பிப்பு நிறைவடைந்தது",
+      "thankYouTitle": "விண்ணப்பம் வெற்றிகரமாகச் சமர்ப்பிக்கப்பட்டது",
+      "thankYouMessage": "உங்கள் விண்ணப்பம் தேசிய ஆராய்ச்சி மற்றும் அபிவிருத்தி வர்த்தகமயமாக்கல் முன்முயற்சியில் (NIRDC) பதிவு செய்யப்பட்டுள்ளது. எதிர்காலத் தொடர்புகளுக்குக் கீழேயுள்ள குறிப்பு எண்ணை வைத்துக்கொள்ளவும்.",
+      "applicationReferenceId": "விண்ணப்பக் குறிப்பு எண்",
+      "submitAnother": "மற்றொரு விண்ணப்பத்தைச் சமர்ப்பிக்கவும்",
+      "inputLanguageToggle": "உள்ளீட்டு மொழி",
+      "fileAttached": "இணைக்கப்பட்டது",
+      "remove": "நீக்கு",
+      "filesSelectedCount": "{{count}} கோப்பு(கள்) இணைக்கப்பட்டுள்ளன",
+      "selectOption": "-- ஒன்றைத் தேர்ந்தெடுக்கவும் --",
+      "yes": "ஆம்",
+      "no": "இல்லை",
+      "currencyLKR": "LKR (இலங்கை ரூபாய்)",
+      "currencyUSD": "USD (அமெரிக்க டாலர்)",
+      "providedCheckbox": "வழங்கப்பட்டது / உறுதிப்படுத்தப்பட்டது",
+      "validationRequired": "{{field}} அவசியமானது.",
+      "validationEmail": "{{field}} சரியான மின்னஞ்சல் முகவரியாக இருக்க வேண்டும்.",
+      "validationSelectAtLeastOne": "{{field}} என்பதற்கு குறைந்தது ஒரு விருப்பத்தையாவது தேர்ந்தெடுக்கவும்.",
+      "validationAgreeTerms": "சமர்ப்பிப்பதற்கு முன் அறிவிப்பு விதிமுறைகளை ஏற்க வேண்டும்.",
+      "validationConfirmSignature": "தேவையான அனைத்து அறிவிப்புகள் மற்றும் ஒப்புதல்களை உறுதிப்படுத்தவும்."
+    },
+    "portal": {
+      "badge": "NIRDC விண்ணப்பத் தளம்",
+      "heading": "விண்ணப்பப் பாதையைத் தேர்ந்தெடுக்கவும்",
+      "subheading": "உங்கள் ஆராய்ச்சி மற்றும் அபிவிருத்தி நிதியுதவி, முதலீட்டாளர் பொருத்தம் அல்லது பிரச்சினை தீர்க்கும் தேவைகளுக்கு ஏற்புடைய விண்ணப்பத்தைத் தேர்ந்தெடுக்கவும்.",
+      "startApplication": "விண்ணப்பத்தைத் தொடங்கு",
+      "legacyNote": "பழைய துறை சார்ந்த வினாத்தாள்களைத் தேடுகிறீர்களா?",
+      "openLegacy": "பழைய வினாத்தாள் படிவத்தைத் திற",
+      "cards": {
+        "rnd50m": {
+          "title": "ரூ. 50 மில்லியன் வரை நிதியுதவிக்கான விண்ணப்பம் (வகை 1 மற்றும் 2)"
+        },
+        "comm500m": {
+          "title": "ரூ. 500 மில்லியன் வரை நிதியுதவிக்கான விண்ணப்பம் (வகை 3)"
+        },
+        "investorMatching": {
+          "title": "முதலீட்டாளர் - ஆராய்ச்சியாளர் பொருத்த விண்ணப்பம்"
+        },
+        "problemSolving": {
+          "title": "ஏற்கனவே முதலீட்டாளர்களுடன் பணிபுரியும் ஆராய்ச்சியாளர்களின் பிரச்சினைகளைத் தீர்க்கும் விண்ணப்பம் (நிர்வாகம், சட்டம், ஒழுங்குமுறை முதலியன)"
+        }
+      },
+      "headingLine1": "விண்ணப்ப வகையைத்",
+      "headingLine2": "தேர்ந்தெடுக்கவும்"
+    },
+    "commercialization": {
+      "pageTitle": "வர்த்தகமயமாக்கல் விண்ணப்பம்",
+      "pageSubtitle": "உங்கள் R&D வர்த்தகமயமாக்கல் விண்ணப்பத்தைச் சமர்ப்பிக்க ஒவ்வொரு படியையும் துல்லியமாகப் பூர்த்தி செய்யவும்.",
+      "steps": {
+        "step1": {
+          "title": "திட்டம் மற்றும் நிறுவன விவரங்கள்",
+          "description": "பிரிவு A1: திட்ட விவரம், விண்ணப்பிக்கும் நிறுவனம் மற்றும் அதிகாரிகள்."
+        },
+        "step2": {
+          "title": "TRL தகுதிகள் & ஆவணப் பட்டியல்",
+          "description": "பிரிவு B & C: TRL 6+ குறைந்தபட்ச தகுதிகள் மற்றும் உள்ள ஆவணங்களை உறுதிப்படுத்தவும்."
+        },
+        "step3": {
+          "title": "நிதி ஏற்பாடுகள் & தவணை திட்டம்",
+          "description": "பிரிவு D & E: மதிப்பிடப்பட்ட திட்டச் செலவுகள் மற்றும் தவணை விடுவிப்புத் திட்டம்."
+        },
+        "step4": {
+          "title": "தேவையான ஆவணங்கள் & அறிவிப்புகள்",
+          "description": "பிரிவு F & இணைப்புகள்: ஆவணங்களைப் பதிவேற்றி முதன்மை ஆய்வாளர் மற்றும் நிறுவனத் தலைவர் ஒப்புதல்களை நிறைவு செய்யவும்."
+        }
+      },
+      "sections": {
+        "projectOverview": "திட்ட மேலோட்டம்",
+        "institutionDetails": "விண்ணப்பிக்கும் நிறுவனம் & பதிவு விவரங்கள்",
+        "institutionNature": "விண்ணப்பிக்கும் நிறுவனத்தின் தன்மை",
+        "principalInvestigator": "முதன்மை ஆய்வாளர் (PI) விவரங்கள்",
+        "coordinatingOfficer": "விண்ணப்ப ஒருங்கிணைப்பு அதிகாரி விவரங்கள்",
+        "trlQualifications": "பிரிவு B: TRL மற்றும் குறைந்தபட்ச தகுதிகள்",
+        "checklistTechnical": "பிரிவு C1: தொழில்நுட்ப & அறிவியல் தகுதிப் பட்டியல்",
+        "checklistCommercial": "பிரிவு C2: வர்த்தகமயமாக்கல் & சந்தை வாய்ப்பு பட்டியல்",
+        "checklistFinancial": "பிரிவு C3: வங்கி உறுதிப்படுத்தல் & நிதி ஆவணங்கள் பட்டியல்",
+        "checklistLegal": "பிரிவு C4: சட்ட & ஒழுங்குமுறை இணக்கப் பட்டியல்",
+        "financialSummary": "பிரிவு D: நிதி ஏற்பாடுகள் சுருக்கம் (LKR)",
+        "milestonePlan": "பிரிவு E: மைல்கல் தவணை நிதி விடுவிப்புத் திட்டம்",
+        "requiredDocuments": "தேவையான ஆவணப் பதிவேற்றங்கள்",
+        "piDeclaration": "பிரிவு F1: முதன்மை ஆய்வாளர் அறிவிப்பு",
+        "headApproval": "பிரிவு F2: நிறுவனத் தலைவர் ஒப்புதல்"
+      },
+      "fields": {
+        "projectName": "திட்டத்தின் பெயர்",
+        "briefDescriptionOfInnovation": "புத்தாக்கம் பற்றிய சுருக்கமான விளக்கம்",
+        "applyingInstitutionName": "விண்ணப்பிக்கும் நிறுவனத்தின் பெயர்",
+        "institutionAddress": "நிறுவனத்தின் முகவரி",
+        "isGovernmentInstitution": "அரசு நிறுவனம்",
+        "isUniversityOrHigherEd": "பல்கலைக்கழகம் அல்லது உயர்கல்வி நிறுவனம்",
+        "isResearchInstitution": "ஆராய்ச்சி நிறுவனம்",
+        "isPrivateCompany": "தனியார் நிறுவனம்",
+        "isStartup": "புத்தொழில் நிறுவனம் (Startup)",
+        "isOther": "பிற நிறுவன வகை",
+        "otherDescription": "பிற நிறுவன வகையைக் குறிப்பிடவும்",
+        "businessRegistrationNumber": "வணிகப் பதிவு எண்",
+        "taxIdentificationNumber": "வரி அடையாள எண் (TIN)",
+        "projectImplementationLocation": "திட்டம் செயல்படுத்தப்படும் இடம்",
+        "officerName": "முழுப் பெயர்",
+        "officerDesignation": "பதவி",
+        "telephoneNumber": "தொலைபேசி எண்",
+        "emailAddress": "மின்னஞ்சல் முகவரி",
+        "rndMethodologyFollowed": "முறையான R&D வழிமுறை பின்பற்றப்பட்டது",
+        "prototypeCreatedAndTested": "செயல்படும் முன்மாதிரி உருவாக்கப்பட்டு சோதிக்கப்பட்டது",
+        "pilotProjectSuccessfullyCompleted": "முன்னோடித் திட்டம் வெற்றிகரமாக நிறைவடைந்தது",
+        "projectIsTrl6OrHigher": "திட்டம் தொழில்நுட்பத் தயார் நிலை (TRL) 6 அல்லது அதற்கு மேல் உள்ளது",
+        "detailedProjectProposal": "விரிவான திட்ட முன்மொழிவு",
+        "proofOfConceptData": "கருத்துரு சான்று (PoC) தரவுகள்",
+        "freedomToOperate": "செயல்படுவதற்கான சுதந்திர (FTO) பகுப்பாய்வு",
+        "cvsAndSkillsOfTeam": "ஆராய்ச்சிக் குழுவின் சுயவிவரங்கள் (CV)",
+        "technicalSpecsAndDiagrams": "தொழில்நுட்ப விவரக்குறிப்புகள் & வரைபடங்கள்",
+        "researchResultsAndCertificates": "ஆராய்ச்சி முடிவுகள் & சான்றிதழ்கள்",
+        "businessAndCommercializationPlan": "வணிக & வர்த்தகமயமாக்கல் திட்டம்",
+        "marketAnalysis": "சந்தை பகுப்பாய்வு அறிக்கை",
+        "scalingRoadmap": "வணிக விரிவாக்கத் திட்டம்",
+        "bankConfirmation": "வங்கி கணக்கு உறுதிப்படுத்தல் கடிதம்",
+        "financialStatementsAndETF_EPF": "நிதி அறிக்கைகள் & ETF / EPF பதிவுகள்",
+        "budgetBreakdown": "விரிவான வரவு செலவுத் திட்டப் பகுப்பாய்வு",
+        "threeQuotationsForCapEx": "மூலதனச் செலவுக்கான (CapEx) மூன்று விலைப்புள்ளிகள்",
+        "fiveYearFinancialProjections": "ஐந்தாண்டு நிதி முன்னறிவிப்புகள்",
+        "coFundingEvidence": "இணை நிதியுதவிக்கான சான்றுகள்",
+        "institutionalRegistrationDocs": "நிறுவனப் பதிவு ஆவணங்கள்",
+        "certifiedOrganizationalStructureAndTIN": "சான்றளிக்கப்பட்ட நிறுவன அமைப்பு & TIN சான்றிதழ்",
+        "regulatoryPathwayAndApproval": "ஒழுங்குமுறை அனுமதிகள் & உரிமங்கள்",
+        "declarationsOfComplianceAndRights": "இணக்க & அறிவுசார் சொத்துரிமை அறிவிப்புகள்",
+        "utilityBillsLeaseDeedSurvey": "பயன்பாட்டு பில்கள், குத்தகை ஒப்பந்தம், உறுதியும் நில அளவைப் படமும்",
+        "totalEstimatedProjectCost": "மொத்த மதிப்பிடப்பட்ட திட்டச் செலவு (LKR)",
+        "expectedFinancialProvisionFromNIRDC": "NIRDC இடமிருந்து எதிர்பார்க்கப்படும் நிதி (LKR)",
+        "provisionsFromOtherSources": "பிற ஆதாரங்களிலிருந்து கிடைக்கும் நிதி (LKR)",
+        "applicantInstitutionContribution": "விண்ணப்பிக்கும் நிறுவனத்தின் பங்களிப்பு (LKR)",
+        "trancheNumber": "தவணை எண் / பெயர் (எ.கா., தவணை 01)",
+        "expectedFundPercentage": "எதிர்பார்க்கப்படும் நிதி சதவீதம் (%)",
+        "maximumAmount": "அதிகபட்ச தொகை (LKR)",
+        "milestonesAndExpectedKPIs": "முக்கிய மைல்கல்கள் & எதிர்பார்க்கப்படும் KPIகள்",
+        "addTranche": "தவணையைச் சேர்க்கவும்",
+        "removeTranche": "நீக்கு",
+        "documentTypeLabel": "ஆவணத்தின் வகை / தலைப்பு",
+        "documentFileLabel": "ஆவணக் கோப்பைப் பதிவேற்றவும்",
+        "addDocument": "ஆவணத்தைச் சேர்க்கவும்",
+        "removeDocument": "ஆவணத்தை நீக்கு",
+        "piSignedConfirm": "முதன்மை ஆய்வாளரால் உறுதிப்படுத்தப்பட்டு கையொப்பமிடப்பட்டது",
+        "headSignedConfirm": "நிறுவனத் தலைவரால் அங்கீகரிக்கப்பட்டு கையொப்பம் மற்றும் முத்திரையிடப்பட்டது",
+        "dateSigned": "கையொப்பமிட்ட தேதி"
+      }
+    },
+    "investorMatching": {
+      "pageTitle": "முதலீட்டாளர் பொருத்த விண்ணப்பம்",
+      "pageSubtitle": "முதலீட்டாளர் பொருத்த மதிப்பீட்டிற்காக உங்கள் நிறுவன விவரம், தொழில்நுட்ப தயார் நிலை, மூலதனத் தேவை மற்றும் சந்தை முன்னறிவிப்புகளைச் சமர்ப்பிக்கவும்.",
+      "steps": {
+        "step1": {
+          "title": "விண்ணப்பதாரர் & நிறுவனர் விவரம்",
+          "description": "நிறுவன விவரங்கள், முக்கிய தொடர்பு நபர் மற்றும் நிறுவனர்களின் விவரங்களை உள்ளிடவும்."
+        },
+        "step2": {
+          "title": "தொழில்நுட்பம் & IP மேலோட்டம்",
+          "description": "R&D தொழில்நுட்பம், இலக்கு துறை, TRL நிலை மற்றும் IP பாதுகாப்பை விவரிக்கவும்."
+        },
+        "step3": {
+          "title": "முதலீட்டு முன்மொழிவு & நிதி பயன்பாடு",
+          "description": "இலக்கு முதலீட்டாளர்கள், மூலதனத் தேவை, முதலீட்டு அமைப்பு மற்றும் நிதி ஒதுக்கீட்டைக் குறிப்பிடவும்."
+        },
+        "step4": {
+          "title": "சந்தை வாய்ப்பு & முன்னறிவிப்புகள்",
+          "description": "போட்டி நன்மை, புவியியல் சந்தைகள், வருவாய் முன்னறிவிப்புகள் மற்றும் தற்போதைய வளர்ச்சியை உள்ளிடவும்."
+        },
+        "step5": {
+          "title": "இணைப்புகள் & அங்கீகரிக்கப்பட்ட அறிவிப்பு",
+          "description": "ஆதார ஆவணங்களைப் பதிவேற்றி அங்கீகரிக்கப்பட்ட கையொப்பமிட்டாளர் அறிவிப்பைப் பூர்த்தி செய்யவும்."
+        }
+      },
+      "sections": {
+        "enterpriseInfo": "நிறுவன விவரம்",
+        "foundersProfile": "முக்கிய நிறுவனர்கள் & தொழில்நுட்பத் தலைவர்கள்",
+        "technologyDetails": "தொழில்நுட்பம் & துறை வகைப்பாடு",
+        "ipAndTrl": "தயார் நிலை & அறிவுசார் சொத்துரிமை (IP)",
+        "investorTargeting": "இலக்கு முதலீட்டாளர் & முதலீட்டு அமைப்பு",
+        "capitalRequirement": "மூலதனம் & மதிப்பீட்டுத் தேவை",
+        "fundUtilization": "முன்மொழியப்பட்ட நிதி பயன்பாடு (%)",
+        "valueProposition": "மதிப்பு முன்மொழிவு & வணிக வளர்ச்சி",
+        "marketProjections": "சந்தை அளவு & நிதி முன்னறிவிப்புகள்",
+        "attachmentsSection": "ஆதார ஆவணங்கள்",
+        "declarationSection": "அங்கீகரிக்கப்பட்ட கையொப்பமிட்டாளர் அறிவிப்பு"
+      },
+      "fields": {
+        "enterpriseName": "நிறுவனத்தின் பெயர்",
+        "enterpriseType": "நிறுவன வகை",
+        "incorporationDate": "நிறுவப்பட்ட தேதி",
+        "businessRegistrationNumber": "வணிகப் பதிவு எண்",
+        "keyContactPersonNameAndDesignation": "முக்கிய தொடர்பு நபரின் பெயர் & பதவி",
+        "officialAddress": "அதிகாரப்பூர்வ முகவரி",
+        "emailAndPhone": "மின்னஞ்சல் & தொலைபேசி எண்",
+        "founderName": "நிறுவனர் / தலைவரின் பெயர்",
+        "founderDesignation": "பதவி",
+        "founderQualifications": "கல்வி மற்றும் தொழில்முறை தகுதிகள்",
+        "addFounder": "நிறுவனர் / தொழில்நுட்பத் தலைவரைச் சேர்க்கவும்",
+        "removeFounder": "நீக்கு",
+        "rdTechnologyName": "R&D தொழில்நுட்பம் / தயாரிப்பு பெயர்",
+        "targetSectorIndustry": "இலக்கு துறை / தொழில்",
+        "otherSectorIndustry": "பிற துறையைக் குறிப்பிடவும்",
+        "currentTechReadinessLevel": "தற்போதைய தொழில்நுட்பத் தயார் நிலை (TRL)",
+        "intellectualPropertyStatus": "அறிவுசார் சொத்துரிமை (IP) நிலை",
+        "ipRegistrationDetails": "IP பதிவு / காப்புரிமை விவரங்கள்",
+        "targetInvestorProfile": "இலக்கு முதலீட்டாளர் விவரம்",
+        "requestedCapitalAmount": "கோரப்படும் மூலதனத் தொகை",
+        "requestedCapitalCurrency": "கோரப்படும் நாணயம்",
+        "valuationEquityOfferingPercentage": "பங்கு சலுகை சதவீதம் (%)",
+        "valuationEquityOfferingAmount": "நிறுவன மதிப்பீடு / சலுகை மதிப்பு",
+        "valuationEquityOfferingCurrency": "மதிப்பீட்டு நாணயம்",
+        "proposedInvestmentStructure": "முன்மொழியப்பட்ட முதலீட்டு அமைப்பு",
+        "scalingManufacturingMachineryPercent": "உற்பத்தி விரிவாக்கம் & இயந்திரங்கள் (%)",
+        "localRegionalRegulatoryCompliancePercent": "உள்ளூர் & பிராந்திய ஒழுங்குமுறை இணக்கம் (%)",
+        "internationalPatentProtectionIpPercent": "சர்வதேச காப்புரிமை பாதுகாப்பு & IP (%)",
+        "marketEntryDistributionExportLogisticsPercent": "சந்தை நுழைவு, விநியோகம் & ஏற்றுமதி (%)",
+        "workingCapitalTeamExpansionPercent": "நடைமுறை மூலதனம் & குழு விரிவாக்கம் (%)",
+        "fundUtilizationTotal": "மொத்த ஒதுக்கப்பட்ட சதவீதம்",
+        "coreValuePrepositionAndCompetitiveAdvantage": "முக்கிய மதிப்பு முன்மொழிவு & போட்டி நன்மை",
+        "targetGeographicMarket": "இலக்கு புவியியல் சந்தை(கள்)",
+        "tamSamMarketSizeUSD": "TAM / SAM சந்தை அளவு (USD)",
+        "expectedRevenueYear1": "எதிர்பார்க்கப்படும் வருவாய் — ஆண்டு 1",
+        "expectedRevenueYear1Currency": "ஆண்டு 1 நாணயம்",
+        "expectedRevenueYear3": "எதிர்பார்க்கப்படும் வருவாய் — ஆண்டு 3",
+        "expectedRevenueYear3Currency": "ஆண்டு 3 நாணயம்",
+        "expectedExportRevenueAnnualUSD": "எதிர்பார்க்கப்படும் வருடாந்திர ஏற்றுமதி வருவாய் (USD)",
+        "expectedImportSubstitutionValue": "எதிர்பார்க்கப்படும் இறக்குமதி மாற்று மதிப்பு",
+        "expectedImportSubstitutionValueCurrency": "இறக்குமதி மாற்று நாணயம்",
+        "currentTractionAndCommercialValidation": "தற்போதைய வணிக வளர்ச்சி & சந்தை உறுதிப்படுத்தல்",
+        "pitchDeck": "முதலீட்டாளர் விளக்கக்காட்சி (Pitch Deck)",
+        "comprehensiveBusinessPlan": "விரிவான வணிகத் திட்டம்",
+        "financialProjections3To5Years": "நிதி முன்னறிவிப்புகள் (3–5 ஆண்டுகள்)",
+        "ipEvidencePatentFiling": "IP ஆதாரம் / காப்புரிமை தாக்கல் ஆவணங்கள்",
+        "loisOffTakeAgreements": "விருப்பக் கடிதங்கள் (LOIs) / கொள்முதல் ஒப்பந்தங்கள்",
+        "companyRegistrationBoardResolution": "நிறுவனப் பதிவு & இயக்குநர் சபைத் தீர்மானம்",
+        "authorizedSignatoryName": "அங்கீகரிக்கப்பட்ட கையொப்பமிட்டாளர் பெயர்",
+        "authorizedSignatoryDesignation": "பதவி",
+        "signatureDate": "கையொப்பமிட்ட தேதி",
+        "authorizedSignatorySignatureUrl": "கையொப்பக் கோப்பு (படம் / PDF)",
+        "agreedToTerms": "இந்த விண்ணப்பத்தில் வழங்கப்பட்ட அனைத்து தகவல்களும் இணைப்புகளும் உண்மையானவை என்றும் NIRDC முதலீட்டாளர் பொருத்த மதிப்பீட்டிற்கு அங்கீகரிக்கப்பட்டவை என்றும் அறிவிக்கிறேன்."
+      },
+      "enums": {
+        "enterpriseType": {
+          "PRIVATE_LIMITED_COMPANY": "தனியார் வரையறுக்கப்பட்ட நிறுவனம்",
+          "UNIVERSITY_RESEARCH_SPIN_OFF": "பல்கலைக்கழக / ஆராய்ச்சி துணை நிறுவனம்",
+          "EARLY_STAGE_STARTUP_LONE_INNOVATOR": "ஆரம்பநிலை புத்தொழில் / தனி புத்தாக்குநர்",
+          "JOINT_VENTURE_ESTABLISHED_ENTERPRISE": "கூட்டு முயற்சி / நிறுவப்பட்ட நிறுவனம்"
+        },
+        "targetSectorIndustry": {
+          "MEDICAL_DEVICES_HEALTH_BIO_TECH": "மருத்துவ சாதனங்கள், சுகாதாரம் & உயிரி தொழில்நுட்பம்",
+          "AGRI_BIO_FOOD_TECH_PLANT_EXTRACTS": "விவசாய-உயிரி, உணவு தொழில்நுட்பம் & தாவர சாறுகள்",
+          "CLEAN_ENERGY_ENVIRONMENT_SUSTAINABILITY": "தூய ஆற்றல், சுற்றுச்சூழல் & நிலைத்தன்மை",
+          "ADVANCED_MATERIALS_CHEMICAL_TECH": "மேம்பட்ட பொருட்கள் & இரசாயன தொழில்நுட்பம்",
+          "ELECTRONICS_ICT_INDUSTRIAL_AUTOMATION": "மின்னணுவியல், ICT & தொழில்துறை தானியங்கிமயமாக்கல்",
+          "OTHER": "பிற துறை"
+        },
+        "currentTechReadinessLevel": {
+          "TRL_5_SYSTEM_PROTOTYPE_VALIDATED": "TRL 5 — அமைப்பு / முன்மாதிரி உறுதிப்படுத்தப்பட்டது",
+          "TRL_6_PROTOTYPE_DEMONSTRATED_IN_RELEVANT_ENVIRONMENT": "TRL 6 — உரிய சூழலில் முன்மாதிரி நிரூபிக்கப்பட்டது",
+          "TRL_7_PRE_COMMERCIAL_PILOT_FULL_SCALE_PROTOTYPE": "TRL 7 — வணிகத்திற்கு முந்தைய முன்னோடி / முழு அளவு முன்மாதிரி",
+          "TRL_8_9_COMMERCIAL_LAUNCH_READY_FOR_MARKET_ENTRY": "TRL 8–9 — வணிக வெளியீட்டிற்குத் தயார்"
+        },
+        "intellectualPropertyStatus": {
+          "PATENT_GRANTED": "காப்புரிமை வழங்கப்பட்டது",
+          "PATENT_PENDING_FILED": "காப்புரிமை நிலுவையில் உள்ளது / விண்ணப்பிக்கப்பட்டது",
+          "TRADE_SECRET": "வணிக ரகசியம் / தனிப்பட்ட அறிவு",
+          "TECH_TRANSFER_LICENSING_AGREEMENT_IN_PLACE": "தொழில்நுட்ப பரிமாற்ற / உரிம ஒப்பந்தம் உள்ளது"
+        },
+        "targetInvestorProfile": {
+          "LOCAL_STRATEGIC_INSTITUTIONAL_INVESTOR": "உள்ளூர் மூலோபாய / நிறுவன முதலீட்டாளர்",
+          "FOREIGN_FDI_INTERNATIONAL_VENTURE_CAPITAL": "வெளிநாட்டு நேரடி முதலீடு (FDI) / சர்வதேச துணிகர மூலதனம்",
+          "ANGEL_INVESTOR_HNWI_NETWORK": "ஏஞ்சல் முதலீட்டாளர் / HNWI வலையமைப்பு",
+          "JOINT_VENTURE_CONTRACT_MANUFACTURING_PARTNER": "கூட்டு முயற்சி / ஒப்பந்த உற்பத்தி கூட்டாளர்",
+          "TECH_TRANSFER_INTERNATIONAL_LICENSING_PARTNER": "தொழில்நுட்ப பரிமாற்ற / சர்வதேச உரிம கூட்டாளர்"
+        },
+        "proposedInvestmentStructure": {
+          "DIRECT_EQUITY_PURCHASE_STAKE_SALE": "நேரடி பங்கு கொள்முதல் / பங்கு விற்பனை",
+          "CONVERTIBLE_NOTE_SAFE": "மாற்றத்தக்க கடன் பத்திரம் / SAFE",
+          "JOINT_VENTURE_BOT": "கூட்டு முயற்சி / BOT ஒப்பந்தம்",
+          "ROYALTY_LICENSING_FEE_AGREEMENT": "ராயல்டி / உரிமக் கட்டண ஒப்பந்தம்",
+          "CO_DEVELOPMENT_DISTRIBUTION_PARTNERSHIP": "இணை-மேம்பாடு & விநியோக கூட்டாண்மை"
+        },
+        "targetGeographicMarket": {
+          "LOCAL_SRI_LANKA": "உள்ளூர் (இலங்கை)",
+          "REGIONAL_SOUTH_ASIA": "பிராந்திய (தெற்காசியா)",
+          "GLOBAL": "உலகளாவிய சந்தை"
+        }
+      }
+    },
+    "rnd": {
+      "pageTitle": "R&D வர்த்தகமயமாக்கல் நிதியுதவி விண்ணப்பம்",
+      "pageSubtitle": "வகை 01 அல்லது வகை 02 கீழ் உங்கள் R&D விண்ணப்பத்தைச் சமர்ப்பிக்க நான்கு படிகளையும் வரிசையாகப் பூர்த்தி செய்யவும்.",
+      "steps": {
+        "step1": {
+          "title": "திட்ட விவரங்கள் & அதிகாரிகள்",
+          "description": "திட்ட வகை, நிறுவன வகைப்பாடு மற்றும் முக்கிய தொடர்பு அதிகாரிகளை உள்ளிடவும்."
+        },
+        "step2": {
+          "title": "தொழில்நுட்ப ஆவணங்கள் & முன்மாதிரிகள்",
+          "description": "தொழில்நுட்ப விவரக்குறிப்புகள், ஆராய்ச்சித் தரவு, IP மற்றும் முன்மாதிரி ஊடகங்களைப் பதிவேற்றவும்."
+        },
+        "step3": {
+          "title": "நிதி & சந்தைப்படுத்தல் ஆவணங்கள்",
+          "description": "நிதி அறிக்கைகள், வரி/சட்ட ஆவணங்கள், CRIB மற்றும் சொத்து ஒப்பந்தங்களை இணைக்கவும்."
+        },
+        "step4": {
+          "title": "நிதிச் சுருக்கம் & அறிவிப்புகள்",
+          "description": "செலவு விவரம், NIRDC நிதி கோரிக்கை மற்றும் நிறுவனக் கையொப்ப ஒப்புதல்களை வழங்கவும்."
+        }
+      },
+      "sections": {
+        "projectClassification": "திட்ட வகைப்பாடு & மேலோட்டம்",
+        "institutionInfo": "விண்ணப்பிக்கும் நிறுவன விவரங்கள்",
+        "principalInvestigator": "முதன்மை ஆய்வாளர் (PI)",
+        "coordinatingOfficer": "விண்ணப்ப ஒருங்கிணைப்பு அதிகாரி",
+        "technicalDocs": "தொழில்நுட்ப & அறிவியல் ஆவணங்கள்",
+        "prototypesMediaSection": "முன்மாதிரி புகைப்படங்கள், வீடியோக்கள் & ஊடகக் கோப்புகள்",
+        "financialDocs": "நிதி, சந்தைப்படுத்தல் & சட்ட ஆவணங்கள்",
+        "financialSummary": "திட்ட நிதிச் சுருக்கம் (LKR)",
+        "declarations": "அறிவிப்புகள் & அதிகாரப்பூர்வ கையொப்பங்கள்"
+      },
+      "fields": {
+        "projectCategory": "விண்ணப்ப நிதி வகை",
+        "projectName": "திட்டத்தின் பெயர்",
+        "innovationDescription": "புத்தாக்க விளக்கம்",
+        "institutionName": "நிறுவனத்தின் பெயர்",
+        "institutionAddress": "நிறுவன முகவரி",
+        "institutionType": "நிறுவன வகை",
+        "otherInstitutionType": "பிற நிறுவன வகையைக் குறிப்பிடவும்",
+        "businessRegistrationNumber": "வணிகப் பதிவு எண்",
+        "taxIdentificationNumber": "வரி அடையாள எண் (TIN)",
+        "implementationLocation": "திட்டம் செயல்படுத்தப்படும் இடம்",
+        "officerName": "முழுப் பெயர்",
+        "officerDesignation": "பதவி",
+        "phone": "தொலைபேசி எண்",
+        "email": "மின்னஞ்சல் முகவரி",
+        "totalEstimatedCost": "மொத்த மதிப்பிடப்பட்ட செலவு (LKR)",
+        "requestedFundNIRDC": "NIRDC இடமிருந்து கோரப்படும் நிதி (LKR)",
+        "fundsFromOtherSources": "பிற ஆதாரங்களிலிருந்து நிதி (LKR)",
+        "applicantContribution": "விண்ணப்பதாரரின் பங்களிப்பு (LKR)",
+        "piSignerName": "முதன்மை ஆய்வாளர் கையொப்பமிட்டாளர் பெயர்",
+        "piSignatureDate": "முதன்மை ஆய்வாளர் கையொப்பமிட்ட தேதி",
+        "piSignatureFile": "முதன்மை ஆய்வாளர் கையொப்பம் (படம் / PDF)",
+        "headOfInstituteSignerName": "நிறுவனத் தலைவர் கையொப்பமிட்டாளர் பெயர்",
+        "headOfInstituteSignatureDate": "நிறுவனத் தலைவர் கையொப்பமிட்ட தேதி",
+        "headOfInstituteSignatureFile": "நிறுவனத் தலைவர் கையொப்பம் (படம் / PDF)",
+        "agreedToTerms": "இந்த R&D நிதியுதவி விண்ணப்பத்தில் உள்ள அனைத்து தகவல்களும் ஆவணங்களும் சரியானவை என்றும் NIRDC வழிகாட்டுதல்களுக்கு இணங்குகின்றன என்றும் சான்றளிக்கிறேன்."
+      },
+      "enums": {
+        "projectCategory": {
+          "CATEGORY_01": "வகை 01 — வளர்ந்து வரும் / நிறுவன R&D வர்த்தகமயமாக்கல்",
+          "CATEGORY_02": "வகை 02 — பெரிய அளவிலான / தொழில்துறை வர்த்தகமயமாக்கல்"
+        },
+        "institutionType": {
+          "GOVERNMENT": "அரசு நிறுவனம்",
+          "UNIVERSITY": "பல்கலைக்கழகம் / உயர்கல்வி நிறுவனம்",
+          "RESEARCH_INSTITUTE": "ஆராய்ச்சி நிறுவனம்",
+          "PRIVATE_COMPANY": "தனியார் நிறுவனம்",
+          "STARTUP": "புத்தொழில் நிறுவனம் (Startup)",
+          "OTHER": "பிற நிறுவன வகை"
+        }
+      },
+      "technicalDocLabels": {
+        "innovationDescription": "விரிவான புத்தாக்க விளக்க ஆவணம்",
+        "methodology": "ஆராய்ச்சி மற்றும் அபிவிருத்தி வழிமுறை",
+        "qualifications": "குழுத் தகுதிகள் மற்றும் சுயவிவரங்கள் (CV)",
+        "commercializationPlan": "வர்த்தகமயமாக்கல் & சந்தைப்படுத்தல் திட்டம்",
+        "expenditurePlan": "விரிவான செலவு மற்றும் கொள்முதல் திட்டம்",
+        "milestonePlan": "மைல்கல் & செயலாக்கத் திட்டம்",
+        "technicalSpecs": "தொழில்நுட்ப விவரக்குறிப்புகள் & பொறியியல் வரைபடங்கள்",
+        "prototypesMedia": "முன்மாதிரி ஊடகக் கோப்புகள் (புகைப்படங்கள் / வீடியோக்கள்)",
+        "legalDocuments": "சட்ட & ஒழுங்குமுறை அனுமதிகள்",
+        "validationReports": "சோதனை மற்றும் உறுதிப்படுத்தல் அறிக்கைகள்",
+        "researchData": "முதன்மை ஆராய்ச்சித் தரவு & சோதனை முடிவுகள்",
+        "patentsIP": "காப்புரிமை தாக்கல்கள் & அறிவுசார் சொத்துரிமை ஆவணங்கள்",
+        "qualityStandards": "தர நிர்ணயங்கள் & இணக்கச் சான்றிதழ்கள்"
+      },
+      "financialDocLabels": {
+        "marketingPlan": "விரிவான சந்தைப்படுத்தல் திட்டம்",
+        "profitAndLoss": "லாப நட்ட அறிக்கைகள் (கடந்த 3 ஆண்டுகள்)",
+        "cashFlow": "பணப்புழக்க அறிக்கைகள் & முன்னறிவிப்புகள்",
+        "balanceSheet": "ஐந்தொகை அறிக்கைகள்",
+        "questionnaire": "பூர்த்தி செய்யப்பட்ட நிதி மதிப்பீட்டு வினாத்தாள்",
+        "businessRegistrationCert": "வணிகப் பதிவுச் சான்றிதழ்",
+        "organizationalStructure": "சான்றளிக்கப்பட்ட நிறுவன அமைப்பு விளக்கப்படம்",
+        "taxDocs": "வரி அனுமதி & உள்நாட்டு இறைவரி ஆவணங்கள்",
+        "cribReport": "கடன் தகவல் பணியக (CRIB) அறிக்கை",
+        "auditedFinancials": "தணிக்கை செய்யப்பட்ட நிதி அறிக்கைகள்",
+        "etfReports": "ஊழியர் நம்பிக்கை நிதிய (ETF) பதிவுகள்",
+        "epfReports": "ஊழியர் சேமலாப நிதிய (EPF) பதிவுகள்",
+        "utilityBills": "சமீபத்திய பயன்பாட்டு பில்கள் (மின்சாரம் / நீர்)",
+        "leaseAgreement": "இட குத்தகை / வாடகை ஒப்பந்தம்",
+        "deedAndSurveyPlan": "சொத்து உறுதி & அங்கீகரிக்கப்பட்ட நில அளவைப் படம்"
+      }
+    },
+    "problemSolving": {
+      "pageTitle": "பிரச்சினை தீர்க்கும் உதவி விண்ணப்பம்",
+      "pageSubtitle": "முதலீட்டாளர்களுடன் இணைந்து பணியாற்றும் போது ஏற்படும் நிர்வாக, சட்ட, ஒழுங்குமுறை அல்லது செயல்பாட்டுத் தடைகளைத் தீர்க்க NIRDC உதவியைக் கோரவும்.",
+      "steps": {
+        "step1": {
+          "title": "விண்ணப்பதாரர் & திட்ட விவரங்கள்",
+          "description": "ஆய்வாளர், நிறுவனம் மற்றும் தற்போதைய முதலீட்டாளர் தொடர்பு விவரங்களை உள்ளிடவும்."
+        },
+        "step2": {
+          "title": "பிரச்சினை வகை & கோரப்படும் உதவி",
+          "description": "சிக்கலின் தன்மையைக் குறிப்பிட்டு NIRDC இடமிருந்து கோரும் உதவியை விவரிக்கவும்."
+        }
+      },
+      "sections": {
+        "applicantDetails": "ஆய்வாளர் & நிறுவனத் தகவல்கள்",
+        "engagementDetails": "திட்டம் & முதலீட்டாளர் தொடர்பு விவரங்கள்",
+        "problemCategories": "பிரச்சினை / தடையின் தன்மை",
+        "issueDescription": "பிரச்சினை விளக்கம் & கோரப்படும் உதவி"
+      },
+      "fields": {
+        "applicantName": "ஆய்வாளர் / விண்ணப்பதாரர் முழுப் பெயர்",
+        "institutionName": "நிறுவனம் / வணிகத்தின் பெயர்",
+        "email": "மின்னஞ்சல் முகவரி",
+        "phone": "தொலைபேசி எண்",
+        "projectTitle": "ஆராய்ச்சி / வர்த்தகமயமாக்கல் திட்டத்தின் தலைப்பு",
+        "investorName": "இணைந்துள்ள முதலீட்டாளர் / கூட்டாளியின் பெயர்",
+        "categories": "பொருந்தும் பிரச்சினை வகை(களை) தேர்ந்தெடுக்கவும்",
+        "subject": "சுருக்கமான தலைப்பு / பிரச்சினைச் சுருக்கம்",
+        "detailedDescription": "பிரச்சினை பற்றிய விரிவான விளக்கம்",
+        "requestedAssistance": "NIRDC இடமிருந்து எதிர்பார்க்கப்படும் உதவி"
+      },
+      "categories": {
+        "ADMINISTRATION": "நிர்வாகம் & நிறுவன நடைமுறைச் சிக்கல்கள்",
+        "LEGAL": "சட்டம், ஒப்பந்தங்கள் & உடன்படிக்கை சார்ந்த விடயங்கள்",
+        "REGULATORY": "ஒழுங்குமுறை, உரிமம் & அனுமதி சார்ந்த தடைகள்",
+        "IP_RIGHTS": "அறிவுசார் சொத்துரிமை & காப்புரிமை சிக்கல்கள்",
+        "COMMERCIALIZATION": "வர்த்தகமயமாக்கல் & முதலீட்டாளர் ஒருங்கிணைப்பு",
+        "OTHER": "பிற வர்த்தகமயமாக்கல் தடைகள்"
+      },
+      "thankYouMessage": "உங்கள் பிரச்சினை தீர்க்கும் கோரிக்கை NIRDC க்கு வெற்றிகரமாகச் சமர்ப்பிக்கப்பட்டது. எங்கள் குழு இதைப் பரிசீலித்து விரைவில் உங்களைத் தொடர்பு கொள்ளும்."
+    }
   }
 }

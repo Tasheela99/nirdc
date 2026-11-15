@@ -120,9 +120,11 @@ app.use((req, res, next) => {
 
 if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
     connectDB().then(() => {
-        app.listen(PORT, () => {
+        const server = app.listen(PORT, () => {
             logger.info(`🚀 Server is running on port ${PORT}`);
         });
+        server.requestTimeout = 600000;
+        server.timeout = 600000;
     });
 }
 
@@ -169,6 +171,15 @@ app.use('/api/v1/reviewer-registration', ReviewerRegistrationRoute);
 app.use('/api/v1/downloads', DownloadRoute);
 app.use('/api/v1/inquiries', InquiryRoute);
 app.use('/api/v1/head-office-officers', HeadOfficeOfficerRoute);
+
+// API v2 - Application forms
+const CommercializationApplicationV2Route = require('./routes/CommercializationApplicationV2Route');
+const InvestorMatchingV2Route = require('./routes/InvestorMatchingV2Route');
+const RndApplicationV2Route = require('./routes/RndApplicationV2Route');
+
+app.use('/api/v2/commercialization-applications', CommercializationApplicationV2Route);
+app.use('/api/v2/investor-matching-applications', InvestorMatchingV2Route);
+app.use('/api/v2/rnd-applications', RndApplicationV2Route);
 
 // Global Error Handler Middleware
 app.use(errorHandler);
