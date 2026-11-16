@@ -3098,3 +3098,99 @@
 {"level":"info","message":"✅ MongoDB connected successfully","service":"nirdc-backend","timestamp":"2026-11-16 01:13:56"}
 {"level":"info","message":"✅ Admin initialized","service":"nirdc-backend","timestamp":"2026-11-16 01:13:58"}
 {"level":"info","message":"🚀 Server is running on port 4000","service":"nirdc-backend","timestamp":"2026-11-16 01:13:58"}
+{"level":"info","message":"✅ MongoDB connected successfully","service":"nirdc-backend","timestamp":"2026-11-16 08:49:33"}
+{"level":"info","message":"✅ Admin initialized","service":"nirdc-backend","timestamp":"2026-11-16 08:49:55"}
+{"level":"info","message":"🚀 Server is running on port 4000","service":"nirdc-backend","timestamp":"2026-11-16 08:49:55"}
+{"level":"info","message":"✅ MongoDB connected successfully","service":"nirdc-backend","timestamp":"2026-11-16 08:54:54"}
+{"level":"info","message":"✅ Admin initialized","service":"nirdc-backend","timestamp":"2026-11-16 08:55:15"}
+{"level":"info","message":"🚀 Server is running on port 4000","service":"nirdc-backend","timestamp":"2026-11-16 08:55:15"}
+{"level":"debug","message":"🔍 Cache MISS for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 08:58:41"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 08:58:45"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 08:58:53"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 08:58:53"}
+{"level":"debug","message":"🔍 Cache MISS for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 08:58:54"}
+{"level":"debug","message":"🔍 Cache MISS for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 08:58:54"}
+{"level":"debug","message":"🔍 Cache MISS for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 08:58:54"}
+{"level":"debug","message":"⚡ Cache HIT for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 08:58:57"}
+{"level":"debug","message":"🔍 Cache MISS for [homepage_/api/v1/home-page-details/get-all]","service":"nirdc-backend","timestamp":"2026-11-16 08:58:57"}
+{"level":"debug","message":"⚡ Cache HIT for [homepage_/api/v1/home-page-details/get-all]","service":"nirdc-backend","timestamp":"2026-11-16 08:58:57"}
+{"level":"debug","message":"⚡ Cache HIT for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 08:58:57"}
+{"level":"debug","message":"⚡ Cache HIT for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 08:58:57"}
+{"level":"debug","message":"⚡ Cache HIT for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 08:59:08"}
+{"level":"debug","message":"⚡ Cache HIT for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 08:59:08"}
+{"level":"debug","message":"⚡ Cache HIT for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 08:59:08"}
+{"level":"debug","message":"⚡ Cache HIT for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 08:59:08"}
+{"level":"debug","message":"⚡ Cache HIT for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 08:59:08"}
+{"level":"debug","message":"⚡ Cache HIT for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 08:59:08"}
+{"level":"debug","message":"⚡ Cache HIT for [homepage_/api/v1/home-page-details/get-all]","service":"nirdc-backend","timestamp":"2026-11-16 08:59:08"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:01:45"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:01:45"}
+{"level":"info","message":"✅ MongoDB connected successfully","service":"nirdc-backend","timestamp":"2026-11-16 09:02:13"}
+{"level":"info","message":"✅ MongoDB connected successfully","service":"nirdc-backend","timestamp":"2026-11-16 09:02:21"}
+{"level":"info","message":"✅ MongoDB connected successfully","service":"nirdc-backend","timestamp":"2026-11-16 09:02:29"}
+{"level":"info","message":"✅ Admin initialized","service":"nirdc-backend","timestamp":"2026-11-16 09:02:33"}
+{"level":"info","message":"🚀 Server is running on port 4000","service":"nirdc-backend","timestamp":"2026-11-16 09:02:33"}
+{"level":"info","message":"✅ MongoDB connected successfully","service":"nirdc-backend","timestamp":"2026-11-16 09:05:52"}
+{"level":"info","message":"✅ Admin initialized","service":"nirdc-backend","timestamp":"2026-11-16 09:05:55"}
+{"level":"info","message":"🚀 Server is running on port 4000","service":"nirdc-backend","timestamp":"2026-11-16 09:05:55"}
+{"level":"debug","message":"🔍 Cache MISS for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:10:45"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:10:45"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:10:47"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:10:47"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:10:53"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:10:53"}
+{"level":"debug","message":"🔍 Cache MISS for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:18:51"}
+{"level":"debug","message":"🔍 Cache MISS for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 09:18:51"}
+{"level":"debug","message":"🔍 Cache MISS for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 09:18:51"}
+{"level":"debug","message":"🔍 Cache MISS for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 09:18:51"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:18:53"}
+{"level":"debug","message":"⚡ Cache HIT for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 09:18:53"}
+{"level":"debug","message":"⚡ Cache HIT for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 09:18:53"}
+{"level":"debug","message":"⚡ Cache HIT for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 09:18:53"}
+{"level":"debug","message":"🔍 Cache MISS for [homepage_/api/v1/home-page-details/get-all]","service":"nirdc-backend","timestamp":"2026-11-16 09:18:53"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:28"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:28"}
+{"level":"debug","message":"⚡ Cache HIT for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:28"}
+{"level":"debug","message":"⚡ Cache HIT for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:28"}
+{"level":"debug","message":"⚡ Cache HIT for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:28"}
+{"level":"debug","message":"⚡ Cache HIT for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:28"}
+{"level":"debug","message":"⚡ Cache HIT for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:28"}
+{"level":"debug","message":"⚡ Cache HIT for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:28"}
+{"level":"debug","message":"⚡ Cache HIT for [homepage_/api/v1/home-page-details/get-all]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:28"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:31"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:31"}
+{"level":"debug","message":"⚡ Cache HIT for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:31"}
+{"level":"debug","message":"⚡ Cache HIT for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:31"}
+{"level":"debug","message":"⚡ Cache HIT for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:31"}
+{"level":"debug","message":"⚡ Cache HIT for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:31"}
+{"level":"debug","message":"⚡ Cache HIT for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:31"}
+{"level":"debug","message":"⚡ Cache HIT for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:31"}
+{"level":"debug","message":"⚡ Cache HIT for [homepage_/api/v1/home-page-details/get-all]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:31"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:35"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:35"}
+{"level":"debug","message":"⚡ Cache HIT for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:35"}
+{"level":"debug","message":"⚡ Cache HIT for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:35"}
+{"level":"debug","message":"⚡ Cache HIT for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:35"}
+{"level":"debug","message":"⚡ Cache HIT for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:35"}
+{"level":"debug","message":"⚡ Cache HIT for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:35"}
+{"level":"debug","message":"⚡ Cache HIT for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:35"}
+{"level":"debug","message":"⚡ Cache HIT for [homepage_/api/v1/home-page-details/get-all]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:35"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:37"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:40"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:43"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:19:46"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:22:57"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:23:00"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:23:05"}
+{"level":"debug","message":"🔍 Cache MISS for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:26:27"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:26:31"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:28:02"}
+{"level":"debug","message":"⚡ Cache HIT for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:28:02"}
+{"level":"debug","message":"🔍 Cache MISS for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 09:28:02"}
+{"level":"debug","message":"🔍 Cache MISS for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 09:28:02"}
+{"level":"debug","message":"🔍 Cache MISS for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 09:28:02"}
+{"level":"debug","message":"⚡ Cache HIT for [hero_/api/v1/hero-section]","service":"nirdc-backend","timestamp":"2026-11-16 09:28:02"}
+{"level":"debug","message":"🔍 Cache MISS for [homepage_/api/v1/home-page-details/get-all]","service":"nirdc-backend","timestamp":"2026-11-16 09:28:02"}
+{"level":"debug","message":"⚡ Cache HIT for [partner_cards_/api/v1/partner-cards]","service":"nirdc-backend","timestamp":"2026-11-16 09:28:02"}
+{"level":"debug","message":"⚡ Cache HIT for [vision_mission_/api/v1/vision-mission]","service":"nirdc-backend","timestamp":"2026-11-16 09:28:02"}
+{"level":"debug","message":"🔍 Cache MISS for [about_nav_/api/v1/about/nav-config]","service":"nirdc-backend","timestamp":"2026-11-16 09:35:49"}

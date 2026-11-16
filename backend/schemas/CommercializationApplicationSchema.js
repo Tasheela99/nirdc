@@ -12,10 +12,11 @@ const CommercializationApplicationSchema = new Schema({
     applicationId: { type: String, required: true, unique: true },
     applicationStatus: {
         type: String, 
-        enum: ['PENDING', 'APPROVED', 'REJECTED'], 
+        enum: ['DRAFT', 'PENDING', 'APPROVED', 'REJECTED'], 
         default: 'PENDING'
     },
     isOpenedByAdmin: { type: Boolean, default: false },
+    isReadGuidelines: { type: Boolean, default: false },
 
     sectionA1_projectDetails: {
         projectName: MultiLangString,

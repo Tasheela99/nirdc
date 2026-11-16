@@ -1,23 +1,88 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import ApplicationV2Api, {
   CommercializationApplicationPayload,
   CommercializationMilestoneTranche,
   CommercializationRequiredDocItem,
+  MultiLangText,
 } from "../../../../../api/ApplicationV2Api";
 import {
-  CheckboxField,
-  DateField,
   emptyMultiLang,
-  FormSectionCard,
   hasMultiLangContent,
   isValidEmail,
   MultiLangField,
-  NumberField,
   PlainTextField,
-  StepWizardShell,
-  WizardStepConfig,
+  normalizeLang,
 } from "../../../../../components/forms/V2FormComponents";
+
+const GUIDELINES_PDF_URL = "/guidelines/commercialization-guidelines.pdf";
+const GUIDELINES_PDF_FILENAME = "NIRDC-Commercialization-Category-03-Guidelines.pdf";
+const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
+const MAX_NIRDC_PROVISION_LKR = 500_000_000;
+
+const todayIsoDate = (): string => new Date().toISOString().split("T")[0];
+
+type UploadCategoryKey = "businessPlan" | "techSpecs" | "financials" | "legal";
+
+interface UploadCategoryConfig {
+  key: UploadCategoryKey;
+  titleKey: string;
+  descKey: string;
+  required?: boolean;
+  documentType: MultiLangText;
+}
+
+const UPLOAD_CATEGORIES: readonly UploadCategoryConfig[] = [
+  {
+    key: "businessPlan",
+    titleKey: "formsV2.commercialization.uploadCategories.businessPlanTitle",
+    descKey: "formsV2.commercialization.uploadCategories.businessPlanDesc",
+    required: true,
+    documentType: {
+      en: "Business & Commercialization Plan (PDF)",
+      si: "ව්‍යාපාරික හා වාණිජකරණ සැලැස්ම (PDF)",
+      ta: "வணிக & வர்த்தகமயமாக்கல் திட்டம் (PDF)",
+    },
+  },
+  {
+    key: "techSpecs",
+    titleKey: "formsV2.commercialization.uploadCategories.techSpecsTitle",
+    descKey: "formsV2.commercialization.uploadCategories.techSpecsDesc",
+    documentType: {
+      en: "Technical Specifications & PoC Data",
+      si: "තාක්ෂණික පිරිවිතර සහ PoC දත්ත",
+      ta: "தொழில்நுட்ப விவரக்குறிப்புகள் & PoC தரவு",
+    },
+  },
+  {
+    key: "financials",
+    titleKey: "formsV2.commercialization.uploadCategories.financialsTitle",
+    descKey: "formsV2.commercialization.uploadCategories.financialsDesc",
+    documentType: {
+      en: "Audited Financials & Quotations",
+      si: "විගණනය කළ මූල්‍ය වාර්තා සහ මිල ගණන්",
+      ta: "தணிக்கை செய்யப்பட்ட நிதி அறிக்கைகள் & விலைப்புள்ளிகள்",
+    },
+  },
+  {
+    key: "legal",
+    titleKey: "formsV2.commercialization.uploadCategories.legalTitle",
+    descKey: "formsV2.commercialization.uploadCategories.legalDesc",
+    documentType: {
+      en: "Institutional Registration & Other Supporting Evidence",
+      si: "ආයතනික ලියාපදිංචිය සහ වෙනත් සහායක සාක්ෂි",
+      ta: "நிறுவனப் பதிவு & பிற ஆதார ஆவணங்கள்",
+    },
+  },
+];
+
+const createInitialCategorizedFiles = (): Record<UploadCategoryKey, File[]> => ({
+  businessPlan: [],
+  techSpecs: [],
+  financials: [],
+  legal: [],
+});
 
 const createInitialPayload = (): CommercializationApplicationPayload => ({
   sectionA1_projectDetails: {
@@ -94,7 +159,7 @@ const createInitialPayload = (): CommercializationApplicationPayload => ({
   },
   sectionE_milestoneDisbursementPlan: [
     {
-      trancheNumber: { en: "Tranche 01", si: "වාරික 01", ta: "தவணை 01" },
+      trancheNumber: { en: "Tranche 1", si: "වාරික 1", ta: "தவணை 1" },
       expectedFundPercentage: "",
       maximumAmount: "",
       milestonesAndExpectedKPIs: emptyMultiLang(),
@@ -105,34 +170,114 @@ const createInitialPayload = (): CommercializationApplicationPayload => ({
       name: emptyMultiLang(),
       designation: emptyMultiLang(),
       isSigned: false,
-      dateSigned: "",
+      dateSigned: todayIsoDate(),
     },
     headOfInstitutionApproval: {
       name: emptyMultiLang(),
       designation: emptyMultiLang(),
       isSignedAndSealed: false,
-      dateSigned: "",
+      dateSigned: todayIsoDate(),
     },
   },
 });
 
-const createInitialDocs = (): CommercializationRequiredDocItem[] => [
-  { documentType: emptyMultiLang(), file: null },
-];
+const getMultiLangText = (val: MultiLangText | undefined, lang: "en" | "si" | "ta"): string =>
+  val?.[lang] ?? "";
+
+const setMultiLangValue = (
+  val: MultiLangText | undefined,
+  lang: "en" | "si" | "ta",
+  next: string
+): MultiLangText => ({
+  en: val?.en || "",
+  si: val?.si || "",
+  ta: val?.ta || "",
+  [lang]: next,
+});
 
 const CommercializationApplicationV2Page: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const activeLang = normalizeLang(i18n.language);
+  const topRef = useRef<HTMLDivElement>(null);
+
   const [formData, setFormData] = useState<CommercializationApplicationPayload>(createInitialPayload);
-  const [requiredDocs, setRequiredDocs] = useState<CommercializationRequiredDocItem[]>(
-    createInitialDocs
+  const [categorizedFiles, setCategorizedFiles] = useState<Record<UploadCategoryKey, File[]>>(
+    createInitialCategorizedFiles
   );
+
+  // Backend-persisted guidelines confirmation gate
+  const [guidelinesLoading, setGuidelinesLoading] = useState(true);
+  const [guidelinesUpdating, setGuidelinesUpdating] = useState(false);
+  const [isReadGuidelines, setIsReadGuidelines] = useState(false);
+  const [guidelinesError, setGuidelinesError] = useState<string | null>(null);
+
+  // 5-Step Wizard state
+  const [currentStep, setCurrentStep] = useState(0);
+  const [maxUnlockedStep, setMaxUnlockedStep] = useState(0);
+  const [stepErrors, setStepErrors] = useState<string[]>([]);
+
+  // Submission state
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [submittedAppId, setSubmittedAppId] = useState<string | null>(null);
 
+  const scrollToTop = () => {
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   useEffect(() => {
     window.scrollTo(0, 0);
+    let mounted = true;
+
+    const loadGuidelinesStatus = async () => {
+      setGuidelinesLoading(true);
+      setGuidelinesError(null);
+      try {
+        const res = await ApplicationV2Api.getCommercializationGuidelinesStatus();
+        if (mounted) {
+          setIsReadGuidelines(Boolean(res?.data?.isReadGuidelines));
+        }
+      } catch (err: any) {
+        if (mounted) {
+          setIsReadGuidelines(false);
+          setGuidelinesError(
+            err?.response?.data?.message || err?.message || "Failed to verify guidelines status."
+          );
+        }
+      } finally {
+        if (mounted) {
+          setGuidelinesLoading(false);
+        }
+      }
+    };
+
+    loadGuidelinesStatus();
+    return () => {
+      mounted = false;
+    };
   }, []);
+
+  useEffect(() => {
+    if (serverError) {
+      scrollToTop();
+    }
+  }, [serverError]);
+
+  const handleToggleGuidelines = async (checked: boolean) => {
+    setGuidelinesUpdating(true);
+    setGuidelinesError(null);
+    try {
+      const res = await ApplicationV2Api.updateCommercializationGuidelinesStatus(checked);
+      setIsReadGuidelines(Boolean(res?.data?.isReadGuidelines));
+      setStepErrors([]);
+    } catch (err: any) {
+      setGuidelinesError(
+        err?.response?.data?.message || err?.message || "Failed to save guidelines confirmation."
+      );
+    } finally {
+      setGuidelinesUpdating(false);
+    }
+  };
 
   const sectionA1 = formData.sectionA1_projectDetails;
   const sectionB = formData.sectionB_trlAndMinimumQualifications;
@@ -140,6 +285,22 @@ const CommercializationApplicationV2Page: React.FC = () => {
   const sectionD = formData.sectionD_financialProvisionsSummary;
   const sectionE = formData.sectionE_milestoneDisbursementPlan;
   const sectionF = formData.sectionF_declarationsAndSignatures;
+
+  const totalCostNum = Number(sectionD.totalEstimatedProjectCost) || 0;
+  const calcPercentOfTotal = (val: number | string | undefined): string => {
+    const num = Number(val) || 0;
+    if (totalCostNum <= 0 || num <= 0) return "0.0";
+    return ((num / totalCostNum) * 100).toFixed(1);
+  };
+
+  const totalTrancheAllocation = useMemo(
+    () =>
+      sectionE.reduce(
+        (sum, tranche) => sum + (Number(tranche.expectedFundPercentage) || 0),
+        0
+      ),
+    [sectionE]
+  );
 
   const updateTranche = (
     index: number,
@@ -155,15 +316,51 @@ const CommercializationApplicationV2Page: React.FC = () => {
 
   const handleReset = () => {
     setFormData(createInitialPayload());
-    setRequiredDocs(createInitialDocs());
+    setCategorizedFiles(createInitialCategorizedFiles());
+    setCurrentStep(0);
+    setMaxUnlockedStep(0);
+    setStepErrors([]);
     setServerError(null);
     setSubmittedAppId(null);
+  };
+
+  const handleFileSelection = (category: UploadCategoryKey, filesList: FileList | null) => {
+    if (!filesList || filesList.length === 0) return;
+    const validFiles: File[] = [];
+    const oversized: string[] = [];
+
+    Array.from(filesList).forEach((file) => {
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        oversized.push(file.name);
+      } else {
+        validFiles.push(file);
+      }
+    });
+
+    if (oversized.length > 0) {
+      setStepErrors([`Max file size is 50MB: ${oversized.join(", ")}`]);
+    }
+
+    if (validFiles.length > 0) {
+      setCategorizedFiles((prev) => ({ ...prev, [category]: validFiles }));
+    }
   };
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
     setServerError(null);
     try {
+      const requiredDocs: CommercializationRequiredDocItem[] = [];
+      UPLOAD_CATEGORIES.forEach((cat) => {
+        const files = categorizedFiles[cat.key];
+        files.forEach((file) => {
+          requiredDocs.push({
+            documentType: cat.documentType,
+            file,
+          });
+        });
+      });
+
       const response = await ApplicationV2Api.submitCommercializationApplication(
         formData,
         requiredDocs
@@ -181,7 +378,10 @@ const CommercializationApplicationV2Page: React.FC = () => {
     }
   };
 
-  const steps: WizardStepConfig[] = [
+  const inputClass =
+    "w-full rounded-lg border border-slate-300 dark:border-white/20 bg-white dark:bg-[#0D050A] px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-[#6B1D4A] focus:outline-none focus:ring-2 focus:ring-[#6B1D4A]/20";
+
+  const steps = [
     {
       id: "step-project-details",
       title: t("formsV2.commercialization.steps.step1.title"),
@@ -286,8 +486,12 @@ const CommercializationApplicationV2Page: React.FC = () => {
         return errors;
       },
       content: (
-        <>
-          <FormSectionCard title={t("formsV2.commercialization.sections.projectOverview")}>
+        <div className="space-y-6">
+          {/* Project Overview */}
+          <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.02] p-5 sm:p-6 space-y-5">
+            <h3 className="text-base font-bold text-[#6B1D4A] dark:text-[#FAD154] border-b border-slate-200 dark:border-white/10 pb-2.5">
+              {t("formsV2.commercialization.sections.projectOverview")}
+            </h3>
             <MultiLangField
               label={t("formsV2.commercialization.fields.projectName")}
               value={sectionA1.projectName}
@@ -332,9 +536,13 @@ const CommercializationApplicationV2Page: React.FC = () => {
               }
               required
             />
-          </FormSectionCard>
+          </div>
 
-          <FormSectionCard title={t("formsV2.commercialization.sections.institutionDetails")}>
+          {/* Applying Institution */}
+          <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.02] p-5 sm:p-6 space-y-5">
+            <h3 className="text-base font-bold text-[#6B1D4A] dark:text-[#FAD154] border-b border-slate-200 dark:border-white/10 pb-2.5">
+              {t("formsV2.commercialization.sections.institutionDetails")}
+            </h3>
             <MultiLangField
               label={t("formsV2.commercialization.fields.applyingInstitutionName")}
               value={sectionA1.applyingInstitutionName}
@@ -410,23 +618,31 @@ const CommercializationApplicationV2Page: React.FC = () => {
                     "isOther",
                   ] as const
                 ).map((key) => (
-                  <CheckboxField
+                  <label
                     key={key}
-                    label={t(`formsV2.commercialization.fields.${key}`)}
-                    checked={sectionA1.institutionNature[key]}
-                    onChange={(checked) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        sectionA1_projectDetails: {
-                          ...prev.sectionA1_projectDetails,
-                          institutionNature: {
-                            ...prev.sectionA1_projectDetails.institutionNature,
-                            [key]: checked,
+                    className="flex items-start gap-3 rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] px-3.5 py-2.5 cursor-pointer hover:border-[#6B1D4A]/60 transition-colors"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={sectionA1.institutionNature[key]}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          sectionA1_projectDetails: {
+                            ...prev.sectionA1_projectDetails,
+                            institutionNature: {
+                              ...prev.sectionA1_projectDetails.institutionNature,
+                              [key]: e.target.checked,
+                            },
                           },
-                        },
-                      }))
-                    }
-                  />
+                        }))
+                      }
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#6B1D4A] focus:ring-[#6B1D4A]"
+                    />
+                    <span className="text-sm text-slate-800 dark:text-slate-200">
+                      {t(`formsV2.commercialization.fields.${key}`)}
+                    </span>
+                  </label>
                 ))}
               </div>
               {sectionA1.institutionNature.isOther && (
@@ -451,9 +667,13 @@ const CommercializationApplicationV2Page: React.FC = () => {
                 </div>
               )}
             </div>
-          </FormSectionCard>
+          </div>
 
-          <FormSectionCard title={t("formsV2.commercialization.sections.principalInvestigator")}>
+          {/* Principal Investigator */}
+          <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.02] p-5 sm:p-6 space-y-5">
+            <h3 className="text-base font-bold text-[#6B1D4A] dark:text-[#FAD154] border-b border-slate-200 dark:border-white/10 pb-2.5">
+              {t("formsV2.commercialization.sections.principalInvestigator")}
+            </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <MultiLangField
                 label={t("formsV2.commercialization.fields.officerName")}
@@ -526,9 +746,13 @@ const CommercializationApplicationV2Page: React.FC = () => {
                 required
               />
             </div>
-          </FormSectionCard>
+          </div>
 
-          <FormSectionCard title={t("formsV2.commercialization.sections.coordinatingOfficer")}>
+          {/* Coordinating Officer */}
+          <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.02] p-5 sm:p-6 space-y-5">
+            <h3 className="text-base font-bold text-[#6B1D4A] dark:text-[#FAD154] border-b border-slate-200 dark:border-white/10 pb-2.5">
+              {t("formsV2.commercialization.sections.coordinatingOfficer")}
+            </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <MultiLangField
                 label={t("formsV2.commercialization.fields.officerName")}
@@ -597,194 +821,314 @@ const CommercializationApplicationV2Page: React.FC = () => {
                 }
               />
             </div>
-          </FormSectionCard>
-        </>
+          </div>
+        </div>
       ),
     },
     {
-      id: "step-trl-checklist",
+      id: "step-trl-qualifications",
       title: t("formsV2.commercialization.steps.step2.title"),
       description: t("formsV2.commercialization.steps.step2.description"),
       validate: () => {
         const errors: string[] = [];
-        const hasAnyTrl =
-          sectionB.rndMethodologyFollowed ||
-          sectionB.prototypeCreatedAndTested ||
-          sectionB.pilotProjectSuccessfullyCompleted ||
-          sectionB.projectIsTrl6OrHigher;
-        if (!hasAnyTrl) {
+        if (!sectionB.rndMethodologyFollowed) {
           errors.push(
-            t("formsV2.common.validationSelectAtLeastOne", {
-              field: t("formsV2.commercialization.sections.trlQualifications"),
+            t("formsV2.common.validationRequired", {
+              field: t("formsV2.commercialization.trlItems.rndMethodologyTitle"),
+            })
+          );
+        }
+        if (!sectionB.prototypeCreatedAndTested) {
+          errors.push(
+            t("formsV2.common.validationRequired", {
+              field: t("formsV2.commercialization.trlItems.prototypeTitle"),
+            })
+          );
+        }
+        if (!sectionB.projectIsTrl6OrHigher) {
+          errors.push(
+            t("formsV2.common.validationRequired", {
+              field: t("formsV2.commercialization.trlItems.trl6Title"),
             })
           );
         }
         return errors;
       },
       content: (
-        <>
-          <FormSectionCard title={t("formsV2.commercialization.sections.trlQualifications")}>
-            <div className="grid grid-cols-1 gap-3">
-              {(
-                [
-                  "rndMethodologyFollowed",
-                  "prototypeCreatedAndTested",
-                  "pilotProjectSuccessfullyCompleted",
-                  "projectIsTrl6OrHigher",
-                ] as const
-              ).map((key) => (
-                <CheckboxField
-                  key={key}
-                  label={t(`formsV2.commercialization.fields.${key}`)}
-                  checked={sectionB[key]}
-                  onChange={(checked) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      sectionB_trlAndMinimumQualifications: {
-                        ...prev.sectionB_trlAndMinimumQualifications,
-                        [key]: checked,
-                      },
-                    }))
-                  }
-                />
-              ))}
-            </div>
-          </FormSectionCard>
+        <div>
+          <div className="mb-6">
+            <h2 className="text-lg sm:text-xl font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+              {t("formsV2.commercialization.sections.trlQualifications")}
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              {t("formsV2.commercialization.sections.trlSubtitle")}
+            </p>
+          </div>
 
-          <FormSectionCard title={t("formsV2.commercialization.sections.checklistTechnical")}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {(
-                [
-                  "detailedProjectProposal",
-                  "proofOfConceptData",
-                  "freedomToOperate",
-                  "cvsAndSkillsOfTeam",
-                  "technicalSpecsAndDiagrams",
-                  "researchResultsAndCertificates",
-                ] as const
-              ).map((key) => (
-                <CheckboxField
-                  key={key}
-                  label={t(`formsV2.commercialization.fields.${key}`)}
-                  checked={sectionC.technicalAndScientificMerit[key]}
-                  onChange={(checked) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      sectionC_documentsChecklist: {
-                        ...prev.sectionC_documentsChecklist,
-                        technicalAndScientificMerit: {
-                          ...prev.sectionC_documentsChecklist.technicalAndScientificMerit,
-                          [key]: checked,
+          <div className="space-y-4">
+            {(
+              [
+                {
+                  key: "rndMethodologyFollowed",
+                  titleKey: "formsV2.commercialization.trlItems.rndMethodologyTitle",
+                  descKey: "formsV2.commercialization.trlItems.rndMethodologyDesc",
+                  required: true,
+                },
+                {
+                  key: "prototypeCreatedAndTested",
+                  titleKey: "formsV2.commercialization.trlItems.prototypeTitle",
+                  descKey: "formsV2.commercialization.trlItems.prototypeDesc",
+                  required: true,
+                },
+                {
+                  key: "pilotProjectSuccessfullyCompleted",
+                  titleKey: "formsV2.commercialization.trlItems.pilotTitle",
+                  descKey: "formsV2.commercialization.trlItems.pilotDesc",
+                  required: false,
+                },
+                {
+                  key: "projectIsTrl6OrHigher",
+                  titleKey: "formsV2.commercialization.trlItems.trl6Title",
+                  descKey: "formsV2.commercialization.trlItems.trl6Desc",
+                  required: true,
+                },
+              ] as const
+            ).map((item) => {
+              const checked = sectionB[item.key];
+              return (
+                <label
+                  key={item.key}
+                  className={`flex items-start gap-4 rounded-xl border p-4 sm:p-5 cursor-pointer transition-colors ${
+                    checked
+                      ? "border-[#6B1D4A]/60 bg-[#FAF5F8] dark:bg-[#22101B]"
+                      : "border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] hover:border-[#6B1D4A]/40"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionB_trlAndMinimumQualifications: {
+                          ...prev.sectionB_trlAndMinimumQualifications,
+                          [item.key]: e.target.checked,
                         },
-                      },
-                    }))
-                  }
-                />
-              ))}
-            </div>
-          </FormSectionCard>
+                      }))
+                    }
+                    className="mt-1 h-4 w-4 rounded border-slate-300 text-[#6B1D4A] focus:ring-[#6B1D4A]"
+                  />
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                        {t(item.titleKey)}
+                      </span>
+                      {item.required && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
+                          {t("formsV2.commercialization.trlItems.requiredTag")}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                      {t(item.descKey)}
+                    </p>
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "step-documents-checklist",
+      title: t("formsV2.commercialization.steps.step3.title"),
+      description: t("formsV2.commercialization.steps.step3.description"),
+      validate: () => [],
+      content: (
+        <div>
+          <div className="mb-6">
+            <h2 className="text-lg sm:text-xl font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+              {t("formsV2.commercialization.sections.checklistTitle")}
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              {t("formsV2.commercialization.sections.checklistSubtitle")}
+            </p>
+          </div>
 
-          <FormSectionCard title={t("formsV2.commercialization.sections.checklistCommercial")}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {(
-                [
-                  "businessAndCommercializationPlan",
-                  "marketAnalysis",
-                  "scalingRoadmap",
-                ] as const
-              ).map((key) => (
-                <CheckboxField
-                  key={key}
-                  label={t(`formsV2.commercialization.fields.${key}`)}
-                  checked={sectionC.commercializationAndMarketPotential[key]}
-                  onChange={(checked) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      sectionC_documentsChecklist: {
-                        ...prev.sectionC_documentsChecklist,
-                        commercializationAndMarketPotential: {
-                          ...prev.sectionC_documentsChecklist.commercializationAndMarketPotential,
-                          [key]: checked,
-                        },
-                      },
-                    }))
-                  }
-                />
-              ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* 1. Technical & Scientific Merit */}
+            <div className="rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-5">
+              <h3 className="text-sm sm:text-base font-bold text-[#6B1D4A] dark:text-[#FAD154] mb-4">
+                {t("formsV2.commercialization.sections.checklistTechnical")}
+              </h3>
+              <div className="space-y-3">
+                {(
+                  [
+                    "detailedProjectProposal",
+                    "proofOfConceptData",
+                    "freedomToOperate",
+                    "cvsAndSkillsOfTeam",
+                    "technicalSpecsAndDiagrams",
+                    "researchResultsAndCertificates",
+                  ] as const
+                ).map((key) => (
+                  <label key={key} className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={sectionC.technicalAndScientificMerit[key]}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          sectionC_documentsChecklist: {
+                            ...prev.sectionC_documentsChecklist,
+                            technicalAndScientificMerit: {
+                              ...prev.sectionC_documentsChecklist.technicalAndScientificMerit,
+                              [key]: e.target.checked,
+                            },
+                          },
+                        }))
+                      }
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#6B1D4A] focus:ring-[#6B1D4A]"
+                    />
+                    <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-snug">
+                      {t(`formsV2.commercialization.checklistItems.${key}`)}
+                    </span>
+                  </label>
+                ))}
+              </div>
             </div>
-          </FormSectionCard>
 
-          <FormSectionCard title={t("formsV2.commercialization.sections.checklistFinancial")}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {(
-                [
-                  "bankConfirmation",
-                  "financialStatementsAndETF_EPF",
-                  "budgetBreakdown",
-                  "threeQuotationsForCapEx",
-                  "fiveYearFinancialProjections",
-                  "coFundingEvidence",
-                ] as const
-              ).map((key) => (
-                <CheckboxField
-                  key={key}
-                  label={t(`formsV2.commercialization.fields.${key}`)}
-                  checked={sectionC.bankConfirmationAndFinancialDoc[key]}
-                  onChange={(checked) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      sectionC_documentsChecklist: {
-                        ...prev.sectionC_documentsChecklist,
-                        bankConfirmationAndFinancialDoc: {
-                          ...prev.sectionC_documentsChecklist.bankConfirmationAndFinancialDoc,
-                          [key]: checked,
-                        },
-                      },
-                    }))
-                  }
-                />
-              ))}
+            {/* 2. Commercialization & Market Potential */}
+            <div className="rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-5">
+              <h3 className="text-sm sm:text-base font-bold text-[#6B1D4A] dark:text-[#FAD154] mb-4">
+                {t("formsV2.commercialization.sections.checklistCommercial")}
+              </h3>
+              <div className="space-y-3">
+                {(
+                  [
+                    "businessAndCommercializationPlan",
+                    "marketAnalysis",
+                    "scalingRoadmap",
+                  ] as const
+                ).map((key) => (
+                  <label key={key} className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={sectionC.commercializationAndMarketPotential[key]}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          sectionC_documentsChecklist: {
+                            ...prev.sectionC_documentsChecklist,
+                            commercializationAndMarketPotential: {
+                              ...prev.sectionC_documentsChecklist
+                                .commercializationAndMarketPotential,
+                              [key]: e.target.checked,
+                            },
+                          },
+                        }))
+                      }
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#6B1D4A] focus:ring-[#6B1D4A]"
+                    />
+                    <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-snug">
+                      {t(`formsV2.commercialization.checklistItems.${key}`)}
+                    </span>
+                  </label>
+                ))}
+              </div>
             </div>
-          </FormSectionCard>
 
-          <FormSectionCard title={t("formsV2.commercialization.sections.checklistLegal")}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {(
-                [
-                  "institutionalRegistrationDocs",
-                  "certifiedOrganizationalStructureAndTIN",
-                  "regulatoryPathwayAndApproval",
-                  "declarationsOfComplianceAndRights",
-                  "utilityBillsLeaseDeedSurvey",
-                ] as const
-              ).map((key) => (
-                <CheckboxField
-                  key={key}
-                  label={t(`formsV2.commercialization.fields.${key}`)}
-                  checked={sectionC.legalAndRegulatoryCompliance[key]}
-                  onChange={(checked) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      sectionC_documentsChecklist: {
-                        ...prev.sectionC_documentsChecklist,
-                        legalAndRegulatoryCompliance: {
-                          ...prev.sectionC_documentsChecklist.legalAndRegulatoryCompliance,
-                          [key]: checked,
-                        },
-                      },
-                    }))
-                  }
-                />
-              ))}
+            {/* 3. Bank Confirmation & Financial Documentation */}
+            <div className="rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-5">
+              <h3 className="text-sm sm:text-base font-bold text-[#6B1D4A] dark:text-[#FAD154] mb-4">
+                {t("formsV2.commercialization.sections.checklistFinancial")}
+              </h3>
+              <div className="space-y-3">
+                {(
+                  [
+                    "bankConfirmation",
+                    "financialStatementsAndETF_EPF",
+                    "budgetBreakdown",
+                    "threeQuotationsForCapEx",
+                    "fiveYearFinancialProjections",
+                    "coFundingEvidence",
+                  ] as const
+                ).map((key) => (
+                  <label key={key} className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={sectionC.bankConfirmationAndFinancialDoc[key]}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          sectionC_documentsChecklist: {
+                            ...prev.sectionC_documentsChecklist,
+                            bankConfirmationAndFinancialDoc: {
+                              ...prev.sectionC_documentsChecklist.bankConfirmationAndFinancialDoc,
+                              [key]: e.target.checked,
+                            },
+                          },
+                        }))
+                      }
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#6B1D4A] focus:ring-[#6B1D4A]"
+                    />
+                    <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-snug">
+                      {t(`formsV2.commercialization.checklistItems.${key}`)}
+                    </span>
+                  </label>
+                ))}
+              </div>
             </div>
-          </FormSectionCard>
-        </>
+
+            {/* 4. Legal & Regulatory Compliance */}
+            <div className="rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-5">
+              <h3 className="text-sm sm:text-base font-bold text-[#6B1D4A] dark:text-[#FAD154] mb-4">
+                {t("formsV2.commercialization.sections.checklistLegal")}
+              </h3>
+              <div className="space-y-3">
+                {(
+                  [
+                    "institutionalRegistrationDocs",
+                    "certifiedOrganizationalStructureAndTIN",
+                    "regulatoryPathwayAndApproval",
+                    "declarationsOfComplianceAndRights",
+                    "utilityBillsLeaseDeedSurvey",
+                  ] as const
+                ).map((key) => (
+                  <label key={key} className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={sectionC.legalAndRegulatoryCompliance[key]}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          sectionC_documentsChecklist: {
+                            ...prev.sectionC_documentsChecklist,
+                            legalAndRegulatoryCompliance: {
+                              ...prev.sectionC_documentsChecklist.legalAndRegulatoryCompliance,
+                              [key]: e.target.checked,
+                            },
+                          },
+                        }))
+                      }
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#6B1D4A] focus:ring-[#6B1D4A]"
+                    />
+                    <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-snug">
+                      {t(`formsV2.commercialization.checklistItems.${key}`)}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       ),
     },
     {
       id: "step-financial-milestones",
-      title: t("formsV2.commercialization.steps.step3.title"),
-      description: t("formsV2.commercialization.steps.step3.description"),
+      title: t("formsV2.commercialization.steps.step4.title"),
+      description: t("formsV2.commercialization.steps.step4.description"),
       validate: () => {
         const errors: string[] = [];
         if (
@@ -793,29 +1137,41 @@ const CommercializationApplicationV2Page: React.FC = () => {
         ) {
           errors.push(
             t("formsV2.common.validationRequired", {
-              field: t("formsV2.commercialization.fields.totalEstimatedProjectCost"),
+              field: t("formsV2.commercialization.financialHints.totalCostLabel"),
             })
           );
         }
-        if (sectionD.expectedFinancialProvisionFromNIRDC === "") {
+        const nirdcAmt = Number(sectionD.expectedFinancialProvisionFromNIRDC);
+        if (
+          sectionD.expectedFinancialProvisionFromNIRDC === "" ||
+          Number.isNaN(nirdcAmt) ||
+          nirdcAmt <= 0
+        ) {
           errors.push(
             t("formsV2.common.validationRequired", {
-              field: t("formsV2.commercialization.fields.expectedFinancialProvisionFromNIRDC"),
+              field: t("formsV2.commercialization.financialHints.nirdcLabel"),
             })
           );
+        } else if (nirdcAmt > MAX_NIRDC_PROVISION_LKR) {
+          errors.push(t("formsV2.commercialization.financialHints.validationMaxNirdc"));
         }
+
+        if (Math.abs(totalTrancheAllocation - 100) > 0.01) {
+          errors.push(t("formsV2.commercialization.financialHints.validationAllocation100"));
+        }
+
         sectionE.forEach((tranche, idx) => {
           if (!hasMultiLangContent(tranche.trancheNumber)) {
             errors.push(
               t("formsV2.common.validationRequired", {
-                field: `${t("formsV2.commercialization.fields.trancheNumber")} (#${idx + 1})`,
+                field: `${t("formsV2.commercialization.financialHints.trancheTitleLabel")} (#${idx + 1})`,
               })
             );
           }
           if (!hasMultiLangContent(tranche.milestonesAndExpectedKPIs)) {
             errors.push(
               t("formsV2.common.validationRequired", {
-                field: `${t("formsV2.commercialization.fields.milestonesAndExpectedKPIs")} (#${idx + 1})`,
+                field: `${t("formsV2.commercialization.financialHints.trancheKpisLabel")} (#${idx + 1})`,
               })
             );
           }
@@ -823,76 +1179,211 @@ const CommercializationApplicationV2Page: React.FC = () => {
         return errors;
       },
       content: (
-        <>
-          <FormSectionCard title={t("formsV2.commercialization.sections.financialSummary")}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <NumberField
-                label={t("formsV2.commercialization.fields.totalEstimatedProjectCost")}
-                value={sectionD.totalEstimatedProjectCost ?? ""}
-                onChange={(val) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    sectionD_financialProvisionsSummary: {
-                      ...prev.sectionD_financialProvisionsSummary,
-                      totalEstimatedProjectCost: val,
-                    },
-                  }))
-                }
-                required
-              />
-              <NumberField
-                label={t("formsV2.commercialization.fields.expectedFinancialProvisionFromNIRDC")}
-                value={sectionD.expectedFinancialProvisionFromNIRDC ?? ""}
-                onChange={(val) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    sectionD_financialProvisionsSummary: {
-                      ...prev.sectionD_financialProvisionsSummary,
-                      expectedFinancialProvisionFromNIRDC: val,
-                    },
-                  }))
-                }
-                required
-              />
-              <NumberField
-                label={t("formsV2.commercialization.fields.provisionsFromOtherSources")}
-                value={sectionD.provisionsFromOtherSources ?? ""}
-                onChange={(val) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    sectionD_financialProvisionsSummary: {
-                      ...prev.sectionD_financialProvisionsSummary,
-                      provisionsFromOtherSources: val,
-                    },
-                  }))
-                }
-              />
-              <NumberField
-                label={t("formsV2.commercialization.fields.applicantInstitutionContribution")}
-                value={sectionD.applicantInstitutionContribution ?? ""}
-                onChange={(val) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    sectionD_financialProvisionsSummary: {
-                      ...prev.sectionD_financialProvisionsSummary,
-                      applicantInstitutionContribution: val,
-                    },
-                  }))
-                }
-              />
+        <div className="space-y-8">
+          {/* Section D */}
+          <div>
+            <div className="mb-5">
+              <h2 className="text-lg sm:text-xl font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+                {t("formsV2.commercialization.sections.financialSummary")}
+              </h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                {t("formsV2.commercialization.sections.financialSubtitle")}
+              </p>
             </div>
-          </FormSectionCard>
 
-          <FormSectionCard title={t("formsV2.commercialization.sections.milestonePlan")}>
-            <div className="space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* 1. Total Estimated Cost */}
+              <div className="rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-4 sm:p-5 flex flex-col justify-between">
+                <label className="block text-sm font-bold text-[#6B1D4A] dark:text-[#FAD154] mb-3">
+                  {t("formsV2.commercialization.financialHints.totalCostLabel")}{" "}
+                  <span className="text-red-600">*</span>
+                </label>
+                <div className="flex items-center rounded-lg border border-slate-300 dark:border-white/20 bg-white dark:bg-[#160B12] px-3 py-2 focus-within:border-[#6B1D4A] focus-within:ring-2 focus-within:ring-[#6B1D4A]/20">
+                  <span className="text-xs font-bold text-slate-400 mr-2.5 select-none">LKR</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    placeholder="0.00"
+                    value={sectionD.totalEstimatedProjectCost ?? ""}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionD_financialProvisionsSummary: {
+                          ...prev.sectionD_financialProvisionsSummary,
+                          totalEstimatedProjectCost:
+                            e.target.value === "" ? "" : Number(e.target.value),
+                        },
+                      }))
+                    }
+                    className="w-full bg-transparent text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
+                  />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                  {t("formsV2.commercialization.financialHints.totalCostHint")}
+                </p>
+              </div>
+
+              {/* 2. NIRDC Request */}
+              <div className="rounded-xl border border-[#6B1D4A]/25 bg-white dark:bg-[#0D050A] p-4 sm:p-5 flex flex-col justify-between">
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <label className="block text-sm font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+                    {t("formsV2.commercialization.financialHints.nirdcLabel")}{" "}
+                    <span className="text-red-600">*</span>
+                  </label>
+                  <span className="shrink-0 rounded-full bg-[#6B1D4A]/10 text-[#6B1D4A] dark:bg-[#FAD154]/15 dark:text-[#FAD154] px-2.5 py-0.5 text-[11px] font-bold">
+                    {t("formsV2.commercialization.financialHints.pctOfTotal", {
+                      pct: calcPercentOfTotal(sectionD.expectedFinancialProvisionFromNIRDC),
+                    })}
+                  </span>
+                </div>
+                <div className="flex items-center rounded-lg border border-slate-300 dark:border-white/20 bg-white dark:bg-[#160B12] px-3 py-2 focus-within:border-[#6B1D4A] focus-within:ring-2 focus-within:ring-[#6B1D4A]/20">
+                  <span className="text-xs font-bold text-slate-400 mr-2.5 select-none">LKR</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={MAX_NIRDC_PROVISION_LKR}
+                    step="any"
+                    placeholder="0.00"
+                    value={sectionD.expectedFinancialProvisionFromNIRDC ?? ""}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionD_financialProvisionsSummary: {
+                          ...prev.sectionD_financialProvisionsSummary,
+                          expectedFinancialProvisionFromNIRDC:
+                            e.target.value === "" ? "" : Number(e.target.value),
+                        },
+                      }))
+                    }
+                    className="w-full bg-transparent text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
+                  />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                  {t("formsV2.commercialization.financialHints.nirdcHint")}
+                </p>
+              </div>
+
+              {/* 3. Other Sources */}
+              <div className="rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-4 sm:p-5 flex flex-col justify-between">
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <label className="block text-sm font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+                    {t("formsV2.commercialization.financialHints.otherLabel")}
+                  </label>
+                  <span className="shrink-0 rounded-full bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300 px-2.5 py-0.5 text-[11px] font-bold">
+                    {t("formsV2.commercialization.financialHints.pctOfTotal", {
+                      pct: calcPercentOfTotal(sectionD.provisionsFromOtherSources),
+                    })}
+                  </span>
+                </div>
+                <div className="flex items-center rounded-lg border border-slate-300 dark:border-white/20 bg-white dark:bg-[#160B12] px-3 py-2 focus-within:border-[#6B1D4A] focus-within:ring-2 focus-within:ring-[#6B1D4A]/20">
+                  <span className="text-xs font-bold text-slate-400 mr-2.5 select-none">LKR</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    placeholder="0.00"
+                    value={sectionD.provisionsFromOtherSources ?? ""}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionD_financialProvisionsSummary: {
+                          ...prev.sectionD_financialProvisionsSummary,
+                          provisionsFromOtherSources:
+                            e.target.value === "" ? "" : Number(e.target.value),
+                        },
+                      }))
+                    }
+                    className="w-full bg-transparent text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
+                  />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                  {t("formsV2.commercialization.financialHints.otherHint")}
+                </p>
+              </div>
+
+              {/* 4. Applicant Contribution */}
+              <div className="rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-4 sm:p-5 flex flex-col justify-between">
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <label className="block text-sm font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+                    {t("formsV2.commercialization.financialHints.applicantLabel")}
+                  </label>
+                  <span className="shrink-0 rounded-full bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300 px-2.5 py-0.5 text-[11px] font-bold">
+                    {t("formsV2.commercialization.financialHints.pctOfTotal", {
+                      pct: calcPercentOfTotal(sectionD.applicantInstitutionContribution),
+                    })}
+                  </span>
+                </div>
+                <div className="flex items-center rounded-lg border border-slate-300 dark:border-white/20 bg-white dark:bg-[#160B12] px-3 py-2 focus-within:border-[#6B1D4A] focus-within:ring-2 focus-within:ring-[#6B1D4A]/20">
+                  <span className="text-xs font-bold text-slate-400 mr-2.5 select-none">LKR</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    placeholder="0.00"
+                    value={sectionD.applicantInstitutionContribution ?? ""}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionD_financialProvisionsSummary: {
+                          ...prev.sectionD_financialProvisionsSummary,
+                          applicantInstitutionContribution:
+                            e.target.value === "" ? "" : Number(e.target.value),
+                        },
+                      }))
+                    }
+                    className="w-full bg-transparent text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
+                  />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                  {t("formsV2.commercialization.financialHints.applicantHint")}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Section E */}
+          <div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+                  {t("formsV2.commercialization.sections.milestonePlan")}
+                </h2>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                  {t("formsV2.commercialization.sections.milestoneSubtitle")}
+                </p>
+              </div>
+              <div className="inline-flex items-center gap-2 shrink-0 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <span>
+                  {t("formsV2.commercialization.financialHints.totalAllocation", {
+                    pct: totalTrancheAllocation,
+                  })}
+                </span>
+              </div>
+            </div>
+
+            {/* Allocation Warning / Complete Banner */}
+            {Math.abs(totalTrancheAllocation - 100) > 0.01 ? (
+              <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700/60 px-4 py-3 text-xs sm:text-sm font-semibold text-amber-800 dark:text-amber-300">
+                {t("formsV2.commercialization.financialHints.allocationIncomplete", {
+                  pct: totalTrancheAllocation,
+                })}
+              </div>
+            ) : (
+              <div className="mb-5 rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-700/60 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+                {t("formsV2.commercialization.financialHints.allocationComplete")}
+              </div>
+            )}
+
+            <div className="space-y-4">
               {sectionE.map((tranche, idx) => (
                 <div
                   key={idx}
-                  className="rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-4 sm:p-5 space-y-4"
+                  className="rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-4 sm:p-5 space-y-4"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-2.5">
-                    <span className="text-sm font-bold text-[#6B1D4A] dark:text-[#FAD154]">
-                      #{idx + 1}
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center rounded-md bg-[#6B1D4A]/10 text-[#6B1D4A] dark:bg-[#FAD154]/15 dark:text-[#FAD154] px-2.5 py-1 text-xs font-bold">
+                      {t("formsV2.commercialization.financialHints.trancheBadge", { num: idx + 1 })}
                     </span>
                     {sectionE.length > 1 && (
                       <button
@@ -912,41 +1403,107 @@ const CommercializationApplicationV2Page: React.FC = () => {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <MultiLangField
-                      label={t("formsV2.commercialization.fields.trancheNumber")}
-                      value={tranche.trancheNumber}
-                      onChange={(val) =>
-                        updateTranche(idx, (cur) => ({ ...cur, trancheNumber: val }))
-                      }
-                      required
-                    />
-                    <NumberField
-                      label={t("formsV2.commercialization.fields.expectedFundPercentage")}
-                      max={100}
-                      value={tranche.expectedFundPercentage ?? ""}
-                      onChange={(val) =>
-                        updateTranche(idx, (cur) => ({ ...cur, expectedFundPercentage: val }))
-                      }
-                    />
-                    <NumberField
-                      label={t("formsV2.commercialization.fields.maximumAmount")}
-                      value={tranche.maximumAmount ?? ""}
-                      onChange={(val) =>
-                        updateTranche(idx, (cur) => ({ ...cur, maximumAmount: val }))
-                      }
-                    />
+                    <div>
+                      <label className="block text-xs font-semibold text-[#6B1D4A] dark:text-[#FAD154] mb-1.5">
+                        {t("formsV2.commercialization.financialHints.trancheTitleLabel")}{" "}
+                        <span className="text-red-600">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={getMultiLangText(tranche.trancheNumber, activeLang)}
+                        onChange={(e) =>
+                          updateTranche(idx, (cur) => ({
+                            ...cur,
+                            trancheNumber: setMultiLangValue(
+                              cur.trancheNumber,
+                              activeLang,
+                              e.target.value
+                            ),
+                          }))
+                        }
+                        placeholder={`Tranche ${idx + 1}`}
+                        className={inputClass}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#6B1D4A] dark:text-[#FAD154] mb-1.5">
+                        {t("formsV2.commercialization.financialHints.trancheShareLabel")}{" "}
+                        <span className="text-red-600">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        step="any"
+                        placeholder={t(
+                          "formsV2.commercialization.financialHints.trancheSharePlaceholder"
+                        )}
+                        value={tranche.expectedFundPercentage ?? ""}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          const pctVal = raw === "" ? "" : Number(raw);
+                          const nirdcTotal = Number(sectionD.expectedFinancialProvisionFromNIRDC) || 0;
+                          const autoMax =
+                            raw !== "" && nirdcTotal > 0
+                              ? Math.round((nirdcTotal * Number(raw)) / 100)
+                              : tranche.maximumAmount;
+                          updateTranche(idx, (cur) => ({
+                            ...cur,
+                            expectedFundPercentage: pctVal,
+                            maximumAmount: raw === "" ? cur.maximumAmount : autoMax,
+                          }));
+                        }}
+                        className={`${inputClass} border-amber-400/80`}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#6B1D4A] dark:text-[#FAD154] mb-1.5">
+                        {t("formsV2.commercialization.financialHints.trancheMaxAmountLabel")}{" "}
+                        <span className="text-red-600">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        step="any"
+                        placeholder="0.00"
+                        value={tranche.maximumAmount ?? ""}
+                        onChange={(e) =>
+                          updateTranche(idx, (cur) => ({
+                            ...cur,
+                            maximumAmount: e.target.value === "" ? "" : Number(e.target.value),
+                          }))
+                        }
+                        className={`${inputClass} border-amber-400/80`}
+                      />
+                    </div>
                   </div>
 
-                  <MultiLangField
-                    label={t("formsV2.commercialization.fields.milestonesAndExpectedKPIs")}
-                    value={tranche.milestonesAndExpectedKPIs}
-                    onChange={(val) =>
-                      updateTranche(idx, (cur) => ({ ...cur, milestonesAndExpectedKPIs: val }))
-                    }
-                    multiline
-                    rows={3}
-                    required
-                  />
+                  <div>
+                    <label className="block text-xs font-semibold text-[#6B1D4A] dark:text-[#FAD154] mb-1.5">
+                      {t("formsV2.commercialization.financialHints.trancheKpisLabel")}{" "}
+                      <span className="text-red-600">*</span>
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={getMultiLangText(tranche.milestonesAndExpectedKPIs, activeLang)}
+                      onChange={(e) =>
+                        updateTranche(idx, (cur) => ({
+                          ...cur,
+                          milestonesAndExpectedKPIs: setMultiLangValue(
+                            cur.milestonesAndExpectedKPIs,
+                            activeLang,
+                            e.target.value
+                          ),
+                        }))
+                      }
+                      placeholder={t(
+                        "formsV2.commercialization.financialHints.trancheKpisPlaceholder"
+                      )}
+                      className={`${inputClass} border-amber-400/80`}
+                    />
+                  </div>
                 </div>
               ))}
 
@@ -959,9 +1516,9 @@ const CommercializationApplicationV2Page: React.FC = () => {
                       ...prev.sectionE_milestoneDisbursementPlan,
                       {
                         trancheNumber: {
-                          en: `Tranche 0${prev.sectionE_milestoneDisbursementPlan.length + 1}`,
-                          si: `වාරික 0${prev.sectionE_milestoneDisbursementPlan.length + 1}`,
-                          ta: `தவணை 0${prev.sectionE_milestoneDisbursementPlan.length + 1}`,
+                          en: `Tranche ${prev.sectionE_milestoneDisbursementPlan.length + 1}`,
+                          si: `වාරික ${prev.sectionE_milestoneDisbursementPlan.length + 1}`,
+                          ta: `தவணை ${prev.sectionE_milestoneDisbursementPlan.length + 1}`,
                         },
                         expectedFundPercentage: "",
                         maximumAmount: "",
@@ -970,310 +1527,782 @@ const CommercializationApplicationV2Page: React.FC = () => {
                     ],
                   }))
                 }
-                className="px-4 py-2 rounded-lg border border-[#6B1D4A] text-[#6B1D4A] dark:border-[#FAD154] dark:text-[#FAD154] text-sm font-semibold hover:bg-[#6B1D4A]/5 transition-colors"
+                className="w-full py-3 rounded-xl border border-dashed border-[#6B1D4A]/40 dark:border-[#FAD154]/40 text-[#6B1D4A] dark:text-[#FAD154] text-sm font-bold hover:bg-[#6B1D4A]/5 transition-colors"
               >
-                {t("formsV2.commercialization.fields.addTranche")}
+                {t("formsV2.commercialization.financialHints.addAnotherTranche")}
               </button>
             </div>
-          </FormSectionCard>
-        </>
+          </div>
+        </div>
       ),
     },
     {
-      id: "step-docs-declarations",
-      title: t("formsV2.commercialization.steps.step4.title"),
-      description: t("formsV2.commercialization.steps.step4.description"),
+      id: "step-declarations-uploads",
+      title: t("formsV2.commercialization.steps.step5.title"),
+      description: t("formsV2.commercialization.steps.step5.description"),
       validate: () => {
         const errors: string[] = [];
-        requiredDocs.forEach((doc, idx) => {
-          if (doc.file && !hasMultiLangContent(doc.documentType)) {
-            errors.push(
-              t("formsV2.common.validationRequired", {
-                field: `${t("formsV2.commercialization.fields.documentTypeLabel")} (#${idx + 1})`,
-              })
-            );
-          }
-          if (!doc.file && hasMultiLangContent(doc.documentType)) {
-            errors.push(
-              t("formsV2.common.validationRequired", {
-                field: `${t("formsV2.commercialization.fields.documentFileLabel")} (#${idx + 1})`,
-              })
-            );
-          }
-        });
-
+        if (!sectionF.principalInvestigatorDeclaration.isSigned) {
+          errors.push(t("formsV2.common.validationConfirmSignature"));
+        }
         if (!hasMultiLangContent(sectionF.principalInvestigatorDeclaration.name)) {
           errors.push(
             t("formsV2.common.validationRequired", {
-              field: `${t("formsV2.commercialization.sections.piDeclaration")} — ${t("formsV2.commercialization.fields.officerName")}`,
+              field: `${t("formsV2.commercialization.sections.piDeclaration")} — ${t("formsV2.commercialization.declarationsText.piNameLabel")}`,
             })
           );
         }
         if (!hasMultiLangContent(sectionF.principalInvestigatorDeclaration.designation)) {
           errors.push(
             t("formsV2.common.validationRequired", {
-              field: `${t("formsV2.commercialization.sections.piDeclaration")} — ${t("formsV2.commercialization.fields.officerDesignation")}`,
-            })
-          );
-        }
-        if (!sectionF.principalInvestigatorDeclaration.isSigned) {
-          errors.push(t("formsV2.common.validationConfirmSignature"));
-        }
-        if (!hasMultiLangContent(sectionF.headOfInstitutionApproval.name)) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: `${t("formsV2.commercialization.sections.headApproval")} — ${t("formsV2.commercialization.fields.officerName")}`,
-            })
-          );
-        }
-        if (!hasMultiLangContent(sectionF.headOfInstitutionApproval.designation)) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: `${t("formsV2.commercialization.sections.headApproval")} — ${t("formsV2.commercialization.fields.officerDesignation")}`,
+              field: `${t("formsV2.commercialization.sections.piDeclaration")} — ${t("formsV2.commercialization.declarationsText.designationLabel")}`,
             })
           );
         }
         if (!sectionF.headOfInstitutionApproval.isSignedAndSealed) {
           errors.push(t("formsV2.common.validationConfirmSignature"));
         }
+        if (!hasMultiLangContent(sectionF.headOfInstitutionApproval.name)) {
+          errors.push(
+            t("formsV2.common.validationRequired", {
+              field: `${t("formsV2.commercialization.sections.headApproval")} — ${t("formsV2.commercialization.declarationsText.headNameLabel")}`,
+            })
+          );
+        }
+        if (!hasMultiLangContent(sectionF.headOfInstitutionApproval.designation)) {
+          errors.push(
+            t("formsV2.common.validationRequired", {
+              field: `${t("formsV2.commercialization.sections.headApproval")} — ${t("formsV2.commercialization.declarationsText.designationLabel")}`,
+            })
+          );
+        }
+        if (categorizedFiles.businessPlan.length === 0) {
+          errors.push(
+            t("formsV2.common.validationRequired", {
+              field: t("formsV2.commercialization.uploadCategories.businessPlanTitle"),
+            })
+          );
+        }
         return errors;
       },
       content: (
-        <>
-          <FormSectionCard title={t("formsV2.commercialization.sections.requiredDocuments")}>
-            <div className="space-y-4">
-              {requiredDocs.map((doc, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-4 space-y-4"
-                >
-                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-2">
-                    <span className="text-sm font-bold text-[#6B1D4A] dark:text-[#FAD154]">
-                      #{idx + 1}
-                    </span>
-                    {requiredDocs.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setRequiredDocs((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                        className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline"
-                      >
-                        {t("formsV2.commercialization.fields.removeDocument")}
-                      </button>
-                    )}
-                  </div>
+        <div className="space-y-8">
+          {/* Section F: Declarations & Approvals */}
+          <div>
+            <div className="mb-5">
+              <h2 className="text-lg sm:text-xl font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+                {t("formsV2.commercialization.sections.declarationsTitle")}
+              </h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                {t("formsV2.commercialization.sections.declarationsSubtitle")}
+              </p>
+            </div>
 
-                  <MultiLangField
-                    label={t("formsV2.commercialization.fields.documentTypeLabel")}
-                    value={doc.documentType}
-                    onChange={(val) =>
-                      setRequiredDocs((prev) =>
-                        prev.map((item, i) => (i === idx ? { ...item, documentType: val } : item))
-                      )
-                    }
-                  />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Principal Investigator Declaration */}
+              <div className="rounded-xl border border-[#6B1D4A]/20 bg-white dark:bg-[#0D050A] p-5 space-y-4">
+                <h3 className="text-base font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+                  {t("formsV2.commercialization.sections.piDeclaration")}
+                </h3>
 
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
-                      {t("formsV2.commercialization.fields.documentFileLabel")}
-                    </label>
-                    <input
-                      type="file"
-                      accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0] || null;
-                        setRequiredDocs((prev) =>
-                          prev.map((item, i) => (i === idx ? { ...item, file } : item))
-                        );
-                      }}
-                      className="block w-full text-sm text-slate-600 dark:text-slate-300 file:mr-4 file:py-1.5 file:px-3.5 file:rounded-md file:border file:border-slate-300 dark:file:border-white/20 file:text-xs file:font-semibold file:bg-slate-100 dark:file:bg-white/10 file:text-slate-800 dark:file:text-white cursor-pointer"
-                    />
-                    {doc.file && (
-                      <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-1.5">
-                        {doc.file.name} ({(doc.file.size / 1024).toFixed(1)} KB)
-                      </p>
-                    )}
-                  </div>
+                <div className="rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] p-3.5 text-xs text-slate-600 dark:text-slate-300 italic leading-relaxed">
+                  {t("formsV2.commercialization.declarationsText.piQuote")}
                 </div>
-              ))}
 
-              <button
-                type="button"
-                onClick={() =>
-                  setRequiredDocs((prev) => [
-                    ...prev,
-                    { documentType: emptyMultiLang(), file: null },
-                  ])
-                }
-                className="px-4 py-2 rounded-lg border border-[#6B1D4A] text-[#6B1D4A] dark:border-[#FAD154] dark:text-[#FAD154] text-sm font-semibold hover:bg-[#6B1D4A]/5 transition-colors"
-              >
-                {t("formsV2.commercialization.fields.addDocument")}
-              </button>
+                <div className="rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] p-3.5 text-xs text-slate-700 dark:text-slate-300 space-y-1.5">
+                  <p>{t("formsV2.commercialization.declarationsText.piItem1")}</p>
+                  <p>{t("formsV2.commercialization.declarationsText.piItem2")}</p>
+                  <p>{t("formsV2.commercialization.declarationsText.piItem3")}</p>
+                </div>
+
+                <label className="flex items-start gap-2.5 cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={sectionF.principalInvestigatorDeclaration.isSigned}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionF_declarationsAndSignatures: {
+                          ...prev.sectionF_declarationsAndSignatures,
+                          principalInvestigatorDeclaration: {
+                            ...prev.sectionF_declarationsAndSignatures
+                              .principalInvestigatorDeclaration,
+                            isSigned: e.target.checked,
+                          },
+                        },
+                      }))
+                    }
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#6B1D4A] focus:ring-[#6B1D4A]"
+                  />
+                  <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    {t("formsV2.commercialization.declarationsText.piCheckbox")}{" "}
+                    <span className="text-red-600">*</span>
+                  </span>
+                </label>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#6B1D4A] dark:text-[#FAD154] mb-1.5">
+                    {t("formsV2.commercialization.declarationsText.piNameLabel")}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={t("formsV2.commercialization.declarationsText.piNameLabel")}
+                    value={getMultiLangText(
+                      sectionF.principalInvestigatorDeclaration.name,
+                      activeLang
+                    )}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionF_declarationsAndSignatures: {
+                          ...prev.sectionF_declarationsAndSignatures,
+                          principalInvestigatorDeclaration: {
+                            ...prev.sectionF_declarationsAndSignatures
+                              .principalInvestigatorDeclaration,
+                            name: setMultiLangValue(
+                              prev.sectionF_declarationsAndSignatures
+                                .principalInvestigatorDeclaration.name,
+                              activeLang,
+                              e.target.value
+                            ),
+                          },
+                        },
+                      }))
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#6B1D4A] dark:text-[#FAD154] mb-1.5">
+                    {t("formsV2.commercialization.declarationsText.designationLabel")}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={t("formsV2.commercialization.declarationsText.designationLabel")}
+                    value={getMultiLangText(
+                      sectionF.principalInvestigatorDeclaration.designation,
+                      activeLang
+                    )}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionF_declarationsAndSignatures: {
+                          ...prev.sectionF_declarationsAndSignatures,
+                          principalInvestigatorDeclaration: {
+                            ...prev.sectionF_declarationsAndSignatures
+                              .principalInvestigatorDeclaration,
+                            designation: setMultiLangValue(
+                              prev.sectionF_declarationsAndSignatures
+                                .principalInvestigatorDeclaration.designation,
+                              activeLang,
+                              e.target.value
+                            ),
+                          },
+                        },
+                      }))
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#6B1D4A] dark:text-[#FAD154] mb-1.5">
+                    {t("formsV2.commercialization.declarationsText.dateSignedLabel")}
+                  </label>
+                  <input
+                    type="date"
+                    value={sectionF.principalInvestigatorDeclaration.dateSigned || ""}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionF_declarationsAndSignatures: {
+                          ...prev.sectionF_declarationsAndSignatures,
+                          principalInvestigatorDeclaration: {
+                            ...prev.sectionF_declarationsAndSignatures
+                              .principalInvestigatorDeclaration,
+                            dateSigned: e.target.value,
+                          },
+                        },
+                      }))
+                    }
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              {/* Head of Institution Approval */}
+              <div className="rounded-xl border border-[#6B1D4A]/20 bg-white dark:bg-[#0D050A] p-5 space-y-4">
+                <h3 className="text-base font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+                  {t("formsV2.commercialization.sections.headApproval")}
+                </h3>
+
+                <div className="rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] p-3.5 text-xs text-slate-600 dark:text-slate-300 italic leading-relaxed">
+                  {t("formsV2.commercialization.declarationsText.headQuote")}
+                </div>
+
+                <label className="flex items-start gap-2.5 cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={sectionF.headOfInstitutionApproval.isSignedAndSealed}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionF_declarationsAndSignatures: {
+                          ...prev.sectionF_declarationsAndSignatures,
+                          headOfInstitutionApproval: {
+                            ...prev.sectionF_declarationsAndSignatures.headOfInstitutionApproval,
+                            isSignedAndSealed: e.target.checked,
+                          },
+                        },
+                      }))
+                    }
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#6B1D4A] focus:ring-[#6B1D4A]"
+                  />
+                  <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    {t("formsV2.commercialization.declarationsText.headCheckbox")}{" "}
+                    <span className="text-red-600">*</span>
+                  </span>
+                </label>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#6B1D4A] dark:text-[#FAD154] mb-1.5">
+                    {t("formsV2.commercialization.declarationsText.headNameLabel")}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={t("formsV2.commercialization.declarationsText.headNameLabel")}
+                    value={getMultiLangText(sectionF.headOfInstitutionApproval.name, activeLang)}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionF_declarationsAndSignatures: {
+                          ...prev.sectionF_declarationsAndSignatures,
+                          headOfInstitutionApproval: {
+                            ...prev.sectionF_declarationsAndSignatures.headOfInstitutionApproval,
+                            name: setMultiLangValue(
+                              prev.sectionF_declarationsAndSignatures.headOfInstitutionApproval
+                                .name,
+                              activeLang,
+                              e.target.value
+                            ),
+                          },
+                        },
+                      }))
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#6B1D4A] dark:text-[#FAD154] mb-1.5">
+                    {t("formsV2.commercialization.declarationsText.designationLabel")}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={t("formsV2.commercialization.declarationsText.designationLabel")}
+                    value={getMultiLangText(
+                      sectionF.headOfInstitutionApproval.designation,
+                      activeLang
+                    )}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionF_declarationsAndSignatures: {
+                          ...prev.sectionF_declarationsAndSignatures,
+                          headOfInstitutionApproval: {
+                            ...prev.sectionF_declarationsAndSignatures.headOfInstitutionApproval,
+                            designation: setMultiLangValue(
+                              prev.sectionF_declarationsAndSignatures.headOfInstitutionApproval
+                                .designation,
+                              activeLang,
+                              e.target.value
+                            ),
+                          },
+                        },
+                      }))
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#6B1D4A] dark:text-[#FAD154] mb-1.5">
+                    {t("formsV2.commercialization.declarationsText.dateApprovedLabel")}
+                  </label>
+                  <input
+                    type="date"
+                    value={sectionF.headOfInstitutionApproval.dateSigned || ""}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        sectionF_declarationsAndSignatures: {
+                          ...prev.sectionF_declarationsAndSignatures,
+                          headOfInstitutionApproval: {
+                            ...prev.sectionF_declarationsAndSignatures.headOfInstitutionApproval,
+                            dateSigned: e.target.value,
+                          },
+                        },
+                      }))
+                    }
+                    className={inputClass}
+                  />
+                </div>
+              </div>
             </div>
-          </FormSectionCard>
+          </div>
 
-          <FormSectionCard title={t("formsV2.commercialization.sections.piDeclaration")}>
+          {/* Supporting Documents & Attachments */}
+          <div>
+            <div className="mb-5">
+              <h2 className="text-lg sm:text-xl font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+                {t("formsV2.commercialization.sections.supportingDocs")}
+              </h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                {t("formsV2.commercialization.sections.supportingDocsSubtitle")}
+              </p>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <MultiLangField
-                label={t("formsV2.commercialization.fields.officerName")}
-                value={sectionF.principalInvestigatorDeclaration.name}
-                onChange={(val) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    sectionF_declarationsAndSignatures: {
-                      ...prev.sectionF_declarationsAndSignatures,
-                      principalInvestigatorDeclaration: {
-                        ...prev.sectionF_declarationsAndSignatures.principalInvestigatorDeclaration,
-                        name: val,
-                      },
-                    },
-                  }))
-                }
-                required
-              />
-              <MultiLangField
-                label={t("formsV2.commercialization.fields.officerDesignation")}
-                value={sectionF.principalInvestigatorDeclaration.designation}
-                onChange={(val) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    sectionF_declarationsAndSignatures: {
-                      ...prev.sectionF_declarationsAndSignatures,
-                      principalInvestigatorDeclaration: {
-                        ...prev.sectionF_declarationsAndSignatures.principalInvestigatorDeclaration,
-                        designation: val,
-                      },
-                    },
-                  }))
-                }
-                required
-              />
-              <DateField
-                label={t("formsV2.commercialization.fields.dateSigned")}
-                value={sectionF.principalInvestigatorDeclaration.dateSigned || ""}
-                onChange={(val) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    sectionF_declarationsAndSignatures: {
-                      ...prev.sectionF_declarationsAndSignatures,
-                      principalInvestigatorDeclaration: {
-                        ...prev.sectionF_declarationsAndSignatures.principalInvestigatorDeclaration,
-                        dateSigned: val,
-                      },
-                    },
-                  }))
-                }
-              />
-            </div>
-            <CheckboxField
-              label={t("formsV2.commercialization.fields.piSignedConfirm")}
-              checked={sectionF.principalInvestigatorDeclaration.isSigned}
-              onChange={(checked) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  sectionF_declarationsAndSignatures: {
-                    ...prev.sectionF_declarationsAndSignatures,
-                    principalInvestigatorDeclaration: {
-                      ...prev.sectionF_declarationsAndSignatures.principalInvestigatorDeclaration,
-                      isSigned: checked,
-                    },
-                  },
-                }))
-              }
-              required
-            />
-          </FormSectionCard>
+              {UPLOAD_CATEGORIES.map((cat) => {
+                const files = categorizedFiles[cat.key];
+                return (
+                  <div
+                    key={cat.key}
+                    className="rounded-xl border border-dashed border-slate-300 dark:border-white/25 bg-white dark:bg-[#0D050A] p-4 sm:p-5 flex flex-col justify-between"
+                  >
+                    <div>
+                      <p className="text-sm font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+                        {t(cat.titleKey)}
+                        {cat.required && <span className="text-red-600 ml-1">*</span>}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-3.5">
+                        {t(cat.descKey)}
+                      </p>
+                    </div>
 
-          <FormSectionCard title={t("formsV2.commercialization.sections.headApproval")}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <MultiLangField
-                label={t("formsV2.commercialization.fields.officerName")}
-                value={sectionF.headOfInstitutionApproval.name}
-                onChange={(val) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    sectionF_declarationsAndSignatures: {
-                      ...prev.sectionF_declarationsAndSignatures,
-                      headOfInstitutionApproval: {
-                        ...prev.sectionF_declarationsAndSignatures.headOfInstitutionApproval,
-                        name: val,
-                      },
-                    },
-                  }))
-                }
-                required
-              />
-              <MultiLangField
-                label={t("formsV2.commercialization.fields.officerDesignation")}
-                value={sectionF.headOfInstitutionApproval.designation}
-                onChange={(val) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    sectionF_declarationsAndSignatures: {
-                      ...prev.sectionF_declarationsAndSignatures,
-                      headOfInstitutionApproval: {
-                        ...prev.sectionF_declarationsAndSignatures.headOfInstitutionApproval,
-                        designation: val,
-                      },
-                    },
-                  }))
-                }
-                required
-              />
-              <DateField
-                label={t("formsV2.commercialization.fields.dateSigned")}
-                value={sectionF.headOfInstitutionApproval.dateSigned || ""}
-                onChange={(val) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    sectionF_declarationsAndSignatures: {
-                      ...prev.sectionF_declarationsAndSignatures,
-                      headOfInstitutionApproval: {
-                        ...prev.sectionF_declarationsAndSignatures.headOfInstitutionApproval,
-                        dateSigned: val,
-                      },
-                    },
-                  }))
-                }
-              />
+                    <div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <label className="inline-flex items-center px-3.5 py-1.5 rounded-md bg-[#FAF5F8] dark:bg-[#6B1D4A]/25 border border-[#6B1D4A]/20 text-xs font-bold text-[#6B1D4A] dark:text-[#FAD154] hover:bg-[#6B1D4A]/10 cursor-pointer transition-colors">
+                          {t("formsV2.commercialization.uploadCategories.chooseFiles")}
+                          <input
+                            type="file"
+                            multiple
+                            accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
+                            onChange={(e) => handleFileSelection(cat.key, e.target.files)}
+                            className="hidden"
+                          />
+                        </label>
+                        {files.length === 0 ? (
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
+                            {t("formsV2.commercialization.uploadCategories.noFileChosen")}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCategorizedFiles((prev) => ({ ...prev, [cat.key]: [] }))
+                            }
+                            className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline"
+                          >
+                            {t("formsV2.commercialization.uploadCategories.clear")}
+                          </button>
+                        )}
+                      </div>
+
+                      {files.length > 0 && (
+                        <ul className="mt-2.5 space-y-1">
+                          {files.map((file, idx) => (
+                            <li
+                              key={`${file.name}-${idx}`}
+                              className="text-xs text-emerald-700 dark:text-emerald-400 truncate"
+                            >
+                              {file.name} ({(file.size / 1024).toFixed(1)} KB)
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            <CheckboxField
-              label={t("formsV2.commercialization.fields.headSignedConfirm")}
-              checked={sectionF.headOfInstitutionApproval.isSignedAndSealed}
-              onChange={(checked) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  sectionF_declarationsAndSignatures: {
-                    ...prev.sectionF_declarationsAndSignatures,
-                    headOfInstitutionApproval: {
-                      ...prev.sectionF_declarationsAndSignatures.headOfInstitutionApproval,
-                      isSignedAndSealed: checked,
-                    },
-                  },
-                }))
-              }
-              required
-            />
-          </FormSectionCard>
-        </>
+          </div>
+        </div>
       ),
     },
   ];
 
+  const isFirstStep = currentStep === 0;
+  const isLastStep = currentStep === steps.length - 1;
+  const activeStep = steps[currentStep];
+  const nextStepTitle = !isLastStep ? steps[currentStep + 1].title : "";
+
+  const handleNext = () => {
+    const errors = activeStep.validate();
+    if (errors.length > 0) {
+      setStepErrors(errors);
+      scrollToTop();
+      return;
+    }
+    setStepErrors([]);
+    const nextIdx = currentStep + 1;
+    setMaxUnlockedStep((prev) => Math.max(prev, nextIdx));
+    setCurrentStep(nextIdx);
+    scrollToTop();
+  };
+
+  const handlePrevious = () => {
+    if (isFirstStep) return;
+    setStepErrors([]);
+    setCurrentStep((prev) => prev - 1);
+    scrollToTop();
+  };
+
+  const handleStepSelect = (idx: number) => {
+    if (!isReadGuidelines || idx === currentStep || idx > maxUnlockedStep) return;
+    if (idx > currentStep) {
+      for (let i = currentStep; i < idx; i++) {
+        const errs = steps[i].validate();
+        if (errs.length > 0) {
+          setStepErrors(errs);
+          setCurrentStep(i);
+          scrollToTop();
+          return;
+        }
+      }
+    }
+    setStepErrors([]);
+    setCurrentStep(idx);
+    scrollToTop();
+  };
+
+  const handleExplicitSubmit = async () => {
+    if (!isReadGuidelines || !isLastStep || isSubmitting) return;
+    const errors = activeStep.validate();
+    if (errors.length > 0) {
+      setStepErrors(errors);
+      scrollToTop();
+      return;
+    }
+    setStepErrors([]);
+    await handleSubmit();
+  };
+
+  if (submittedAppId) {
+    return (
+      <div className="min-h-[80vh] bg-[#FAFAFA] dark:bg-[#0D050A] pt-28 pb-16">
+        <div className="max-w-screen-xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/10 rounded-xl p-8 sm:p-10 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 mb-2">
+              {t("formsV2.common.submissionComplete")}
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-4">
+              {t("formsV2.commercialization.pageTitle")}
+            </h1>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mb-6">
+              {t("formsV2.common.submissionSuccessMessage")}
+            </p>
+
+            <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 p-4 mb-8">
+              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 block mb-1">
+                {t("formsV2.common.referenceIdLabel")}
+              </span>
+              <span className="text-xl font-bold font-mono text-emerald-900 dark:text-emerald-200">
+                {submittedAppId}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/view-proposals"
+                className="px-5 py-2.5 rounded-lg bg-[#6B1D4A] hover:bg-[#4C1333] text-white text-sm font-semibold transition-colors"
+              >
+                {t("formsV2.common.viewMyApplications")}
+              </Link>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-white/20 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 text-sm font-semibold transition-colors"
+              >
+                {t("formsV2.common.submitAnother")}
+              </button>
+              <Link
+                to="/applications"
+                className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-white/20 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 text-sm font-semibold transition-colors"
+              >
+                {t("formsV2.common.backToPortal")}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <StepWizardShell
-      title={t("formsV2.commercialization.pageTitle")}
-      subtitle={t("formsV2.commercialization.pageSubtitle")}
-      steps={steps}
-      onSubmit={handleSubmit}
-      isSubmitting={isSubmitting}
-      serverError={serverError}
-      submittedApplicationId={submittedAppId}
-      onResetForm={handleReset}
-    />
+    <div ref={topRef} className="min-h-screen bg-[#FAFAFA] dark:bg-[#0D050A] pt-28 pb-16">
+      {isSubmitting && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/15 rounded-2xl p-8 max-w-md w-full text-center shadow-xl">
+            <div className="mx-auto mb-5 h-12 w-12 rounded-full border-4 border-[#6B1D4A]/20 border-t-[#6B1D4A] dark:border-[#FAD154]/20 dark:border-t-[#FAD154] animate-spin" />
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+              {t("formsV2.common.submittingTitle")}
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {t("formsV2.common.submittingSubtitle")}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className="max-w-screen-xl w-full mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        {/* Top Back Link */}
+        <div>
+          <Link
+            to="/applications"
+            className="text-xs font-semibold text-[#6B1D4A] dark:text-[#FAD154] hover:underline"
+          >
+            {t("formsV2.common.backToPortal")}
+          </Link>
+        </div>
+
+        {/* Header + 5-Step Progress Card */}
+        <div className="bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-8 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+              {t("formsV2.commercialization.pageTitle")}
+            </h1>
+            <div className="inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/5 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap self-start sm:self-auto">
+              {t("formsV2.commercialization.stepCounter", {
+                current: currentStep + 1,
+                total: steps.length,
+              })}
+            </div>
+          </div>
+
+          <div className="border-t border-slate-200 dark:border-white/10 my-6" />
+
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-stretch">
+            {steps.map((step, idx) => {
+              const isActive = idx === currentStep && isReadGuidelines;
+              const isCompleted =
+                isReadGuidelines && (idx < currentStep || idx < maxUnlockedStep);
+              const isLocked = !isReadGuidelines || idx > maxUnlockedStep;
+
+              return (
+                <li key={step.id} className="flex">
+                  <button
+                    type="button"
+                    disabled={isLocked}
+                    onClick={() => handleStepSelect(idx)}
+                    className={`w-full h-full text-left rounded-xl border p-3.5 transition-all flex items-start gap-3 ${
+                      isActive
+                        ? "border-[#6B1D4A] bg-white dark:bg-[#1E0F18] ring-1 ring-[#6B1D4A]/20 shadow-sm"
+                        : isCompleted
+                        ? "border-emerald-500/60 bg-emerald-50/40 dark:bg-emerald-950/20 hover:bg-emerald-50/70"
+                        : "border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] text-slate-400 cursor-not-allowed"
+                    }`}
+                  >
+                    <span
+                      className={`shrink-0 mt-0.5 h-6 w-6 rounded-full text-xs font-bold flex items-center justify-center ${
+                        isActive
+                          ? "bg-[#6B1D4A] text-white"
+                          : isCompleted
+                          ? "bg-emerald-600 text-white"
+                          : "bg-slate-200 dark:bg-white/10 text-slate-500 dark:text-slate-400"
+                      }`}
+                    >
+                      {isCompleted ? "✓" : idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p
+                        className={`text-xs sm:text-sm font-bold leading-snug ${
+                          isActive
+                            ? "text-slate-900 dark:text-white"
+                            : isCompleted
+                            ? "text-emerald-800 dark:text-emerald-300"
+                            : "text-slate-500 dark:text-slate-400"
+                        }`}
+                      >
+                        {step.title}
+                      </p>
+                      <p
+                        className={`text-[11px] leading-snug mt-0.5 ${
+                          isActive
+                            ? "text-slate-600 dark:text-slate-300"
+                            : isCompleted
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-slate-400 dark:text-slate-500"
+                        }`}
+                      >
+                        {step.description}
+                      </p>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        {/* Application Guidelines Gate Card */}
+        <div className="rounded-xl border border-[#6B1D4A]/20 bg-[#FAF5F8] dark:bg-[#1A0D15] p-5 sm:p-6 shadow-sm">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+                {t("formsV2.commercialization.guidelines.title")}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+                {t("formsV2.commercialization.guidelines.subtitle")}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href={GUIDELINES_PDF_URL}
+                download={GUIDELINES_PDF_FILENAME}
+                className="px-4 py-2 rounded-lg bg-[#6B1D4A] hover:bg-[#4C1333] text-white text-xs sm:text-sm font-bold transition-colors"
+              >
+                {t("formsV2.commercialization.guidelines.downloadPdf")}
+              </a>
+              <a
+                href={GUIDELINES_PDF_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-lg border border-[#6B1D4A]/35 bg-white dark:bg-[#0D050A] text-[#6B1D4A] dark:text-[#FAD154] hover:bg-[#6B1D4A]/5 text-xs sm:text-sm font-bold transition-colors"
+              >
+                {t("formsV2.commercialization.guidelines.openInTab")}
+              </a>
+            </div>
+          </div>
+
+          <div className="border-t border-[#6B1D4A]/15 my-4" />
+
+          <label className="inline-flex items-center gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={isReadGuidelines}
+              disabled={guidelinesLoading || guidelinesUpdating}
+              onChange={(e) => handleToggleGuidelines(e.target.checked)}
+              className="h-4 w-4 rounded border-[#6B1D4A] text-[#6B1D4A] focus:ring-[#6B1D4A] disabled:opacity-60"
+            />
+            <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+              {t("formsV2.commercialization.guidelines.confirmCheckbox")}
+            </span>
+          </label>
+
+          {guidelinesError && (
+            <p className="mt-2.5 text-xs font-semibold text-red-600 dark:text-red-400">
+              {guidelinesError}
+            </p>
+          )}
+        </div>
+
+        {/* Checking / Locked Gate vs Unlocked 5-Step Form */}
+        {guidelinesLoading ? (
+          <div className="bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/10 rounded-xl p-8 text-center text-sm font-medium text-slate-600 dark:text-slate-300 shadow-sm">
+            {t("formsV2.commercialization.guidelines.checkingStatus")}
+          </div>
+        ) : !isReadGuidelines ? (
+          <div className="bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/10 rounded-xl p-8 sm:p-10 text-center shadow-sm">
+            <h3 className="text-lg font-bold text-[#6B1D4A] dark:text-[#FAD154] mb-2">
+              {t("formsV2.commercialization.guidelines.lockedTitle")}
+            </h3>
+            <p className="text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto">
+              {t("formsV2.commercialization.guidelines.lockedMessage")}
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={(e) => e.preventDefault()} noValidate>
+            <div className="bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-8 shadow-sm">
+              {/* Validation Errors */}
+              {stepErrors.length > 0 && (
+                <div
+                  role="alert"
+                  className="mb-6 rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-950/30 p-4"
+                >
+                  <p className="text-sm font-semibold text-red-800 dark:text-red-300 mb-2">
+                    {t("formsV2.common.validationHeader")}
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1 text-sm text-red-700 dark:text-red-300">
+                    {stepErrors.map((err, i) => (
+                      <li key={i}>{err}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Server Error */}
+              {serverError && (
+                <div
+                  role="alert"
+                  className="mb-6 rounded-lg border border-red-400 dark:border-red-700 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-red-800 dark:text-red-200"
+                >
+                  <p className="font-semibold mb-1">{t("formsV2.common.submissionFailed")}</p>
+                  <p>{serverError}</p>
+                </div>
+              )}
+
+              <div>{activeStep.content}</div>
+
+              {/* Step Card Inline Navigation Footer */}
+              <div className="mt-8 pt-6 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div>
+                  {!isFirstStep && (
+                    <button
+                      key="comm-wizard-prev-btn"
+                      type="button"
+                      onClick={handlePrevious}
+                      disabled={isSubmitting}
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-slate-300 dark:border-white/20 bg-slate-50 dark:bg-white/5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 text-sm font-semibold transition-colors disabled:opacity-50"
+                    >
+                      {t("formsV2.common.previous")}
+                    </button>
+                  )}
+                </div>
+
+                <div>
+                  {!isLastStep ? (
+                    <button
+                      key="comm-wizard-next-btn"
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNext();
+                      }}
+                      className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#6B1D4A] hover:bg-[#4C1333] text-white text-sm font-bold transition-colors"
+                    >
+                      {t("formsV2.commercialization.nextStepNamed", { name: nextStepTitle })}
+                    </button>
+                  ) : (
+                    <button
+                      key="comm-wizard-submit-btn"
+                      type="button"
+                      onClick={handleExplicitSubmit}
+                      disabled={isSubmitting}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-2.5 rounded-lg bg-[#6B1D4A] hover:bg-[#4C1333] text-white text-sm font-bold transition-colors disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      {isSubmitting && (
+                        <span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                      )}
+                      {isSubmitting
+                        ? t("formsV2.common.submitting")
+                        : t("formsV2.common.submitApplication")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
   );
 };
 
 export default CommercializationApplicationV2Page;
-

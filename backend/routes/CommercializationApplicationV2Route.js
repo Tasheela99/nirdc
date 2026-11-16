@@ -5,6 +5,8 @@ const authorized = require('../middleware/AuthMiddleware.js');
 
 const ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN', 'DIRECTOR'];
 
+router.get('/guidelines-status', authorized(['USER', ...ADMIN_ROLES]), CommercializationApplicationV2Controller.getGuidelinesStatus);
+router.patch('/guidelines-status', authorized(['USER', ...ADMIN_ROLES]), CommercializationApplicationV2Controller.updateGuidelinesStatus);
 router.post('/create', authorized(['USER']), CommercializationApplicationV2Controller.saveCommercializationApplication);
 router.get('/admin/get-all', authorized(ADMIN_ROLES), CommercializationApplicationV2Controller.getAllCommercializationApplications);
 router.get('/get-by-id/:id', authorized(['USER', ...ADMIN_ROLES, 'REVIEWER']), CommercializationApplicationV2Controller.getCommercializationApplicationById);

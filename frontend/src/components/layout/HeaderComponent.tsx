@@ -6,7 +6,7 @@ import { USER_ROLE } from "../../constants/AppConstants";
 import UserContext from "../../store/UserContext.tsx";
 import ChangePasswordDialog from "../common/ChangePasswordDialog";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, ChevronDown, LogOut, Lock, LayoutDashboard, User } from "lucide-react";
+import { Menu, X, ChevronDown, LogOut, Lock, ArrowUpRight, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../LanguageSwitcher";
 import aboutUsContentApi from "../../api/AboutUsContentApi";
@@ -81,18 +81,30 @@ const UserDropdown: React.FC<UserDropdownProps> = ({ userInfo, handleLogout, isM
     return (
         <div className="relative" ref={dropdownRef}>
             <button
+                type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white/10 transition-colors"
+                className="inline-flex items-center gap-3 rounded-full border border-slate-200 dark:border-white/20 bg-white dark:bg-[#160B12] pl-1.5 pr-4 py-1.5 shadow-xs hover:border-[#6B1D4A]/40 hover:shadow-sm transition-all duration-200 whitespace-nowrap group active:scale-[0.98]"
                 aria-expanded={isOpen}
                 aria-haspopup="true"
                 aria-label="User menu"
             >
-                <span className="text-sm font-medium text-white/90 hidden sm:block max-w-[150px] truncate">
-                    {firstName}
-                </span>
-                <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-semibold shadow-sm">
+                <div className="w-9 h-9 rounded-full bg-[#6B1D4A] group-hover:bg-[#4C1333] text-white flex items-center justify-center text-sm font-bold shrink-0 transition-colors">
                     {getInitial()}
                 </div>
+                <div className="hidden sm:flex flex-col items-start text-left max-w-[155px]">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white leading-tight truncate w-full">
+                        {userInfo?.userName || firstName}
+                    </span>
+                    {userInfo?.email && (
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate w-full">
+                            {userInfo.email}
+                        </span>
+                    )}
+                </div>
+                <ChevronDown
+                    size={14}
+                    className={`text-slate-500 dark:text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                />
             </button>
 
             <AnimatePresence>
@@ -275,33 +287,34 @@ const Header: React.FC = () => {
 
     const getNavLinkClass = (path: string) => {
         const active = location.pathname === path || (path !== '/' && location.pathname.startsWith(path));
-        const baseTextColor = active ? 'text-black font-bold' : 'text-slate-700 hover:text-black';
-        const afterBgColor = 'after:bg-black';
-        const afterWidth = active ? 'after:w-full' : 'after:w-0';
-        return `relative ${isLongLang ? 'text-[12.5px]' : 'text-sm'} font-medium whitespace-nowrap ${baseTextColor} transition-all duration-150 active:scale-[0.97] after:absolute after:-bottom-1 after:left-0 after:h-[2px] ${afterWidth} ${afterBgColor} after:transition-all after:duration-300 hover:after:w-full`;
+        const baseTextColor = active
+            ? 'text-[#6B1D4A] dark:text-[#FAD154] font-semibold'
+            : 'text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white font-medium';
+        return `relative ${isLongLang ? 'text-[13px]' : 'text-[14px]'} whitespace-nowrap ${baseTextColor} transition-colors duration-150`;
     };
 
     const getMobileNavLinkClass = (path: string) => {
         const active = location.pathname === path || (path !== '/' && location.pathname.startsWith(path));
-        return `block py-3 px-4 text-sm font-medium ${active ? 'text-black bg-slate-100 font-bold' : 'text-slate-700 hover:text-black hover:bg-slate-50'} rounded-lg transition-all duration-150 active:scale-[0.97]`;
+        return `block py-3 px-4 text-sm font-medium ${active ? 'text-[#6B1D4A] bg-slate-100 font-bold' : 'text-slate-700 hover:text-black hover:bg-slate-50'} rounded-lg transition-all duration-150 active:scale-[0.97]`;
     };
 
     return (
         <header
-            className={`${isTransparentPage ? 'fixed w-full' : 'sticky'} top-0 z-50 transition-all duration-300 bg-white/95 backdrop-blur-md shadow-xs border-b border-slate-200/90`}
+            className={`${isTransparentPage ? 'fixed w-full' : 'sticky'} top-0 z-50 transition-all duration-300 bg-[#FAFAFA]/95 dark:bg-[#0D050A]/95 backdrop-blur-md border-b border-slate-200/75 dark:border-white/10`}
             role="banner"
         >
-            <div className={`${isLongLang ? 'max-w-[98%] 2xl:max-w-[1600px]' : 'max-w-screen-xl'} mx-auto px-4 sm:px-6 lg:px-8`}>
-                <div className="flex justify-between items-center h-20">
+            <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
+                <div className="flex justify-between items-center h-20 sm:h-24 gap-6">
                     {/* Logo */}
-                    <Link to="/" className="flex items-center shrink-0 gap-4" aria-label="NIRDC Home">
-                        <img src={emblem} alt="Emblem of Sri Lanka" className="h-16 w-auto" />
-                        <div className="h-12 w-[1px] bg-slate-200 hidden sm:block"></div>
-                        <img src={logoLight} alt="NIRDC Logo" className="h-14 w-auto transition-all duration-300" />
+                    <Link to="/" className="flex items-center shrink-0 gap-3.5 sm:gap-4" aria-label="NIRDC Home">
+                        <img src={emblem} alt="Emblem of Sri Lanka" className="h-14 sm:h-16 w-auto" />
+                        <div className="h-11 sm:h-12 w-[1px] bg-slate-200 dark:bg-white/15 hidden sm:block"></div>
+                        <img src={logoLight} alt="NIRDC Logo" className="h-12 sm:h-14 w-auto transition-all duration-300" />
                     </Link>
 
-                    {/* Desktop Nav */}
-                    <nav className={`${desktopNavClass} items-center ${isLongLang ? 'gap-1.5 2xl:gap-3.5' : 'gap-2.5 2xl:gap-5'}`} role="navigation" aria-label="Main navigation">
+                    {/* Desktop Right: Nav Links + Actions (Nothing in the Middle) */}
+                    <div className={`${desktopNavClass} items-center ${isLongLang ? 'gap-4 2xl:gap-6' : 'gap-5 xl:gap-7 2xl:gap-8'}`}>
+                        <nav className={`flex items-center ${isLongLang ? 'gap-3.5 2xl:gap-5' : 'gap-5 xl:gap-6 2xl:gap-7'}`} role="navigation" aria-label="Main navigation">
                         {/* 1. Home */}
                         <button
                             onClick={() => window.location.href = '/'}
@@ -317,15 +330,14 @@ const Header: React.FC = () => {
                                     <div className="relative" ref={aboutDropdownRef}>
                                         <button
                                             onClick={() => setAboutDropdownOpen(!aboutDropdownOpen)}
-                                            className={`${getNavLinkClass('/about-us')} flex items-center gap-1 ${aboutDropdownOpen ? 'text-black after:w-full' : ''}`}
-                                            style={{ color: aboutDropdownOpen ? '#000000' : undefined }}
+                                            className={`${getNavLinkClass('/about-us')} flex items-center gap-1`}
                                             aria-expanded={aboutDropdownOpen}
                                             aria-haspopup="true"
                                         >
                                             {t('header.about', 'About')}
                                             <ChevronDown
                                                 size={14}
-                                                className={`transition-transform duration-200 ${aboutDropdownOpen ? 'rotate-180' : ''}`}
+                                                className={`transition-transform duration-200 opacity-75 ${aboutDropdownOpen ? 'rotate-180' : ''}`}
                                             />
                                         </button>
 
@@ -336,7 +348,7 @@ const Header: React.FC = () => {
                                                     animate={{ opacity: 1, y: 0, scale: 1 }}
                                                     exit={{ opacity: 0, y: -4, scale: 0.98 }}
                                                     transition={{ duration: 0.15, ease: "easeOut" }}
-                                                    className="absolute left-0 top-full mt-2 w-60 rounded-xl z-50 overflow-hidden shadow-xl bg-white border border-slate-200 py-1.5 px-1.5"
+                                                    className="absolute left-0 top-full mt-3 w-60 rounded-xl z-50 overflow-hidden shadow-xl bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/10 py-1.5 px-1.5"
                                                 >
                                                     <ul className="space-y-0.5">
                                                         {visibleAboutItems.map((item) => (
@@ -344,7 +356,7 @@ const Header: React.FC = () => {
                                                                 <Link
                                                                     to={item.path}
                                                                     onClick={() => setAboutDropdownOpen(false)}
-                                                                    className="block px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:text-black hover:bg-slate-100/80 transition-colors"
+                                                                    className="block px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-black dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition-colors"
                                                                 >
                                                                     {item.label}
                                                                 </Link>
@@ -386,32 +398,41 @@ const Header: React.FC = () => {
                                 </Link>
                             </>
                         ) : null}
+                        </nav>
 
-                        {(isAdmin || isDirector) && (
-                            <button
-                                className={`flex items-center gap-2 bg-slate-900 text-white hover:bg-black ${isLongLang ? 'text-[13px] px-3' : 'text-sm px-4'} font-semibold whitespace-nowrap 2xl:px-5 py-2 rounded-lg transition-all duration-200 active:scale-[0.97] hover:shadow-lg hover:-translate-y-0.5`}
-                                onClick={() => navigate("/dashboard")}
-                            >
-                                <LayoutDashboard size={16} />
-                                {t('header.dashboard')}
-                            </button>
-                        )}
+                        {/* Right Action Cluster */}
+                        <div className="flex items-center gap-4 shrink-0">
+                            <LanguageSwitcher transparentTheme={false} />
 
-                        {/* Language Switcher */}
-                        <LanguageSwitcher transparentTheme={false} />
-
-                        {isLoggedIn ? (
-                            <UserDropdown userInfo={userInfo} handleLogout={handleLogout} />
-                        ) : (
-                            <button
-                                className={`flex items-center gap-2 border border-black text-black hover:bg-black hover:text-white ${isLongLang ? 'text-[13px] px-3' : 'text-sm px-4'} font-semibold py-1.5 rounded-lg transition-all duration-200 active:scale-[0.97]`}
-                                onClick={() => navigate("/login")}
-                            >
-                                <User size={16} />
-                                {t('header.login')}
-                            </button>
-                        )}
-                    </nav>
+                            {!isLoggedIn ? (
+                                <button
+                                    type="button"
+                                    onClick={() => navigate("/login")}
+                                    className="inline-flex items-center gap-3 rounded-full border border-slate-200 dark:border-white/20 bg-white dark:bg-[#160B12] pl-1.5 pr-5 py-1.5 shadow-xs hover:border-[#6B1D4A]/40 hover:shadow-sm transition-all duration-200 whitespace-nowrap group active:scale-[0.98]"
+                                >
+                                    <span className="w-9 h-9 rounded-full bg-[#6B1D4A] group-hover:bg-[#4C1333] text-white flex items-center justify-center transition-colors">
+                                        <ArrowUpRight size={17} strokeWidth={2.2} />
+                                    </span>
+                                    <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                                        {t('header.login', 'Log In')}
+                                    </span>
+                                </button>
+                            ) : (
+                                <>
+                                    {(isAdmin || isDirector) && (
+                                        <button
+                                            type="button"
+                                            onClick={() => navigate("/dashboard")}
+                                            className="text-sm font-semibold text-slate-800 dark:text-slate-200 hover:text-[#6B1D4A] dark:hover:text-[#FAD154] whitespace-nowrap transition-colors px-1.5 py-1.5"
+                                        >
+                                            {t('header.dashboard')}
+                                        </button>
+                                    )}
+                                    <UserDropdown userInfo={userInfo} handleLogout={handleLogout} />
+                                </>
+                            )}
+                        </div>
+                    </div>
 
                     {/* Mobile: Hamburger */}
                     <div className={mobileMenuClass}>
@@ -446,10 +467,12 @@ const Header: React.FC = () => {
                                     <div className="flex items-center gap-2">
                                         {(isAdmin || isDirector) && (
                                             <button
-                                                className="flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-black text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all duration-200 active:scale-[0.97]"
+                                                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white pl-1 pr-3.5 py-1 text-xs font-semibold text-slate-900 shadow-xs"
                                                 onClick={() => { navigate(isAdmin ? "/admin" : "/admin/dashboard"); closeMenu(); }}
                                             >
-                                                <LayoutDashboard size={14} />
+                                                <span className="w-6 h-6 rounded-full bg-[#6B1D4A] text-white flex items-center justify-center">
+                                                    <ArrowUpRight size={13} />
+                                                </span>
                                                 <span className="hidden sm:inline">{t('header.dashboard')}</span>
                                             </button>
                                         )}

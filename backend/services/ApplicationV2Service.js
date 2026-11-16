@@ -180,6 +180,8 @@ const createApplicationHandlers = ({
                     throw httpError(400, `Invalid status. Must be one of: ${statusValues().join(', ')}.`);
                 }
                 filter.applicationStatus = req.query.status;
+            } else if (statusValues().includes('DRAFT')) {
+                filter.applicationStatus = { $ne: 'DRAFT' };
             }
             const data = await Model.find(filter)
                 .populate('userId', USER_POPULATE)
@@ -235,9 +237,14 @@ const createApplicationHandlers = ({
             const limit = Math.max(1, parseInt(req.query.limit) || 10);
             const skip = (page - 1) * limit;
 
+            const query = { userId };
+            if (statusValues().includes('DRAFT')) {
+                query.applicationStatus = { $ne: 'DRAFT' };
+            }
+
             const [data, totalCount] = await Promise.all([
-                Model.find({ userId }).sort({ createdAt: -1 }).skip(skip).limit(limit),
-                Model.countDocuments({ userId })
+                Model.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit),
+                Model.countDocuments(query)
             ]);
 
             return res.status(200).json({
@@ -258,7 +265,10 @@ const createApplicationHandlers = ({
 
     const getCount = async (req, res) => {
         try {
-            const count = await Model.countDocuments();
+            const query = statusValues().includes('DRAFT')
+                ? { applicationStatus: { $ne: 'DRAFT' } }
+                : {};
+            const count = await Model.countDocuments(query);
             return res.status(200).json({
                 status: true,
                 message: `${label} count retrieved successfully`,

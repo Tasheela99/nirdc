@@ -187,6 +187,24 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
       ref={topRef}
       className="min-h-screen bg-[#FAFAFA] dark:bg-[#0D050A] pt-24 sm:pt-28 pb-16"
     >
+      {isSubmitting && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/15 rounded-2xl p-8 max-w-md w-full text-center shadow-xl">
+            <div className="mx-auto mb-5 h-12 w-12 rounded-full border-4 border-[#6B1D4A]/20 border-t-[#6B1D4A] dark:border-[#FAD154]/20 dark:border-t-[#FAD154] animate-spin" />
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+              {t("formsV2.common.submittingTitle")}
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {t("formsV2.common.submittingSubtitle")}
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="max-w-screen-xl w-full mx-auto px-4 sm:px-6 lg:px-8">
         {/* Page Header (No Icons) */}
         <div className="mb-8">
@@ -366,8 +384,11 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
                   type="button"
                   onClick={handleExplicitSubmit}
                   disabled={isSubmitting}
-                  className="px-7 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition-colors disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2.5 px-7 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
                 >
+                  {isSubmitting && (
+                    <span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                  )}
                   {isSubmitting
                     ? t("formsV2.common.submitting")
                     : t("formsV2.common.submitApplication")}

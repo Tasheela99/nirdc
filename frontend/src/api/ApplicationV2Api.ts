@@ -366,7 +366,7 @@ const sanitizeMultiLang = (val?: MultiLangText): MultiLangText => ({
 });
 
 const callV2 = async <T>(
-  method: "GET" | "POST" | "PUT" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   endpoint: string,
   data?: unknown
 ): Promise<T> => {
@@ -381,6 +381,19 @@ const callV2 = async <T>(
 };
 
 const ApplicationV2Api = {
+  getCommercializationGuidelinesStatus: async () =>
+    callV2<{ status: boolean; data: { isReadGuidelines: boolean } }>(
+      "GET",
+      "/commercialization-applications/guidelines-status"
+    ),
+
+  updateCommercializationGuidelinesStatus: async (isReadGuidelines: boolean) =>
+    callV2<{ status: boolean; message?: string; data: { isReadGuidelines: boolean } }>(
+      "PATCH",
+      "/commercialization-applications/guidelines-status",
+      { isReadGuidelines }
+    ),
+
   submitCommercializationApplication: async (
     payload: CommercializationApplicationPayload,
     requiredDocs: CommercializationRequiredDocItem[]
