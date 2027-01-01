@@ -124,6 +124,10 @@ app.use(
 );
 
 // Lightweight unauthenticated health check before DB connection middleware
+app.get('/', (req, res) => {
+    res.status(200).json({ status: true, message: 'NIRDC Backend API is running' });
+});
+
 app.get('/health', (req, res) => {
     res.status(200).json({ status: 'ok' });
 });
