@@ -1,6 +1,8 @@
 import { callAPI } from "../config/AxiosInstance.ts";
 const authEndpoints = {
     SignIn: "/users/sign-in",
+    SignOut: "/users/sign-out",
+    GetMe: "/users/me",
     SignUp: "/users/sign-up",
     VerifyEmailOtp: "/users/verify-email",
     VerifyPhoneOtp: "/users/verify-mobile",
@@ -13,6 +15,12 @@ const authEndpoints = {
 const authApi = {
     signIn: async (params: any) =>
         await callAPI("POST", authEndpoints.SignIn, params),
+
+    signOut: async () =>
+        await callAPI("POST", authEndpoints.SignOut, {}),
+
+    getCurrentUser: async () =>
+        await callAPI("GET", authEndpoints.GetMe),
 
     signUp: async (params: any) =>
         await callAPI("POST", authEndpoints.SignUp, params),

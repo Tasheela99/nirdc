@@ -226,15 +226,15 @@ const ViewProposalsScreen = () => {
   };
 
   return (
-    <Box sx={{ padding: 4 }}>
+    <Box className="admin-page" sx={{ padding: 4 }}>
 
       {/* Header — matches News/Blog/Directors pages */}
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+      <Box className="admin-page-heading" display="flex" justifyContent="space-between" alignItems="center" mb={3}>
         <Box>
-          <Typography variant="h4" sx={{ color: '#003893' }} fontWeight="bold">
-            Manage Proposals
+          <Typography component="h1" className="admin-page-title" variant="h4" sx={{ color: '#003893' }} fontWeight="bold">
+            Manage Old Proposals
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          <Typography className="admin-page-subtitle" variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
             Review and manage research and investment proposals
           </Typography>
         </Box>

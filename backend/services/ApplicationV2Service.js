@@ -1,9 +1,11 @@
 const mongoose = require('mongoose');
 const UserSchema = require('../schemas/UserSchema');
-const { handleFileUploads } = require('../utils/FileUploadAwsUtil');
+const ReviewAssignment = require('../schemas/ReviewAssignmentSchema');
+const { handleFileUploads, deleteFileFromAws, extractFileNameFromUrl } = require('../utils/FileUploadAwsUtil');
 const { generateApplicationId } = require('../utils/OtpGeneraterUtil');
 const { sendProposalStatusEmail } = require('../utils/EmailUtil');
 const logger = require('../utils/LoggerUtil');
+const { sanitizePayloadDeep } = require('../utils/SecuritySanitizerUtil');
 
 const ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN', 'DIRECTOR'];
 const USER_POPULATE = 'userName email mobile firstName lastName';
@@ -55,7 +57,7 @@ const buildPayload = (body = {}) => {
         if (PROTECTED_FIELDS.includes(key)) continue;
         payload[key] = parseJsonField(value, key);
     }
-    return payload;
+    return sanitizePayloadDeep(payload, { stripClientFileUrls: true });
 };
 
 const setPath = (target, path, value) => {
@@ -109,7 +111,58 @@ const handleError = (res, error, fallbackMessage) => {
         return res.status(400).json({ status: false, message: `Invalid value for '${error.path}'.` });
     }
     logger.error(`${fallbackMessage}: ${error.message}`);
-    return res.status(500).json({ status: false, message: fallbackMessage, error: error.message });
+    return res.status(500).json({
+        status: false,
+        message: fallbackMessage,
+        ...(process.env.NODE_ENV === 'development' ? { error: error.message } : {})
+    });
+};
+
+const FILE_SECTION_KEYS = new Set([
+    'requiredDocuments',
+    'technicalEvaluationDocuments',
+    'financialMarketingDocuments',
+    'attachments',
+    'declaration',
+    'documents',
+    'declarations',
+    'checklist'
+]);
+
+const URL_FIELD_KEYS = new Set([
+    'fileUrl',
+    'fileUrls',
+    'additionalFileUrls',
+    'authorizedSignatorySignatureUrl',
+    'piSignatureUrl',
+    'headOfInstituteSignatureUrl'
+]);
+
+const collectS3Urls = (value, urls = new Set(), inFileContext = false, seen = new Set(), depth = 0) => {
+    if (!value || depth > 20) return urls;
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        if (trimmed.startsWith('https://') && (inFileContext || /\.amazonaws\.com\//i.test(trimmed))) {
+            urls.add(trimmed);
+        }
+        return urls;
+    }
+    if (typeof value !== 'object' || value instanceof Date) return urls;
+    if (seen.has(value)) return urls;
+    seen.add(value);
+
+    if (Array.isArray(value)) {
+        for (const item of value) {
+            collectS3Urls(item, urls, inFileContext, seen, depth + 1);
+        }
+        return urls;
+    }
+
+    for (const [key, val] of Object.entries(value)) {
+        const childInFileContext = inFileContext || FILE_SECTION_KEYS.has(key) || URL_FIELD_KEYS.has(key);
+        collectS3Urls(val, urls, childInFileContext, seen, depth + 1);
+    }
+    return urls;
 };
 
 const assertValidId = (id) => {
@@ -207,12 +260,22 @@ const createApplicationHandlers = ({
                 throw httpError(404, `${label} not found.`);
             }
 
-            // Applicants may only read their own applications.
+            // Applicants may only read their own applications; reviewers only assigned ones.
             if (req.user.role === 'USER') {
                 const ownerId = application.userId?._id || application.userId;
                 if (String(ownerId) !== String(req.user.id)) {
                     throw httpError(403, 'You do not have permission to view this application.');
                 }
+            } else if (req.user.role === 'REVIEWER') {
+                const assignment = await ReviewAssignment.findOne({
+                    proposalId: String(id),
+                    reviewerId: req.user.id
+                }).select('_id').lean();
+                if (!assignment) {
+                    throw httpError(403, 'You are not assigned to review this application.');
+                }
+            } else if (!ADMIN_ROLES.includes(req.user.role)) {
+                throw httpError(403, 'You do not have permission to view this application.');
             }
 
             if (ADMIN_ROLES.includes(req.user.role) && !application.isOpenedByAdmin) {
@@ -233,8 +296,8 @@ const createApplicationHandlers = ({
     const getByUser = async (req, res) => {
         try {
             const userId = req.user.id;
-            const page = Math.max(1, parseInt(req.query.page) || 1);
-            const limit = Math.max(1, parseInt(req.query.limit) || 10);
+            const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+            const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
             const skip = (page - 1) * limit;
 
             const query = { userId };
@@ -341,7 +404,44 @@ const createApplicationHandlers = ({
         }
     };
 
-    return { create, getAll, getById, getByUser, getCount, updateStatus, getByStatus };
+    const remove = async (req, res) => {
+        try {
+            const { id } = req.params;
+            assertValidId(id);
+
+            const application = await Model.findById(id);
+            if (!application) {
+                throw httpError(404, `${label} not found.`);
+            }
+
+            const plainDoc = typeof application.toObject === 'function' ? application.toObject() : application;
+            const urls = collectS3Urls(plainDoc);
+            for (const url of urls) {
+                try {
+                    const key = extractFileNameFromUrl(url);
+                    if (key) {
+                        await deleteFileFromAws(key);
+                    }
+                } catch (fileErr) {
+                    logger.warn(`Failed to delete S3 file '${url}' for ${label} (${id}): ${fileErr.message}`);
+                }
+            }
+
+            const deleted = await Model.findByIdAndDelete(id);
+            if (!deleted) {
+                throw httpError(404, `${label} not found.`);
+            }
+
+            return res.status(200).json({
+                status: true,
+                message: `${label} deleted successfully`
+            });
+        } catch (error) {
+            return handleError(res, error, `Error deleting ${label}`);
+        }
+    };
+
+    return { create, getAll, getById, getByUser, getCount, updateStatus, getByStatus, remove };
 };
 
 module.exports = {

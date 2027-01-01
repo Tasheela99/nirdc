@@ -215,6 +215,17 @@ const getInvestorApplicationById = async (req, res) => {
             });
         }
 
+        // IDOR Protection: regular USER can only view their own proposals
+        if (req.user && req.user.role === 'USER') {
+            const ownerId = proposal.userId?._id || proposal.userId;
+            if (String(ownerId) !== String(req.user.id)) {
+                return res.status(403).json({
+                    status: false,
+                    message: 'PERMISSION DENIED: You do not have permission to view this application.'
+                });
+            }
+        }
+
         // Handle case where user reference is missing or invalid
         if (!proposal.userId) {
             proposal.userId = {

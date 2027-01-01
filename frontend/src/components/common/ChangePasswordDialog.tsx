@@ -1,36 +1,93 @@
-import React, { useState } from "react";
-import { 
-  Dialog, 
-  DialogTitle, 
-  DialogContent, 
-  DialogActions, 
-  Button, 
-  TextField, 
+import React, { useContext, useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  TextField,
   CircularProgress,
   IconButton,
   InputAdornment,
-  Typography,
-  Box,
-  Divider
 } from "@mui/material";
 import {
-  Visibility,
-  VisibilityOff,
+  Eye,
+  EyeOff,
   Lock,
-  Security,
-  Close as CloseIcon,
-  VpnKey,
-  CheckCircle
-} from "@mui/icons-material";
+  ShieldCheck,
+  X,
+  KeyRound,
+  CheckCircle2,
+} from "lucide-react";
 import { useAlert } from "./AlertContextScreen";
 import axios from "../../config/AxiosInstance";
+import DarkModeContext from "../../store/DarkModeContext";
 
 interface ChangePasswordDialogProps {
   open: boolean;
   onClose: () => void;
 }
 
+const getFieldSx = (isDark: boolean) => ({
+  "& .MuiOutlinedInput-root": {
+    backgroundColor: isDark ? "#0f172a" : "#ffffff",
+    borderRadius: "8px",
+    color: isDark ? "#f8fafc" : "#17243a",
+    fontSize: "0.925rem",
+    transition: "border-color 0.18s ease, box-shadow 0.18s ease",
+    "& fieldset": {
+      borderColor: isDark ? "#475569" : "#dfe3eb",
+    },
+    "&:hover fieldset": {
+      borderColor: isDark ? "#94a3b8" : "#94a3b8",
+    },
+    "&.Mui-focused": {
+      backgroundColor: isDark ? "#0f172a" : "#ffffff",
+      "& fieldset": {
+        borderColor: isDark ? "#e082b2" : "#73194e",
+        borderWidth: "1.5px",
+      },
+    },
+    "&.Mui-error": {
+      backgroundColor: isDark ? "rgba(239, 68, 68, 0.08)" : "#fffdfd",
+      "& fieldset": {
+        borderColor: isDark ? "#f87171 !important" : "#af293b !important",
+        borderWidth: "1.5px",
+      },
+    },
+  },
+  "& .MuiInputLabel-root": {
+    color: isDark ? "#cbd5e1" : "#526078",
+    fontSize: "0.9rem",
+    "&.Mui-focused": {
+      color: isDark ? "#f09bc5" : "#73194e",
+      fontWeight: 600,
+    },
+    "&.Mui-error": {
+      color: isDark ? "#f87171 !important" : "#af293b !important",
+      fontWeight: 500,
+    },
+  },
+  "& .MuiInputBase-input": {
+    color: isDark ? "#f8fafc" : "#17243a",
+    "&::placeholder": {
+      color: "#94a3b8",
+      opacity: 1,
+    },
+  },
+  "& .MuiFormHelperText-root": {
+    color: isDark ? "#94a3b8" : "#526078",
+    fontSize: "0.775rem",
+    marginTop: "5px",
+    marginLeft: "2px",
+    lineHeight: 1.35,
+    "&.Mui-error": {
+      color: isDark ? "#f87171 !important" : "#af293b !important",
+      fontWeight: 500,
+    },
+  },
+});
+
 const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onClose }) => {
+  const { isDark } = useContext(DarkModeContext);
+  const fieldSx = getFieldSx(isDark);
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
@@ -40,7 +97,6 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onClo
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { showAlert } = useAlert();
 
-  
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!oldPassword || !newPassword || !confirmNewPassword) {
@@ -52,23 +108,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onClo
       return;
     }
     setLoading(true);
-    
-    // Debug: Check if token exists
-    const token = localStorage.getItem("token");
-    const userInfo = localStorage.getItem("userInfo");
-    console.log('Token exists:', !!token);
-    console.log('UserInfo exists:', !!userInfo);
-    
-    if (userInfo) {
-      try {
-        const parsedUserInfo = JSON.parse(userInfo);
-        console.log('User role:', parsedUserInfo.role);
-        console.log('User data:', parsedUserInfo);
-      } catch (e) {
-        console.error('Error parsing userInfo:', e);
-      }
-    }
-    
+
     try {
       const response = await axios.post("/users/user/change-password", {
         oldPassword,
@@ -85,17 +125,21 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onClo
         showAlert(response.data.message || "Failed to change password.", "error");
       }
     } catch (error: any) {
-      console.error('Change password error:', error);
-      
+      console.error("Change password error:", error);
+
       let errorMessage = "Failed to change password.";
-      
+
       if (error.response?.status === 401) {
         errorMessage = "Authentication failed. Please log in again.";
-        // Optionally redirect to login
         setTimeout(() => {
           localStorage.removeItem("token");
           localStorage.removeItem("userInfo");
-          window.location.href = "/sign-in";
+          axios
+            .post("/users/sign-out")
+            .catch(() => {})
+            .finally(() => {
+              window.location.href = "/login";
+            });
         }, 2000);
       } else if (error.response?.status === 403) {
         errorMessage = "Access denied. You don't have permission to change password.";
@@ -104,7 +148,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onClo
       } else if (error.message) {
         errorMessage = error.message;
       }
-      
+
       showAlert(errorMessage, "error");
     } finally {
       setLoading(false);
@@ -112,6 +156,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onClo
   };
 
   const handleClose = () => {
+    if (loading) return;
     setOldPassword("");
     setNewPassword("");
     setConfirmNewPassword("");
@@ -121,263 +166,245 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({ open, onClo
     onClose();
   };
 
+  const passwordsMismatch =
+    confirmNewPassword !== "" && newPassword !== confirmNewPassword;
+  const passwordsMatch =
+    confirmNewPassword !== "" && newPassword === confirmNewPassword;
+
   return (
-    <Dialog 
-      open={open} 
-      onClose={handleClose} 
-      maxWidth="sm" 
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      maxWidth="sm"
       fullWidth
       PaperProps={{
         sx: {
-          bgcolor: '#ffffff',
-          color: '#111827',
-          borderRadius: 3,
-          boxShadow: '0 8px 32px rgba(0, 56, 147, 0.15)',
-          border: '1px solid rgba(0, 56, 147, 0.1)',
-        }
+          bgcolor: isDark ? "#111827" : "#ffffff",
+          color: isDark ? "#f1f5f9" : "#17243a",
+          borderRadius: "14px",
+          border: `1px solid ${isDark ? "#334155" : "#dfe3eb"}`,
+          boxShadow: isDark
+            ? "0 20px 48px rgba(0, 0, 0, 0.55)"
+            : "0 20px 48px rgba(23, 36, 58, 0.16)",
+          overflow: "hidden",
+          m: { xs: 2, sm: 3 },
+        },
+      }}
+      slotProps={{
+        backdrop: {
+          sx: {
+            backgroundColor: isDark ? "rgba(5, 10, 20, 0.7)" : "rgba(23, 36, 58, 0.45)",
+            backdropFilter: "blur(2px)",
+          },
+        },
       }}
     >
-      <DialogTitle sx={{ 
-        background: 'linear-gradient(135deg, #003893 0%, #1B4F72 100%)',
-        color: 'white',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 2,
-        position: 'relative',
-        pb: 2
-      }}>
-        <Security sx={{ fontSize: 28 }} />
-        <Box sx={{ flex: 1 }}>
-          <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
-            Change Password
-          </Typography>
-          <Typography variant="body2" sx={{ opacity: 0.9, mt: 0.5 }}>
-            Update your account password securely
-          </Typography>
-        </Box>
-        <IconButton 
-          onClick={handleClose} 
-          sx={{ 
-            color: 'white',
-            position: 'absolute',
-            right: 8,
-            top: 8
-          }}
-          disabled={loading}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      
-      <form onSubmit={handleSubmit}>
-        <DialogContent sx={{ p: 3 }}>
-          <Box sx={{ mb: 2 }}>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3, textAlign: 'center' }}>
-              For your security, please confirm your current password and enter a new one.
-            </Typography>
-          </Box>
+      {/* Header matching Admin & Reviewer workspace */}
+      <div className="bg-white dark:bg-[#111827] border-t-[3px] border-t-[#73194e] dark:border-t-[#b84b82] border-b border-b-[#dfe3eb] dark:border-b-[#334155] px-6 py-4 flex items-start justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-[10px] bg-[#f7eaf1] dark:bg-[#b84b82]/15 text-[#73194e] dark:text-[#f09bc5] flex items-center justify-center shrink-0">
+            <ShieldCheck size={20} strokeWidth={2} aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-[1.05rem] font-bold tracking-tight text-[#17243a] dark:text-[#f1f5f9] leading-snug">
+              Change Password
+            </h2>
+            <p className="text-xs sm:text-[0.82rem] text-[#526078] dark:text-[#94a3b8] mt-0.5 leading-relaxed">
+              Update your account password securely
+            </p>
+          </div>
+        </div>
 
-          <TextField
-            label="Current Password"
-            type={showOldPassword ? "text" : "password"}
-            fullWidth
-            margin="normal"
-            value={oldPassword}
-            onChange={e => setOldPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Lock color="action" />
-                </InputAdornment>
-              ),
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={() => setShowOldPassword(!showOldPassword)}
-                    edge="end"
-                  >
-                    {showOldPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 2,
-                '&:hover .MuiOutlinedInput-notchedOutline': {
-                  borderColor: '#003893',
-                },
-                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                  borderColor: '#003893',
-                },
-              },
-              '& .MuiInputLabel-root.Mui-focused': {
-                color: '#003893',
+        <button
+          type="button"
+          onClick={handleClose}
+          disabled={loading}
+          aria-label="Close dialog"
+          className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#526078] dark:text-[#94a3b8] hover:text-[#17243a] dark:hover:text-[#f1f5f9] hover:bg-[#f5f6f9] dark:hover:bg-[#1e293b] transition-colors shrink-0 cursor-pointer disabled:opacity-50"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit}>
+        <DialogContent sx={{ p: { xs: 2.5, sm: 3 }, bgcolor: isDark ? "#111827" : "#ffffff" }}>
+          <p className="text-xs sm:text-sm text-[#526078] dark:text-[#94a3b8] leading-relaxed mb-5">
+            For your security, please confirm your current password and enter a new one.
+          </p>
+
+          <div className="space-y-4">
+            <TextField
+              label="Current Password"
+              type={showOldPassword ? "text" : "password"}
+              fullWidth
+              value={oldPassword}
+              onChange={(e) => setOldPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+              sx={fieldSx}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Lock size={16} className="text-[#526078]" />
+                  </InputAdornment>
+                ),
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowOldPassword(!showOldPassword)}
+                      edge="end"
+                      size="small"
+                      aria-label={
+                        showOldPassword ? "Hide current password" : "Show current password"
+                      }
+                    >
+                      {showOldPassword ? (
+                        <EyeOff size={16} className="text-[#73194e]" />
+                      ) : (
+                        <Eye size={16} className="text-[#526078]" />
+                      )}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+
+            <div className="border-t border-[#dfe3eb] dark:border-[#334158] my-1" />
+
+            <TextField
+              label="New Password"
+              type={showNewPassword ? "text" : "password"}
+              fullWidth
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+              autoComplete="new-password"
+              helperText="Password must be at least 8 characters long"
+              sx={fieldSx}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <KeyRound size={16} className="text-[#526078]" />
+                  </InputAdornment>
+                ),
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowNewPassword(!showNewPassword)}
+                      edge="end"
+                      size="small"
+                      aria-label={
+                        showNewPassword ? "Hide new password" : "Show new password"
+                      }
+                    >
+                      {showNewPassword ? (
+                        <EyeOff size={16} className="text-[#73194e]" />
+                      ) : (
+                        <Eye size={16} className="text-[#526078]" />
+                      )}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+
+            <TextField
+              label="Confirm New Password"
+              type={showConfirmPassword ? "text" : "password"}
+              fullWidth
+              value={confirmNewPassword}
+              onChange={(e) => setConfirmNewPassword(e.target.value)}
+              required
+              autoComplete="new-password"
+              error={passwordsMismatch}
+              helperText={
+                passwordsMismatch
+                  ? "Passwords do not match"
+                  : passwordsMatch
+                  ? "Passwords match"
+                  : "Re-enter your new password"
               }
-            }}
-          />
-          
-          <Divider sx={{ my: 2, borderColor: 'rgba(0, 56, 147, 0.12)' }} />
-          
-          <TextField
-            label="New Password"
-            type={showNewPassword ? "text" : "password"}
-            fullWidth
-            margin="normal"
-            value={newPassword}
-            onChange={e => setNewPassword(e.target.value)}
-            required
-            autoComplete="new-password"
-            helperText="Password must be at least 8 characters long"
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <VpnKey color="action" />
-                </InputAdornment>
-              ),
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    edge="end"
-                  >
-                    {showNewPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 2,
-                '&:hover .MuiOutlinedInput-notchedOutline': {
-                  borderColor: '#003893',
-                },
-                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                  borderColor: '#003893',
-                },
-              },
-              '& .MuiInputLabel-root.Mui-focused': {
-                color: '#003893',
-              },
-              '& .MuiFormHelperText-root': {
-                color: '#003893',
-              }
-            }}
-          />
-          
-          <TextField
-            label="Confirm New Password"
-            type={showConfirmPassword ? "text" : "password"}
-            fullWidth
-            margin="normal"
-            value={confirmNewPassword}
-            onChange={e => setConfirmNewPassword(e.target.value)}
-            required
-            autoComplete="new-password"
-            error={confirmNewPassword !== "" && newPassword !== confirmNewPassword}
-            helperText={
-              confirmNewPassword !== "" && newPassword !== confirmNewPassword 
-                ? "Passwords do not match" 
-                : "Re-enter your new password"
-            }
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <CheckCircle color={
-                    confirmNewPassword !== "" && newPassword === confirmNewPassword 
-                      ? "success" 
-                      : "action"
-                  } />
-                </InputAdornment>
-              ),
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    edge="end"
-                  >
-                    {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 2,
-                '&:hover .MuiOutlinedInput-notchedOutline': {
-                  borderColor: '#003893',
-                },
-                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                  borderColor: '#003893',
-                },
-              },
-              '& .MuiInputLabel-root.Mui-focused': {
-                color: '#003893',
-              },
-              '&.Mui-error .MuiOutlinedInput-notchedOutline': {
-                borderColor: '#d32f2f',
-              },
-              '& .MuiFormHelperText-root.Mui-error': {
-                color: '#d32f2f',
-              }
-            }}
-          />
+              sx={{
+                ...fieldSx,
+                ...(passwordsMatch
+                  ? {
+                      "& .MuiFormHelperText-root": {
+                        color: "#116346",
+                        fontSize: "0.775rem",
+                        marginTop: "5px",
+                        marginLeft: "2px",
+                        fontWeight: 500,
+                      },
+                    }
+                  : {}),
+              }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <CheckCircle2
+                      size={16}
+                      className={passwordsMatch ? "text-[#116346]" : "text-[#526078]"}
+                    />
+                  </InputAdornment>
+                ),
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      edge="end"
+                      size="small"
+                      aria-label={
+                        showConfirmPassword
+                          ? "Hide confirm password"
+                          : "Show confirm password"
+                      }
+                    >
+                      {showConfirmPassword ? (
+                        <EyeOff size={16} className="text-[#73194e]" />
+                      ) : (
+                        <Eye size={16} className="text-[#526078]" />
+                      )}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+          </div>
         </DialogContent>
-        
-        <DialogActions sx={{ p: 3, pt: 1, gap: 2 }}>
-          <Button 
-            onClick={handleClose} 
+
+        <div className="px-6 py-4 bg-[#f5f6f9] dark:bg-[#0b1120] border-t border-[#dfe3eb] dark:border-[#334155] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+          <button
+            type="button"
+            onClick={handleClose}
             disabled={loading}
-            variant="outlined"
-            sx={{ 
-              borderRadius: 2,
-              px: 3,
-              textTransform: 'none',
-              fontWeight: 500,
-              borderColor: '#003893',
-              color: '#003893',
-              '&:hover': {
-                borderColor: '#1B4F72',
-                backgroundColor: 'rgba(0, 56, 147, 0.04)',
-              }
-            }}
+            className="w-full sm:w-auto px-5 py-2.5 min-h-[40px] rounded-lg border border-[#dfe3eb] dark:border-[#334155] bg-white dark:bg-[#111827] hover:bg-[#f7eaf1] dark:hover:bg-[#1e293b] hover:border-[#73194e]/30 dark:hover:border-[#b84b82]/50 text-[#17243a] dark:text-[#f1f5f9] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
           >
             Cancel
-          </Button>
-          <Button 
-            type="submit" 
-            variant="contained" 
-            disabled={loading || newPassword !== confirmNewPassword || !oldPassword || !newPassword || !confirmNewPassword}
-            sx={{ 
-              background: 'linear-gradient(135deg, #003893 0%, #1B4F72 100%)',
-              borderRadius: 2,
-              px: 3,
-              textTransform: 'none',
-              fontWeight: 500,
-              minWidth: 140,
-              '&:hover': {
-                background: 'linear-gradient(135deg, #1B4F72 0%, #003893 100%)',
-              },
-              '&:disabled': {
-                background: 'rgba(0,0,0,0.12)',
-              }
-            }}
+          </button>
+          <button
+            type="submit"
+            disabled={
+              loading ||
+              newPassword !== confirmNewPassword ||
+              !oldPassword ||
+              !newPassword ||
+              !confirmNewPassword
+            }
+            className="w-full sm:w-auto px-5 py-2.5 min-h-[40px] rounded-lg bg-[#73194e] hover:bg-[#561037] dark:bg-[#8c2963] dark:hover:bg-[#a63469] text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
-                <CircularProgress size={20} sx={{ mr: 1 }} />
-                Changing...
+                <CircularProgress size={16} color="inherit" />
+                <span>Changing...</span>
               </>
             ) : (
               <>
-                <Security sx={{ mr: 1, fontSize: 20 }} />
-                Change Password
+                <ShieldCheck size={16} aria-hidden="true" />
+                <span>Change Password</span>
               </>
             )}
-          </Button>
-        </DialogActions>
+          </button>
+        </div>
       </form>
     </Dialog>
   );

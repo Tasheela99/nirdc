@@ -1,11 +1,6 @@
 import {
   Alert,
   CircularProgress,
-  Chip,
-  FormControl,
-  Select,
-  MenuItem,
-  InputLabel,
   Tooltip,
   Snackbar,
   IconButton,
@@ -19,12 +14,13 @@ import {
   Button,
 } from '@mui/material';
 import {
-  FileText, Calendar, Building2, Download, Trash2, Search,
-  ClipboardList, Clock, CheckCircle2, XCircle, ArrowUpDown,
-  Filter, RefreshCw, PlusCircle, Eye
+  FileText, Building2, Download, Trash2, Search,
+  ClipboardList, Clock, CheckCircle2, XCircle, LayoutGrid, Table2,
+  RefreshCw, PlusCircle, Eye
 } from 'lucide-react';
 import { useEffect, useState, useContext } from 'react';
 import proposalApi from "../../../../api/ProposalApi.ts";
+import ApplicationV2Api from "../../../../api/ApplicationV2Api.ts";
 import UserContext from "../../../../store/UserContext.tsx";
 import { downloadUserProposalPDF } from '@/components/pdf/DownloadUserProposalPDF.tsx';
 import { ProposalType } from '@/components/pdf/UserProposalPDF.tsx';
@@ -41,8 +37,67 @@ interface Proposal {
     updatedAt: string;
     title?: string;
     projectTitle?: string;
+    isV2?: boolean;
+    v2Type?: 'commercialization' | 'investor-matching' | 'rnd' | 'problem-solving';
     [key: string]: any;
 }
+
+const statusLabels: Record<string, string> = {
+    PENDING: 'Pending',
+    APPROVED: 'Approved',
+    REJECTED: 'Rejected',
+    UNDER_REVIEW: 'Under review',
+};
+
+const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit', month: 'short', year: 'numeric',
+});
+
+const formatDate = (value: string) => {
+    const date = new Date(value);
+    return value && !Number.isNaN(date.getTime()) ? dateFormatter.format(date) : '—';
+};
+
+const ProposalStatus = ({ status }: { status: string }) => {
+    const normalized = status?.toUpperCase();
+    return (
+        <span className="vmp-status" data-status={normalized}>
+            {statusLabels[normalized] || status?.replace(/_/g, ' ') || 'Unknown'}
+        </span>
+    );
+};
+
+const pickLocalizedText = (val: unknown): string => {
+    if (!val) return '';
+    if (typeof val === 'string') return val.trim();
+    if (typeof val === 'object') {
+        const obj = val as Record<string, unknown>;
+        for (const key of ['en', 'si', 'ta']) {
+            if (typeof obj[key] === 'string' && (obj[key] as string).trim()) {
+                return (obj[key] as string).trim();
+            }
+        }
+    }
+    return '';
+};
+
+const normalizeV2Proposal = (
+    item: any,
+    v2Type: 'commercialization' | 'investor-matching' | 'rnd' | 'problem-solving',
+    categoryLabel: string,
+    rawTitle: unknown
+): Proposal => ({
+    ...item,
+    isV2: true,
+    v2Type,
+    department: categoryLabel,
+    title: pickLocalizedText(rawTitle) || categoryLabel,
+    applicationId: item.applicationId || item._id || '',
+    applicationStatus: item.applicationStatus || 'PENDING',
+    createdAt: item.createdAt || new Date().toISOString(),
+    updatedAt: item.updatedAt || item.createdAt || new Date().toISOString(),
+    userId: item.userId || {},
+});
 
 const ViewMyProposals = () => {
     const [proposals, setProposals] = useState<Proposal[]>([]);
@@ -51,6 +106,7 @@ const ViewMyProposals = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('ALL');
     const [sortBy, setSortBy] = useState('newest');
+    const [view, setView] = useState<'cards' | 'table'>('cards');
     const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({ open: false, message: '', severity: 'success' });
     const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; proposalId: string; proposalTitle: string }>({ open: false, proposalId: '', proposalTitle: '' });
     const [deletePassword, setDeletePassword] = useState('');
@@ -66,17 +122,93 @@ const ViewMyProposals = () => {
                     setError('User not authenticated');
                     return;
                 }
-                const response = await proposalApi.getUserProposals(userInfo.id) as any;
-                if (response.data) {
-                    const { investorApplications, researchProposals, researchInvestments } = response.data;
-                    setProposals([
+
+                const [legacyRes, commRes, invRes, rndRes, psolRes] = await Promise.allSettled([
+                    proposalApi.getUserProposals(userInfo.id),
+                    ApplicationV2Api.getMyCommercializationApplications(),
+                    ApplicationV2Api.getMyInvestorMatchingApplications(),
+                    ApplicationV2Api.getMyRndApplications(),
+                    ApplicationV2Api.getMyProblemSolvingApplications(),
+                ]);
+
+                const combined: Proposal[] = [];
+
+                if (legacyRes.status === 'fulfilled' && (legacyRes.value as any)?.data) {
+                    const { investorApplications = [], researchProposals = [], researchInvestments = [] } =
+                        (legacyRes.value as any).data;
+                    combined.push(
                         ...investorApplications,
                         ...researchProposals,
                         ...researchInvestments,
-                    ]);
-                } else {
-                    setError('Failed to fetch proposals');
+                    );
                 }
+
+                if (commRes.status === 'fulfilled' && Array.isArray(commRes.value?.data)) {
+                    combined.push(
+                        ...commRes.value.data.map((item: any) =>
+                            normalizeV2Proposal(
+                                item,
+                                'commercialization',
+                                'Commercialization Grant',
+                                item?.sectionA1_projectDetails?.projectName
+                            )
+                        )
+                    );
+                }
+
+                if (invRes.status === 'fulfilled' && Array.isArray(invRes.value?.data)) {
+                    combined.push(
+                        ...invRes.value.data.map((item: any) =>
+                            normalizeV2Proposal(
+                                item,
+                                'investor-matching',
+                                'Investor Matching',
+                                item?.technologyOverview?.rdTechnologyName ||
+                                    item?.applicantProfile?.enterpriseName
+                            )
+                        )
+                    );
+                }
+
+                if (rndRes.status === 'fulfilled' && Array.isArray(rndRes.value?.data)) {
+                    combined.push(
+                        ...rndRes.value.data.map((item: any) =>
+                            normalizeV2Proposal(
+                                item,
+                                'rnd',
+                                'R&D Grant',
+                                item?.projectDetails?.projectName
+                            )
+                        )
+                    );
+                }
+
+                if (psolRes.status === 'fulfilled' && Array.isArray(psolRes.value?.data)) {
+                    combined.push(
+                        ...psolRes.value.data.map((item: any) =>
+                            normalizeV2Proposal(
+                                item,
+                                'problem-solving',
+                                'Problem Solving',
+                                item?.projectOverview?.projectName ||
+                                    item?.applicantDetails?.organizationName
+                            )
+                        )
+                    );
+                }
+
+                if (
+                    legacyRes.status === 'rejected' &&
+                    commRes.status === 'rejected' &&
+                    invRes.status === 'rejected' &&
+                    rndRes.status === 'rejected' &&
+                    psolRes.status === 'rejected'
+                ) {
+                    setError('Failed to fetch proposals');
+                    return;
+                }
+
+                setProposals(combined);
             } catch (err) {
                 console.error("Error during proposal fetching:", err);
                 setError('Failed to fetch proposals');
@@ -96,26 +228,6 @@ const ViewMyProposals = () => {
     };
 
     // ── Helpers ──
-    const getStripeClass = (status: string) => {
-        switch (status?.toUpperCase()) {
-            case 'APPROVED': return 'approved';
-            case 'REJECTED': return 'rejected';
-            case 'PENDING': return 'pending';
-            default: return '';
-        }
-    };
-
-    const getStatusColor = (status: string | undefined) => {
-        if (!status) return 'default';
-        switch (status.toUpperCase()) {
-            case 'APPROVED': return 'success';
-            case 'REJECTED': return 'error';
-            case 'PENDING': return 'warning';
-            case 'UNDER_REVIEW': return 'info';
-            default: return 'default';
-        }
-    };
-
     const getProposalTitle = (p: Proposal) =>
         p.title || p.projectTitle || p.department || 'Untitled Proposal';
 
@@ -151,8 +263,8 @@ const ViewMyProposals = () => {
     // ── Filter & sort ──
     const filtered = proposals.filter(p => {
         const q = searchTerm.toLowerCase();
-        const matchSearch = p.applicationId.toLowerCase().includes(q) ||
-                            p.department.toLowerCase().includes(q) ||
+        const matchSearch = (p.applicationId || '').toLowerCase().includes(q) ||
+                            (p.department || '').toLowerCase().includes(q) ||
                             (p.title || '').toLowerCase().includes(q) ||
                             (p.projectTitle || '').toLowerCase().includes(q);
         const matchStatus = statusFilter === 'ALL' || p.applicationStatus === statusFilter;
@@ -163,11 +275,44 @@ const ViewMyProposals = () => {
         switch (sortBy) {
             case 'newest': return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
             case 'oldest': return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-            case 'status': return a.applicationStatus.localeCompare(b.applicationStatus);
-            case 'department': return a.department.localeCompare(b.department);
+            case 'status': return (a.applicationStatus || '').localeCompare(b.applicationStatus || '');
+            case 'department': return (a.department || '').localeCompare(b.department || '');
             default: return 0;
         }
     });
+
+    const renderActions = (proposal: Proposal) => {
+        const canOpen = proposal.isV2 && proposal.v2Type;
+        const actionLabel = canOpen ? 'View application' : 'Download PDF';
+        const title = getProposalTitle(proposal);
+
+        return (
+            <div className="vmp-actions">
+                <Tooltip title={actionLabel}>
+                    <IconButton
+                        className="vmp-action"
+                        size="small"
+                        aria-label={`${actionLabel} for ${title}`}
+                        onClick={() => canOpen
+                            ? navigate(`/my-proposal/${proposal.v2Type}/${proposal._id}`)
+                            : downloadUserProposalPDF(proposal, getProposalType(proposal))}
+                    >
+                        {canOpen ? <Eye size={17} /> : <Download size={17} />}
+                    </IconButton>
+                </Tooltip>
+                <Tooltip title="Delete proposal">
+                    <IconButton
+                        className="vmp-action vmp-action-delete"
+                        size="small"
+                        aria-label={`Delete proposal ${title}`}
+                        onClick={() => handleDeleteProposal(proposal._id, proposal.applicationId)}
+                    >
+                        <Trash2 size={17} />
+                    </IconButton>
+                </Tooltip>
+            </div>
+        );
+    };
 
     // ── Loading ──
     if (loading) {
@@ -204,207 +349,176 @@ const ViewMyProposals = () => {
 
     return (
         <div className="vmp">
-            {/* ── Hero Banner ── */}
-            <div className="vmp-hero">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                    <div className="pt-8 pb-2">
-                        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">My Proposals</h1>
-                        <p className="mt-2 text-blue-100 text-lg max-w-xl">
-                            Track and manage your research & investment proposals
-                        </p>
+            <div className="vmp-container">
+                <header className="vmp-header">
+                    <div>
+                        <h1>My Proposals</h1>
+                        <p>Track and manage your research and investment proposals.</p>
                     </div>
-                </div>
-            </div>
+                    <button type="button" className="vmp-primary" onClick={() => navigate('/proposal')}>
+                        <PlusCircle size={18} aria-hidden="true" />
+                        Submit new proposal
+                    </button>
+                </header>
 
-            {/* ── Stats Cards (overlapping hero) ── */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    {/* Total */}
-                    <div className="vmp-stat">
-                        <div className="vmp-stat-icon bg-blue-50 dark:bg-blue-900/30">
-                            <ClipboardList size={22} className="text-primary" />
-                        </div>
-                        <div>
-                            <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.total}</p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wide">Total</p>
-                        </div>
-                    </div>
-                    {/* Pending */}
-                    <div className="vmp-stat">
-                        <div className="vmp-stat-icon bg-amber-50 dark:bg-amber-900/30">
-                            <Clock size={22} className="text-amber-500" />
-                        </div>
-                        <div>
-                            <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.pending}</p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wide">Pending</p>
-                        </div>
-                    </div>
-                    {/* Approved */}
-                    <div className="vmp-stat">
-                        <div className="vmp-stat-icon bg-emerald-50 dark:bg-emerald-900/30">
-                            <CheckCircle2 size={22} className="text-emerald-500" />
-                        </div>
-                        <div>
-                            <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.approved}</p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wide">Approved</p>
-                        </div>
-                    </div>
-                    {/* Rejected */}
-                    <div className="vmp-stat">
-                        <div className="vmp-stat-icon bg-red-50 dark:bg-red-900/30">
-                            <XCircle size={22} className="text-red-500" />
-                        </div>
-                        <div>
-                            <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.rejected}</p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wide">Rejected</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* ── Toolbar ── */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-                <div className="vmp-toolbar">
-                    {/* Search */}
-                    <div className="flex-1 min-w-[200px]">
-                        <div className="relative">
-                            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                            <input
-                                id="proposal-search"
-                                type="text"
-                                value={searchTerm}
-                                onChange={e => setSearchTerm(e.target.value)}
-                                placeholder="Search proposals…"
-                                className="w-full pl-9 pr-3 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-gray-50 text-gray-900  dark:bg-dark-bg text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition"
-                            />
-                        </div>
-                    </div>
-                    {/* Status filter */}
-                    <FormControl size="small" sx={{ minWidth: 140 }}>
-                        <InputLabel><span className="flex items-center gap-1"><Filter size={14} /> Status</span></InputLabel>
-                        <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Status">
-                            <MenuItem value="ALL">All Status</MenuItem>
-                            <MenuItem value="PENDING">Pending</MenuItem>
-                            <MenuItem value="APPROVED">Approved</MenuItem>
-                            <MenuItem value="REJECTED">Rejected</MenuItem>
-                            <MenuItem value="UNDER_REVIEW">Under Review</MenuItem>
-                        </Select>
-                    </FormControl>
-                    {/* Sort */}
-                    <FormControl size="small" sx={{ minWidth: 150 }}>
-                        <InputLabel><span className="flex items-center gap-1"><ArrowUpDown size={14} /> Sort By</span></InputLabel>
-                        <Select value={sortBy} onChange={e => setSortBy(e.target.value)} label="Sort By">
-                            <MenuItem value="newest">Newest First</MenuItem>
-                            <MenuItem value="oldest">Oldest First</MenuItem>
-                            <MenuItem value="status">Status</MenuItem>
-                            <MenuItem value="department">Department</MenuItem>
-                        </Select>
-                    </FormControl>
-                </div>
-            </div>
-
-            {/* ── Proposals Grid ── */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pb-12">
-                {sorted.length === 0 ? (
-                    <div className="vmp-empty">
-                        <div className="vmp-empty-icon">
-                            <FileText size={36} className="text-primary" />
-                        </div>
-                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">No proposals found</h3>
-                        <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto">
-                            {searchTerm || statusFilter !== 'ALL'
-                                ? 'Try adjusting your search or filter criteria.'
-                                : 'You haven\'t submitted any proposals yet. Start by submitting a new proposal.'}
-                        </p>
-                        {!searchTerm && statusFilter === 'ALL' && (
-                            <button
-                                onClick={() => navigate('/proposal')}
-                                className="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 px-6 rounded-xl transition-all hover:shadow-lg"
-                            >
-                                <PlusCircle size={18} /> Submit New Proposal
-                            </button>
-                        )}
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                        {sorted.map((proposal, index) => (
-                            <div
-                                key={proposal._id}
-                                className="vmp-card"
-                                style={{ animationDelay: `${index * 0.08}s` }}
-                            >
-                                {/* Accent stripe */}
-                                <div className={`vmp-card-stripe ${getStripeClass(proposal.applicationStatus)}`} />
-
-                                <div className="p-5">
-                                    {/* Top: status + actions */}
-                                    <div className="flex items-center justify-between mb-3">
-                                        <Chip
-                                            label={proposal.applicationStatus}
-                                            color={getStatusColor(proposal.applicationStatus) as any}
-                                            size="small"
-                                            sx={{ fontWeight: 600, fontSize: '0.7rem', letterSpacing: '0.5px', borderRadius: '8px' }}
-                                        />
-                                        <div className="flex items-center gap-1">
-                                            <Tooltip title="Download PDF">
-                                                <IconButton
-                                                    size="small"
-                                                    onClick={() => downloadUserProposalPDF(proposal, getProposalType(proposal))}
-                                                    sx={{ color: '#003893' }}
-                                                >
-                                                    <Download size={16} />
-                                                </IconButton>
-                                            </Tooltip>
-                                            <Tooltip title="Delete Proposal">
-                                                <IconButton
-                                                    size="small"
-                                                    color="error"
-                                                    onClick={() => handleDeleteProposal(proposal._id, proposal.applicationId)}
-                                                >
-                                                    <Trash2 size={16} />
-                                                </IconButton>
-                                            </Tooltip>
-                                        </div>
-                                    </div>
-
-                                    {/* Title */}
-                                    <h3 className="text-base font-bold text-gray-900 dark:text-white mb-1 line-clamp-2 leading-snug">
-                                        {getProposalTitle(proposal)}
-                                    </h3>
-
-                                    {/* Application ID */}
-                                    <p className="text-xs text-gray-400 dark:text-gray-500 font-mono mb-3">
-                                        {proposal.applicationId}
-                                    </p>
-
-                                    {/* Department */}
-                                    <div className="flex items-center gap-2 mb-3">
-                                        <div className="w-6 h-6 rounded-md bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                                            <Building2 size={13} className="text-primary" />
-                                        </div>
-                                        <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">{proposal.department}</span>
-                                    </div>
-
-                                    {/* Divider */}
-                                    <div className="border-t border-gray-100 dark:border-dark-border my-3" />
-
-                                    {/* Dates */}
-                                    <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-                                        <div className="flex items-center gap-1.5">
-                                            <Calendar size={12} />
-                                            <span>{new Date(proposal.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-                                        </div>
-                                        <div className="flex items-center gap-1.5">
-                                            <Eye size={12} />
-                                            <span>{new Date(proposal.updatedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-                                        </div>
-                                    </div>
-                                </div>
+                <dl className="vmp-summary" aria-label="Proposal summary">
+                    {[
+                        { label: 'Total proposals', count: stats.total, icon: ClipboardList, tone: 'total' },
+                        { label: 'Pending', count: stats.pending, icon: Clock, tone: 'pending' },
+                        { label: 'Approved', count: stats.approved, icon: CheckCircle2, tone: 'approved' },
+                        { label: 'Rejected', count: stats.rejected, icon: XCircle, tone: 'rejected' },
+                    ].map(({ label, count, icon: Icon, tone }) => (
+                        <div className="vmp-stat" key={label}>
+                            <span className="vmp-stat-icon" data-tone={tone}><Icon size={20} aria-hidden="true" /></span>
+                            <div>
+                                <dt>{label}</dt>
+                                <dd>{count}</dd>
                             </div>
-                        ))}
+                        </div>
+                    ))}
+                </dl>
+
+                <section className="vmp-results" aria-labelledby="vmp-results-heading">
+                    <div className="vmp-results-header">
+                        <div>
+                            <h2 id="vmp-results-heading">Your submissions</h2>
+                            <p className="vmp-count" role="status">
+                                {sorted.length === proposals.length
+                                    ? `${sorted.length} ${sorted.length === 1 ? 'proposal' : 'proposals'}`
+                                    : `${sorted.length} of ${proposals.length} proposals`}
+                            </p>
+                        </div>
+                        <div className="vmp-view-switch" role="group" aria-label="Proposal view">
+                            <button type="button" aria-pressed={view === 'cards'} onClick={() => setView('cards')}>
+                                <LayoutGrid size={16} aria-hidden="true" /> Cards
+                            </button>
+                            <button type="button" aria-pressed={view === 'table'} onClick={() => setView('table')}>
+                                <Table2 size={16} aria-hidden="true" /> Table
+                            </button>
+                        </div>
                     </div>
-                )}
+
+                    <div className="vmp-toolbar">
+                        <label className="vmp-field vmp-search">
+                            <span>Search</span>
+                            <span className="vmp-search-input">
+                                <Search size={17} aria-hidden="true" />
+                                <input
+                                    type="search"
+                                    value={searchTerm}
+                                    onChange={e => setSearchTerm(e.target.value)}
+                                    placeholder="Search by title, ID or category"
+                                />
+                            </span>
+                        </label>
+                        <label className="vmp-field">
+                            <span>Status</span>
+                            <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+                                <option value="ALL">All statuses</option>
+                                {Object.entries(statusLabels).map(([value, label]) => (
+                                    <option key={value} value={value}>{label}</option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className="vmp-field">
+                            <span>Sort by</span>
+                            <select value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                                <option value="newest">Newest first</option>
+                                <option value="oldest">Oldest first</option>
+                                <option value="status">Status</option>
+                                <option value="department">Category</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    {sorted.length === 0 ? (
+                        <div className="vmp-empty">
+                            <span className="vmp-stat-icon" data-tone="total"><FileText size={22} aria-hidden="true" /></span>
+                            {searchTerm || statusFilter !== 'ALL' ? (
+                                <>
+                                    <h3>No matching proposals</h3>
+                                    <p>Try a different search or status.</p>
+                                    <button
+                                        type="button"
+                                        className="vmp-primary"
+                                        onClick={() => {
+                                            setSearchTerm('');
+                                            setStatusFilter('ALL');
+                                        }}
+                                    >
+                                        Clear filters
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <h3>No proposals yet</h3>
+                                    <p>Your proposals will appear here after you submit them.</p>
+                                </>
+                            )}
+                        </div>
+                    ) : view === 'table' ? (
+                        <div className="vmp-table-scroll" role="region" aria-label="Proposals table" tabIndex={0}>
+                            <table className="vmp-table" aria-labelledby="vmp-results-heading">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Proposal</th>
+                                        <th scope="col">Category</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Submitted</th>
+                                        <th scope="col">Last updated</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {sorted.map(proposal => (
+                                        <tr key={proposal._id}>
+                                            <th scope="row">
+                                                <span className="vmp-proposal-title">{getProposalTitle(proposal)}</span>
+                                                <span className="vmp-proposal-id">{proposal.applicationId}</span>
+                                            </th>
+                                            <td>{proposal.department || '—'}</td>
+                                            <td><ProposalStatus status={proposal.applicationStatus} /></td>
+                                            <td className="vmp-table-date">{formatDate(proposal.createdAt)}</td>
+                                            <td className="vmp-table-date">{formatDate(proposal.updatedAt)}</td>
+                                            <td>{renderActions(proposal)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <div className="vmp-grid">
+                            {sorted.map(proposal => (
+                                <article key={proposal._id} className="vmp-card">
+                                    <div className="vmp-card-top">
+                                        <ProposalStatus status={proposal.applicationStatus} />
+                                        {renderActions(proposal)}
+                                    </div>
+                                    <h3 className="vmp-proposal-title">{getProposalTitle(proposal)}</h3>
+                                    <p className="vmp-proposal-id">{proposal.applicationId}</p>
+                                    {proposal.department && (
+                                        <p className="vmp-category">
+                                            <Building2 size={16} aria-hidden="true" />
+                                            {proposal.department}
+                                        </p>
+                                    )}
+                                    <dl className="vmp-card-dates">
+                                        <div>
+                                            <dt>Submitted</dt>
+                                            <dd>{formatDate(proposal.createdAt)}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Last updated</dt>
+                                            <dd>{formatDate(proposal.updatedAt)}</dd>
+                                        </div>
+                                    </dl>
+                                </article>
+                            ))}
+                        </div>
+                    )}
+                </section>
             </div>
+
 
             {/* ── Snackbar ── */}
             <Snackbar

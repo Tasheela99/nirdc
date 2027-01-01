@@ -117,13 +117,13 @@ const ReviewerSettingsPage = () => {
 
     return (
         <div className="space-y-8">
-            <div>
-                <h1 className="text-2xl font-bold text-[#1E293B]">Reviewer Settings</h1>
-                <p className="text-[#64748B]">Manage reviewer training video and MCQ assessment.</p>
-            </div>
+            <header className="admin-page-heading">
+                <h1 className="admin-page-title text-2xl font-bold text-[#1E293B]">Reviewer Settings</h1>
+                <p className="admin-page-subtitle text-[#64748B]">Manage reviewer training video and MCQ assessment.</p>
+            </header>
 
             {/* Video Section */}
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <div className="admin-panel bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <Typography variant="h6" fontWeight="bold" gutterBottom>Training Video</Typography>
                 
                 {videoUrl && (
@@ -153,7 +153,7 @@ const ReviewerSettingsPage = () => {
             </div>
 
             {/* MCQ Section */}
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <div className="admin-panel bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <div className="flex justify-between items-center mb-6">
                     <Typography variant="h6" fontWeight="bold">MCQ Question Pool ({mcqs.length})</Typography>
                     <Button 

@@ -141,7 +141,7 @@ const CreateAdScreen = () => {
   return (
     <Box className="space-y-6 pb-12" sx={{ maxWidth: 880 }}>
       {/* ─── Header ─── */}
-      <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box className="admin-page-heading" display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={2}>
         <Box display="flex" alignItems="center" gap={1.5}>
           <Button
             variant="outlined"
@@ -153,10 +153,10 @@ const CreateAdScreen = () => {
             Back to Ads
           </Button>
           <div>
-            <Typography variant="h5" fontWeight={800} sx={{ color: "#111827" }}>
+            <Typography component="h1" className="admin-page-title" variant="h5" fontWeight={800} sx={{ color: "#111827" }}>
               {isEdit ? "Edit Advertisement" : "Create Advertisement"}
             </Typography>
-            <Typography variant="body2" sx={{ color: "#6B7280" }}>
+            <Typography className="admin-page-subtitle" variant="body2" sx={{ color: "#6B7280" }}>
               {isEdit
                 ? "Update advertisement parameters, schedule, or banner notice."
                 : "Fill in advertisement details to publish or schedule a portal notice."}
@@ -166,7 +166,7 @@ const CreateAdScreen = () => {
       </Box>
 
       {/* ─── Form Container ─── */}
-      <Paper elevation={0} sx={{ borderRadius: 3, border: "1px solid #E5E7EB", p: { xs: 3, md: 4 }, bgcolor: "white" }}>
+      <Paper className="admin-panel" elevation={0} sx={{ borderRadius: 3, border: "1px solid #E5E7EB", p: { xs: 3, md: 4 }, bgcolor: "white" }}>
         <div className="space-y-6">
         {/* Title */}
         <TextField

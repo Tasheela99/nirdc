@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import PageHero from "@/components/common/PageHero";
+import PublicPageHero from "@/components/public/PublicPageHero";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ZoomIn, Calendar } from "lucide-react";
@@ -150,29 +150,28 @@ const GalleryPage: React.FC = () => {
     : "Highlights from NIRDC national forums, research commercialization breakthroughs, and innovation showcases.";
 
   return (
-    <div className="min-h-screen bg-[#edf2f7] text-slate-900">
-      <PageHero
+    <div className="min-h-screen bg-[#F5F6F8] text-[#0F172A]">
+      <PublicPageHero
         badge={heroTitle}
         title={heroTitle}
         subtitle={heroSubtitle}
-        breadcrumbs={[
-          { label: heroTitle },
-        ]}
+        breadcrumbs={[{ label: heroTitle }]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
-        {/* Category Filter Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+      <div className="pub-container py-12 sm:py-16 space-y-8">
+        {/* Category Filter Bar */}
+        <div className="flex flex-wrap items-center justify-center gap-2">
           {categories.map((cat) => {
             const isActive = activeCategory === cat.key;
             return (
               <button
                 key={cat.key}
+                type="button"
                 onClick={() => setActiveCategory(cat.key)}
-                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                className={`px-4 py-2.5 rounded-[4px] text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
                   isActive
-                    ? "bg-black text-white shadow-md scale-105"
-                    : "bg-white text-slate-700 hover:text-black border border-slate-200/90 hover:bg-slate-50"
+                    ? "bg-[#7B1E4A] border-[#7B1E4A] text-white"
+                    : "bg-white border-[#E5E7EB] text-[#334155] hover:border-[#7B1E4A] hover:text-[#7B1E4A]"
                 }`}
               >
                 {cat.label}
@@ -182,46 +181,42 @@ const GalleryPage: React.FC = () => {
         </div>
 
         {/* Gallery Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {filteredItems.map((item, index) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredItems.map((item) => {
             const title = item.title[currentLang] || item.title.en;
             return (
-              <motion.div
+              <button
                 key={item.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
-                className="group relative bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer"
+                type="button"
                 onClick={() => setSelectedImage(item)}
+                className="group pub-card-interactive overflow-hidden flex flex-col text-left cursor-pointer"
               >
-                {/* Image Container */}
-                <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
                   <img
                     src={item.image}
                     alt={title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-108"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                    <span className="w-12 h-12 rounded-full bg-white/90 text-slate-900 flex items-center justify-center shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                      <ZoomIn size={22} />
+                  <div className="absolute inset-0 bg-[#0F172A]/45 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+                    <span className="w-11 h-11 rounded-[4px] bg-white text-[#0F172A] flex items-center justify-center shadow-sm">
+                      <ZoomIn size={18} aria-hidden="true" />
                     </span>
                   </div>
                 </div>
 
-                {/* Content */}
-                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-2">
-                      <Calendar size={13} />
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#64748B] mb-2">
+                      <Calendar size={12} aria-hidden="true" />
                       <span>{item.date}</span>
                     </div>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-primary transition-colors leading-snug">
+                    <h3 className="text-sm sm:text-base font-bold text-[#0F172A] group-hover:text-[#7B1E4A] transition-colors leading-snug">
                       {title}
                     </h3>
                   </div>
                 </div>
-              </motion.div>
+              </button>
             );
           })}
         </div>
@@ -231,39 +226,43 @@ const GalleryPage: React.FC = () => {
       <AnimatePresence>
         {selectedImage && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedImage.title[currentLang] || selectedImage.title.en}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+            className="fixed inset-0 z-50 bg-[#0F172A]/85 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
             onClick={() => setSelectedImage(null)}
           >
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
+              initial={{ scale: 0.97, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
+              exit={{ scale: 0.97, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-4xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl"
+              className="relative max-w-4xl w-full bg-white rounded-[4px] border border-[#E5E7EB] overflow-hidden shadow-2xl"
             >
               <button
+                type="button"
                 onClick={() => setSelectedImage(null)}
-                className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Close"
+                className="absolute top-3 right-3 z-10 w-10 h-10 rounded-[4px] bg-[#0F172A]/80 hover:bg-[#0F172A] text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Close image preview"
               >
-                <X size={20} />
+                <X size={18} aria-hidden="true" />
               </button>
-              <div className="max-h-[70vh] bg-black flex items-center justify-center overflow-hidden">
+              <div className="max-h-[70vh] bg-[#0F172A] flex items-center justify-center overflow-hidden">
                 <img
                   src={selectedImage.image}
                   alt={selectedImage.title[currentLang] || selectedImage.title.en}
                   className="max-h-[70vh] w-auto object-contain"
                 />
               </div>
-              <div className="p-6 bg-white">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-                  <Calendar size={14} />
+              <div className="p-5 sm:p-6 bg-white border-t border-[#E5E7EB]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#64748B] mb-1">
+                  <Calendar size={13} aria-hidden="true" />
                   <span>{selectedImage.date}</span>
                 </div>
-                <h3 className="text-xl font-bold text-slate-900">
+                <h3 className="text-lg font-bold text-[#0F172A]">
                   {selectedImage.title[currentLang] || selectedImage.title.en}
                 </h3>
               </div>

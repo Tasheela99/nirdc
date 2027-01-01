@@ -29,47 +29,47 @@ const ReviewerNDA: React.FC<Props> = ({ completed, onComplete }) => {
 
     return (
         <div className="flex flex-col gap-4">
-            <h3 className="text-lg font-semibold text-pink-300 tracking-wide">{t('reviewerRegistration.nda.heading')}</h3>
-            
-            <div className="bg-black/40 border border-white/15 rounded-2xl p-6 h-64 overflow-y-auto shadow-inner text-sm text-white/85 leading-relaxed font-body space-y-4 backdrop-blur-md">
-                <h4 className="font-bold text-center mb-4 text-white text-base">{t('reviewerRegistration.nda.docTitle')}</h4>
+            <h3 className="text-base font-bold text-[#7B1E4A] tracking-tight">{t('reviewerRegistration.nda.heading')}</h3>
+
+            <div className="bg-[#F8FAFC] border border-[#E5E7EB] rounded-[4px] p-6 h-64 overflow-y-auto text-sm text-[#334155] leading-relaxed space-y-4">
+                <h4 className="font-bold text-center mb-4 text-[#0F172A] text-base">{t('reviewerRegistration.nda.docTitle')}</h4>
                 <p>{t('reviewerRegistration.nda.p1')}</p>
-                
+
                 <p><strong>{t('reviewerRegistration.nda.p2').split(':')[0]}:</strong> {t('reviewerRegistration.nda.p2').split(':')[1]}</p>
                 <p><strong>{t('reviewerRegistration.nda.p3').split(':')[0]}:</strong> {t('reviewerRegistration.nda.p3').split(':')[1]}</p>
                 <p><strong>{t('reviewerRegistration.nda.p4').split(':')[0]}:</strong> {t('reviewerRegistration.nda.p4').split(':')[1]}</p>
                 <p><strong>{t('reviewerRegistration.nda.p5').split(':')[0]}:</strong> {t('reviewerRegistration.nda.p5').split(':')[1]}</p>
                 <p><strong>{t('reviewerRegistration.nda.p6').split(':')[0]}:</strong> {t('reviewerRegistration.nda.p6').split(':')[1]}</p>
-                
-                <p className="mt-4 font-semibold text-center italic text-pink-200">
+
+                <p className="mt-4 font-semibold text-center italic text-[#7B1E4A]">
                     {t('reviewerRegistration.nda.p7')}
                 </p>
             </div>
-            
-            <div className="mt-2 bg-white/[0.04] border border-white/15 p-3.5 rounded-xl flex items-center backdrop-blur-md">
+
+            <div className="mt-1 bg-[#F8FAFC] border border-[#E5E7EB] p-3.5 rounded-[4px] flex items-center">
                 <FormControlLabel
                     control={
-                        <Checkbox 
-                            checked={checked} 
+                        <Checkbox
+                            checked={checked}
                             onChange={(e) => setChecked(e.target.checked)}
-                            sx={{ color: 'rgba(255, 255, 255, 0.6)', '&.Mui-checked': { color: '#ec4899' } }}
+                            sx={{ color: '#94A3B8', '&.Mui-checked': { color: '#7B1E4A' } }}
                         />
                     }
-                    label={<span className="text-sm font-medium text-white/90">{t('reviewerRegistration.nda.confirm')}</span>}
+                    label={<span className="text-sm font-medium text-[#0F172A]">{t('reviewerRegistration.nda.confirm')}</span>}
                 />
             </div>
 
-            <div className="mt-4 flex justify-end">
+            <div className="mt-2 flex justify-end">
                 <button
                     onClick={handleComplete}
                     disabled={!checked || isLoading}
-                    className={`px-8 py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 font-semibold ${
-                        checked 
-                            ? 'bg-gradient-to-r from-[#8C2963] to-[#6B1D4A] hover:from-[#9d2e6f] hover:to-[#7c2256] text-white shadow-[0_4px_20px_rgba(140,41,99,0.4)] cursor-pointer' 
-                            : 'bg-white/10 text-white/40 border border-white/10 cursor-not-allowed'
+                    className={`px-7 py-2.5 rounded-[4px] text-sm transition-colors flex items-center justify-center gap-2 font-semibold ${
+                        checked
+                            ? 'bg-[#7B1E4A] hover:bg-[#63173B] text-white cursor-pointer'
+                            : 'bg-[#F1F5F9] text-[#94A3B8] border border-[#E5E7EB] cursor-not-allowed'
                     } disabled:opacity-50 disabled:cursor-not-allowed`}
                 >
-                    {isLoading ? <CircularProgress size={18} color="inherit" /> : <CheckCircle size={18} />}
+                    {isLoading ? <CircularProgress size={16} color="inherit" /> : <CheckCircle size={16} />}
                     {t('reviewerRegistration.nda.acceptBtn')}
                 </button>
             </div>

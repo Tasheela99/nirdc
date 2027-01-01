@@ -8,10 +8,10 @@ const cacheMiddleware = require('../middleware/CacheMiddleware');
 // Banner images
 router.post('/create', authorized(['SUPER_ADMIN', 'ADMIN', 'DIRECTOR']), HomePageDetailsController.createDetails);
 router.get('/get-all', cacheMiddleware(300, 'homepage'), HomePageDetailsController.getAllDetails);
-router.get('/delete/:id', authorized(['SUPER_ADMIN', 'ADMIN', 'DIRECTOR']), HomePageDetailsController.deleteDetails);
+router.delete('/delete/:id', authorized(['SUPER_ADMIN', 'ADMIN', 'DIRECTOR']), HomePageDetailsController.deleteDetails);
 
 // About Us images
 router.post('/about-us/upload', authorized(['SUPER_ADMIN', 'ADMIN', 'DIRECTOR']), HomePageDetailsController.uploadAboutUsImages);
-router.get('/about-us/delete/:id', authorized(['SUPER_ADMIN', 'ADMIN', 'DIRECTOR']), HomePageDetailsController.deleteAboutUsImage);
+router.delete('/about-us/delete/:id', authorized(['SUPER_ADMIN', 'ADMIN', 'DIRECTOR']), HomePageDetailsController.deleteAboutUsImage);
 
 module.exports = router;

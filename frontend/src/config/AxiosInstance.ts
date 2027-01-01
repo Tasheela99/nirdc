@@ -1,25 +1,10 @@
 import axios, { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from "axios";
-import CryptoJS from "crypto-js";
 import BASE_URL from "./ApiConfig";
-
-const ENCRYPTION_KEY = import.meta.env.VITE_APP_ENCRYPTION_KEY;
-
-const decryptToken = (encryptedToken: string): string => {
-    try {
-        const bytes = CryptoJS.AES.decrypt(encryptedToken, ENCRYPTION_KEY);
-        const decryptedString = bytes.toString(CryptoJS.enc.Utf8);
-        return JSON.parse(decryptedString);
-    } catch {
-        localStorage.removeItem("token");
-        localStorage.removeItem("userInfo");
-        throw new Error("Invalid token");
-    }
-};
 
 const instance = axios.create({
     baseURL: BASE_URL,
-    timeout: 120000, // Increased timeout to 120 seconds to allow large file uploads
-    withCredentials: true, // Enable credentials
+    timeout: 120000, // Allow large file uploads
+    withCredentials: true, // Browser automatically attaches HttpOnly auth cookie
     headers: {
         "Content-Type": "application/json",
         "Accept": "application/json",
@@ -29,26 +14,8 @@ const instance = axios.create({
 // Request interceptor
 instance.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
-        try {
-            const encryptedToken = localStorage.getItem("token");
-
-            if (encryptedToken) {
-                const token = decryptToken(encryptedToken);
-
-                if (token) {
-                    config.headers.Authorization = `Bearer ${token}`;
-                } else {
-                    localStorage.removeItem("token");
-                    localStorage.removeItem("userInfo");
-                }
-            }
-
-            if (config.data instanceof FormData) {
-                delete config.headers["Content-Type"];
-            }
-        } catch (error) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("userInfo");
+        if (config.data instanceof FormData) {
+            delete config.headers["Content-Type"];
         }
         return config;
     },
@@ -63,12 +30,22 @@ instance.interceptors.response.use(
         return response;
     },
     (error: AxiosError) => {
-        if (error.response?.status === 401 && error.config?.url && !error.config.url.includes('/users/sign-in')) {
+        const reqUrl = error.config?.url || "";
+        const isAuthProbeOrLogin =
+            reqUrl.includes('/users/sign-in') ||
+            reqUrl.includes('/users/me') ||
+            reqUrl.includes('/users/sign-out');
+
+        if (error.response?.status === 401 && !isAuthProbeOrLogin) {
+            // Clear any legacy localStorage auth keys if present
             localStorage.removeItem("token");
             localStorage.removeItem("userInfo");
 
-            // Only redirect to /login if currently on a protected route
-            const pathname = window.location.pathname;
+            // Only redirect to /login if currently on a protected route (strip language prefix /en, /si, /ta)
+            const rawPathname = window.location.pathname;
+            const langMatch = rawPathname.match(/^\/(en|si|ta)(?=\/|$)/i);
+            const activeLang = langMatch ? langMatch[1].toLowerCase() : "en";
+            const pathname = rawPathname.replace(/^\/(en|si|ta)(?=\/|$)/i, "") || "/";
             const isProtectedRoute =
                 pathname.startsWith('/admin') ||
                 pathname.startsWith('/user') ||
@@ -79,7 +56,7 @@ instance.interceptors.response.use(
                 pathname.startsWith('/main-page');
 
             if (isProtectedRoute) {
-                window.location.href = "/login";
+                window.location.href = `/${activeLang}/login`;
             }
         }
 
@@ -114,7 +91,6 @@ export const callAPI = async <T>(
 
         return response.data as T;
     } catch (error) {
-
         if (axios.isAxiosError(error)) {
             throw error;
         }

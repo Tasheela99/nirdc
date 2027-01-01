@@ -114,40 +114,29 @@ const RegisterDirectorScreen = () => {
   );
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50 p-4">
-      <div className="w-full max-w-2xl">
+    <div className="w-full max-w-2xl mx-auto">
+      <header className="admin-page-heading mb-5">
+        <h1 className="admin-page-title">Register New Director</h1>
+        <p className="admin-page-subtitle">A temporary password will be emailed to the director.</p>
+      </header>
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
-          {/* Header */}
-          <div
-            className="p-6 text-center"
-            style={{ background: 'linear-gradient(135deg, #001d4a 0%, #003893 100%)' }}
-          >
-            <div className="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-3">
-              <UserPlus size={28} className="text-white" />
-            </div>
-            <h1 className="text-xl font-bold text-white">Register New Director</h1>
-            <p className="text-white/70 text-sm mt-1">
-              A temporary password will be emailed to the director
-            </p>
-          </div>
-
+        <div className="admin-panel">
           {/* Form */}
           <form onSubmit={handleSubmit} className="p-5 space-y-3">
             {/* Name Row */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="admin-field-grid">
               {renderField("firstName", "First Name", <User size={16} />, "text", "John")}
               {renderField("lastName", "Last Name", <User size={16} />, "text", "Doe")}
             </div>
 
             {/* Designation + Institution Row */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="admin-field-grid">
               {renderField("designation", "Designation", <Briefcase size={16} />, "text", "e.g. Professor")}
               {renderField("institution", "Institution", <Building2 size={16} />, "text", "e.g. University of Colombo")}
             </div>
 
             {/* Mobile + Email Row */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="admin-field-grid">
               {renderField("mobile", "Mobile Number", <Phone size={16} />, "tel", "+947XXXXXXXX")}
               {renderField("email", "Email Address", <Mail size={16} />, "email", "director@example.com")}
             </div>
@@ -201,8 +190,7 @@ const RegisterDirectorScreen = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-[2] py-2.5 rounded-lg text-white font-semibold text-sm transition-all duration-200 hover:shadow-lg hover:shadow-blue-500/25 flex items-center justify-center gap-2 disabled:opacity-60"
-                style={{ background: 'linear-gradient(135deg, #003893, #2E86C1)' }}
+                className="admin-primary-action flex-[2] py-2.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {isLoading ? (
                   <CircularProgress size={18} sx={{ color: 'white' }} />
@@ -216,7 +204,6 @@ const RegisterDirectorScreen = () => {
             </div>
           </form>
         </div>
-      </div>
     </div>
   );
 };

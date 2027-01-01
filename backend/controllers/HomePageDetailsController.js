@@ -1,6 +1,10 @@
 const HomePageDetailsSchema = require('../schemas/HomePageDetailsSchema');
 const { uploadFileToAws, awsFolderNames, getFileUrlFromAws, deleteFileFromAws, extractFileNameFromUrl } = require("../utils/FileUploadAwsUtil");
 
+const devErrorField = (error) => (
+    process.env.NODE_ENV === 'development' ? { error: error.message } : {}
+);
+
 /**
  * Upload banner images
  */
@@ -30,7 +34,7 @@ const createDetails = async (req, res) => {
             return res.status(400).json({ status: false, message: 'No images were uploaded successfully' });
         }
 
-        let details = HomePageDetailsSchema.findOne({ activeState: true });
+        let details = await HomePageDetailsSchema.findOne({ activeState: true });
 
         if (details) {
             details.firstBannerImages = [...details.firstBannerImages, ...imageUrls];
@@ -48,7 +52,7 @@ const createDetails = async (req, res) => {
         });
     } catch (error) {
         console.error('Error creating banner details:', error.message);
-        return res.status(500).json({ status: false, message: 'Server error', error: error.message });
+        return res.status(500).json({ status: false, message: 'Server error', ...devErrorField(error) });
     }
 };
 
@@ -57,7 +61,7 @@ const createDetails = async (req, res) => {
  */
 const getAllDetails = async (req, res) => {
     try {
-        const details = HomePageDetailsSchema.findOne({ activeState: true });
+        const details = await HomePageDetailsSchema.findOne({ activeState: true });
 
         return res.status(200).json({
             status: true,
@@ -69,7 +73,7 @@ const getAllDetails = async (req, res) => {
         });
     } catch (error) {
         console.error('Error fetching homepage details:', error.message);
-        return res.status(500).json({ status: false, message: 'Error fetching details', error: error.message });
+        return res.status(500).json({ status: false, message: 'Error fetching details', ...devErrorField(error) });
     }
 };
 
@@ -79,7 +83,7 @@ const getAllDetails = async (req, res) => {
 const deleteDetails = async (req, res) => {
     try {
         const decodedUrl = decodeURIComponent(req.params.id);
-        const details = HomePageDetailsSchema.findOne({ activeState: true });
+        const details = await HomePageDetailsSchema.findOne({ activeState: true });
 
         if (!details) {
             return res.status(404).json({ status: false, message: 'No details found' });
@@ -103,7 +107,7 @@ const deleteDetails = async (req, res) => {
         return res.status(200).json({ status: true, message: 'Banner image deleted', data: details.firstBannerImages });
     } catch (error) {
         console.error('Error deleting banner image:', error.message);
-        return res.status(500).json({ status: false, message: 'Error deleting image', error: error.message });
+        return res.status(500).json({ status: false, message: 'Error deleting image', ...devErrorField(error) });
     }
 };
 
@@ -136,7 +140,7 @@ const uploadAboutUsImages = async (req, res) => {
             return res.status(400).json({ status: false, message: 'No images were uploaded' });
         }
 
-        let details = HomePageDetailsSchema.findOne({ activeState: true });
+        let details = await HomePageDetailsSchema.findOne({ activeState: true });
 
         if (details) {
             details.aboutUsSectionImages = [...(details.aboutUsSectionImages || []), ...imageUrls];
@@ -154,7 +158,7 @@ const uploadAboutUsImages = async (req, res) => {
         });
     } catch (error) {
         console.error('Error uploading About Us images:', error.message);
-        return res.status(500).json({ status: false, message: 'Server error', error: error.message });
+        return res.status(500).json({ status: false, message: 'Server error', ...devErrorField(error) });
     }
 };
 
@@ -164,7 +168,7 @@ const uploadAboutUsImages = async (req, res) => {
 const deleteAboutUsImage = async (req, res) => {
     try {
         const decodedUrl = decodeURIComponent(req.params.id);
-        const details = HomePageDetailsSchema.findOne({ activeState: true });
+        const details = await HomePageDetailsSchema.findOne({ activeState: true });
 
         if (!details || !details.aboutUsSectionImages) {
             return res.status(404).json({ status: false, message: 'No details found' });
@@ -188,7 +192,7 @@ const deleteAboutUsImage = async (req, res) => {
         return res.status(200).json({ status: true, message: 'About Us image deleted', data: details.aboutUsSectionImages });
     } catch (error) {
         console.error('Error deleting About Us image:', error.message);
-        return res.status(500).json({ status: false, message: 'Error deleting image', error: error.message });
+        return res.status(500).json({ status: false, message: 'Error deleting image', ...devErrorField(error) });
     }
 };
 

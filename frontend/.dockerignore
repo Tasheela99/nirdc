@@ -1,0 +1,15 @@
+.env
+.env.*
+.git
+.gitignore
+.github
+node_modules
+dist
+build
+coverage
+.scannerwork
+logs
+tmp
+*.log
+test
+*.test.js

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import PageHero from "@/components/common/PageHero";
+import PublicPageHero from "@/components/public/PublicPageHero";
 import {
   CheckCircle,
   HeartHandshake,
@@ -98,37 +98,36 @@ const ValuesPage: React.FC = () => {
       : defaultCoreValues;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0c050b] text-gray-900 dark:text-gray-100">
-      <PageHero
+    <div className="min-h-screen bg-[#F5F6F8] text-[#0F172A]">
+      <PublicPageHero
         badge="Who We Are"
         title="Our Values"
         subtitle="The enduring principles that define our culture, guide our decisions, and inspire our dedication to national service."
         breadcrumbs={[
-          { label: "About Us", href: "/about-us" },
+          { label: "About", href: "/about-us" },
           { label: "Our Values" },
         ]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="pub-container py-14 sm:py-20">
+        <div className="pub-editorial-grid pub-editorial-grid--lift grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
           {items.map((val, index) => {
             const IconComponent = iconMap[val.icon] || Sparkles;
 
             return (
-              <div
-                key={index}
-                className="p-8 rounded-3xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
-              >
+              <div key={index} className="pub-editorial-cell pub-editorial-cell--lift flex flex-col justify-between">
                 <div>
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/10 to-pink-500/10 border border-primary/20 flex items-center justify-center text-primary dark:text-pink-400 mb-6">
-                    <IconComponent size={28} />
+                  <div className="w-10 h-10 rounded-[4px] bg-[#FDF2F7] border border-[#F3D6E4] text-[#7B1E4A] flex items-center justify-center mb-5">
+                    <IconComponent size={19} strokeWidth={1.8} aria-hidden="true" />
                   </div>
-                  <h3 className="text-xl font-bold mb-3">{val.title}</h3>
-                  <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
+                  <h3 className="text-base sm:text-lg font-bold text-[#0F172A] mb-2.5">
+                    {val.title}
+                  </h3>
+                  <p className="text-[#475569] text-sm leading-relaxed">
                     {val.description}
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-gray-100 dark:border-white/5 text-xs font-semibold text-primary/70 dark:text-pink-400/80">
+                <div className="mt-5 pt-4 border-t border-[#E5E7EB] text-[11px] font-bold uppercase tracking-[0.12em] text-[#7B1E4A]">
                   Principle 0{index + 1}
                 </div>
               </div>

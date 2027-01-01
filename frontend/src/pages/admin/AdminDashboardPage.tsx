@@ -2,13 +2,24 @@ import {
     Alert,
     CircularProgress,
 } from "@mui/material";
-import { Users, TrendingUp, Briefcase, FileText, Bell, Eye, Newspaper, Megaphone, BookOpen, UserPlus, ArrowRight } from "lucide-react";
+import { ArrowRight, Bell, BookOpen, Briefcase, Eye, FileCheck2, FileText, Megaphone, Newspaper, TrendingUp, UserPlus, Users } from "lucide-react";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import adminApi from "../../api/AdminApi";
 import questionnaireApi from "../../api/QuestionnaireApi";
 import { callAPI } from "../../config/AxiosInstance";
-import adminApi from "../../api/AdminApi";
 import UserContext from "../../store/UserContext";
+import AdminDashboardOverview from "./AdminDashboardOverview";
+
+const quickActions = [
+    { Icon: FileCheck2, label: "Manage Manage New Proposals", path: "/admin/new-proposals", color: "#6B1D4A" },
+    { Icon: Eye, label: "View Proposals", path: "/admin/view-proposals", color: "#003893" },
+    { Icon: Users, label: "Manage Directors", path: "/admin/manage-directors", color: "#7c3aed" },
+    { Icon: UserPlus, label: "Add Director", path: "/admin/add-director", color: "#16a34a" },
+    { Icon: Newspaper, label: "Create News", path: "/admin/create-news", color: "#2563eb" },
+    { Icon: Megaphone, label: "Create Announcement", path: "/admin/create-announcement", color: "#f59e0b" },
+    { Icon: BookOpen, label: "Create Blog", path: "/admin/create-blog", color: "#f43f5e" },
+];
 
 const statCardConfig = [
     {
@@ -112,12 +123,14 @@ const QuickAction: React.FC<{ icon: React.ReactNode; label: string; onClick: () 
     </button>
 );
 
-const AdminDashboardScreen = () => {
+const AdminDashboardScreen = ({ isAdminView = false }: { isAdminView?: boolean }) => {
     const navigate = useNavigate();
     const { userInfo } = useContext(UserContext);
     const [users, setUsers] = useState<any[]>([]);
+    const [totalUsers, setTotalUsers] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [countState, setCountState] = useState<"loading" | "ready" | "error">("loading");
     const [newNotifications, setNewNotifications] = useState({
         investor: 0,
         researchInvestment: 0,
@@ -132,6 +145,7 @@ const AdminDashboardScreen = () => {
                     ? response.data
                     : response.data.users || response.data.data || [];
                 setUsers(usersData);
+                setTotalUsers(typeof response.totalUsers === "number" ? response.totalUsers : usersData.length);
                 setLoading(false);
             } catch (err) {
                 setError("Failed to fetch users. Please try again.");
@@ -159,9 +173,9 @@ const AdminDashboardScreen = () => {
 
     const [stats, setStats] = useState([
         { title: "Total Users", count: users.length, showBell: false },
-        { title: "Investor Applications", count: 0, showBell: true, notificationType: 'investor' },
-        { title: "Research Investment Applications", count: 0, showBell: true, notificationType: 'researchInvestment' },
-        { title: "Research Proposal Applications", count: 0, showBell: true, notificationType: 'researchProposal' },
+        { title: "Investor Applications", count: 0, showBell: true, notificationType: 'investor' as const },
+        { title: "Research Investment Applications", count: 0, showBell: true, notificationType: 'researchInvestment' as const },
+        { title: "Research Proposal Applications", count: 0, showBell: true, notificationType: 'researchProposal' as const },
     ]);
 
     useEffect(() => {
@@ -202,8 +216,9 @@ const AdminDashboardScreen = () => {
                     }
                     return stat;
                 }));
+                setCountState("ready");
             } catch (error) {
-                // silently fail
+                setCountState(previous => previous === "ready" ? previous : "error");
             }
         };
 
@@ -240,6 +255,30 @@ const AdminDashboardScreen = () => {
     }, []);
 
     const todayStr = new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+
+    if (isAdminView) {
+        return (
+            <AdminDashboardOverview
+                greeting={`${greeting}, ${userInfo?.userName || "Admin"}`}
+                date={todayStr}
+                metrics={stats.map((stat, index) => {
+                    const { notificationType } = stat;
+                    return {
+                        label: stat.title,
+                        count: index === 0 ? totalUsers : stat.count,
+                        Icon: statCardConfig[index].Icon,
+                        notificationCount: notificationType ? newNotifications[notificationType] : 0,
+                        dismissNotification: notificationType ? () => handleNotificationClick(notificationType) : undefined,
+                    };
+                })}
+                recentUsers={recentUsers}
+                usersLoading={loading}
+                usersError={error}
+                countState={countState}
+                quickActions={quickActions}
+            />
+        );
+    }
 
     if (loading) {
         return (
@@ -344,12 +383,9 @@ const AdminDashboardScreen = () => {
                         Quick Actions
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <QuickAction icon={<Eye size={18} />} label="View Proposals" onClick={() => navigate("/admin/view-proposals")} color="#003893" />
-                        <QuickAction icon={<Users size={18} />} label="Manage Directors" onClick={() => navigate("/admin/manage-directors")} color="#7c3aed" />
-                        <QuickAction icon={<UserPlus size={18} />} label="Add Director" onClick={() => navigate("/admin/add-director")} color="#16a34a" />
-                        <QuickAction icon={<Newspaper size={18} />} label="Create News" onClick={() => navigate("/admin/create-news")} color="#2563eb" />
-                        <QuickAction icon={<Megaphone size={18} />} label="Create Announcement" onClick={() => navigate("/admin/create-announcement")} color="#f59e0b" />
-                        <QuickAction icon={<BookOpen size={18} />} label="Create Blog" onClick={() => navigate("/admin/create-blog")} color="#f43f5e" />
+                        {quickActions.map(({ Icon, label, path, color }) => (
+                            <QuickAction key={path} icon={<Icon size={18} />} label={label} onClick={() => navigate(path)} color={color} />
+                        ))}
                     </div>
                 </div>
             </div>
@@ -372,7 +408,15 @@ const AdminDashboardScreen = () => {
                             return (
                                 <div
                                     key={user._id || idx}
+                                    role="button"
+                                    tabIndex={0}
                                     onClick={() => navigate(`/admin/user-profile/${user._id}`, { state: { user } })}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            navigate(`/admin/user-profile/${user._id}`, { state: { user } });
+                                        }
+                                    }}
                                     className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors border border-transparent hover:border-gray-100"
                                 >
                                     <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#003893] to-[#2E86C1] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">

@@ -1,14 +1,18 @@
 import { FC, ReactNode } from "react";
 import logo from "../../assets/NIRDC-logo-SVG.svg";
-import { motion } from "framer-motion";
+import defaultHero from "../../assets/auth/auth-login-user.jpg";
 import { useTranslation } from "react-i18next";
-import VantaNetBackground from "../common/VantaNetBackground.tsx";
 
 interface AuthLayoutProps {
     title: string;
     subtitle?: string;
     brandingHeading?: string;
     brandingText?: string;
+    heroImage?: string;
+    badgeText?: string;
+    maxWidthClass?: string;
+    leftWidthClass?: string;
+    rightWidthClass?: string;
     children: ReactNode;
 }
 
@@ -17,75 +21,84 @@ const AuthLayout: FC<AuthLayoutProps> = ({
     subtitle,
     brandingHeading,
     brandingText,
+    heroImage = defaultHero,
+    badgeText,
+    maxWidthClass = "max-w-md",
+    leftWidthClass = "lg:w-1/2",
+    rightWidthClass = "lg:w-1/2",
     children,
 }) => {
     const { t } = useTranslation();
-    const heading = brandingHeading || t('auth.brandName');
-    const text = brandingText || t('auth.brandText');
+    const heading = brandingHeading || t('auth.brandName', 'National Innovation & Research');
+    const text = brandingText || t('auth.brandText', 'Empowering researchers, innovators, and investors across Sri Lanka.');
+    const badge = badgeText || "NIRDC Portal";
 
     return (
-        <div className="relative min-h-[calc(100vh-80px)] sm:min-h-screen flex items-center justify-center overflow-hidden px-4 py-12 bg-gradient-to-b from-[#0b0c14] via-[#06070a] to-[#020204]">
-            {/* Background Glows for depth */}
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-white/[0.08] rounded-full blur-[140px] pointer-events-none" />
-            <div className="absolute bottom-10 left-10 w-72 h-72 bg-white/[0.04] rounded-full blur-[100px] pointer-events-none" />
-            <div className="absolute top-10 right-10 w-72 h-72 bg-white/[0.04] rounded-full blur-[100px] pointer-events-none" />
+        <div className="min-h-[calc(100vh-80px)] w-full flex flex-col lg:flex-row bg-slate-50 dark:bg-[#0D050A]">
+            {/* Left Side: Large Full-Height Image with Brand Overlay */}
+            <div className={`hidden lg:flex ${leftWidthClass} relative overflow-hidden bg-slate-900 select-none min-h-[calc(100vh-80px)]`}>
+                <img
+                    src={heroImage}
+                    alt="NIRDC Auth"
+                    className="absolute inset-0 w-full h-full object-cover opacity-85"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/30" />
 
-            {/* 3D Vanta Net Animated Background */}
-            <VantaNetBackground
-                color={0xFF0B132B}
-                backgroundColor={0x0b0208}
-                points={18.0}
-                maxDistance={42.0}
-                spacing={28.0}
-                showDots={true}
-            />
-
-            {/* Glassmorphic Auth Card */}
-            <motion.div
-                initial={{ opacity: 0, y: 24, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.55, ease: "easeOut" }}
-                className="relative z-10 w-full max-w-4xl rounded-3xl overflow-hidden border border-white/25 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.35)]"
-                style={{
-                    background: "linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%)",
-                }}
-            >
-                <div className="grid grid-cols-1 md:grid-cols-2">
-                    {/* Left — Branding Panel (Frosted White Glass) */}
-                    <div className="hidden md:flex flex-col items-center justify-center p-10 text-center relative overflow-hidden border-r border-white/15 bg-gradient-to-br from-white/[0.12] via-white/[0.05] to-black/30 backdrop-blur-xl">
-                        <div className="absolute -top-24 -left-24 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+                <div className="relative z-10 flex flex-col justify-between h-full p-10 xl:p-14 text-white w-full">
+                    <div>
                         <img
                             src={logo}
                             alt="NIRDC Logo"
-                            className="w-48 h-auto mb-6 drop-shadow-[0_4px_16px_rgba(0,0,0,0.4)]"
+                            className="w-48 h-auto drop-shadow-md brightness-0 invert"
                         />
-                        <h2 className="text-2xl font-bold text-white mb-2 tracking-tight drop-shadow-sm">{heading}</h2>
-                        <p className="text-white/80 text-sm max-w-xs leading-relaxed font-light">
+                    </div>
+
+                    <div className="max-w-lg my-auto py-8">
+                        <div className="inline-block px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold tracking-wider uppercase mb-5 text-[#FAD154] border border-white/20">
+                            {badge}
+                        </div>
+                        <h2 className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-tight mb-4 drop-shadow-sm">
+                            {heading}
+                        </h2>
+                        <p className="text-white/80 text-base leading-relaxed font-light">
                             {text}
                         </p>
                     </div>
 
-                    {/* Right — Form Container */}
-                    <div className="p-8 sm:p-10 relative">
-                        <div className="text-center mb-6">
-                            <img
-                                src={logo}
-                                alt="NIRDC Logo"
-                                className="w-32 h-auto mx-auto mb-4 md:hidden drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]"
-                            />
-                            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight drop-shadow-sm">
-                                {title}
-                            </h1>
-                            {subtitle && (
-                                <p className="text-sm text-white/70 mt-1.5 font-light">
-                                    {subtitle}
-                                </p>
-                            )}
-                        </div>
-                        {children}
+                    <div className="text-xs text-white/50 tracking-wide">
+                        © {new Date().getFullYear()} National Innovation and Research Development Centre
                     </div>
                 </div>
-            </motion.div>
+            </div>
+
+            {/* Right Side: Form takes the entire right space (no card box!) */}
+            <div className={`w-full ${rightWidthClass} flex flex-col justify-center items-center px-6 sm:px-12 lg:px-14 xl:px-20 py-10 lg:py-14 overflow-y-auto`}>
+                <div className={`w-full ${maxWidthClass}`}>
+                    {/* Mobile Logo */}
+                    <div className="lg:hidden text-center mb-8">
+                        <img
+                            src={logo}
+                            alt="NIRDC Logo"
+                            className="w-40 h-auto mx-auto mb-3"
+                        />
+                    </div>
+
+                    {/* Form Heading & Subtitle */}
+                    <div className="mb-7 text-left">
+                        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                            {title}
+                        </h1>
+                        {subtitle && (
+                            <p className="text-slate-500 dark:text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">
+                                {subtitle}
+                            </p>
+                        )}
+                    </div>
+
+                    {/* Form content */}
+                    {children}
+                </div>
+            </div>
         </div>
     );
 };

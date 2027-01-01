@@ -369,9 +369,9 @@ const CreateAnnouncementScreen = () => {
     const progressPercent = Math.round((progressScore / 4) * 100);
 
     return (
-        <Container maxWidth="xl" sx={{ py: 4, minHeight: '100vh' }}>
+        <Container className="admin-page admin-editor-page" maxWidth="xl" sx={{ py: 4, minHeight: '100vh' }}>
             {/* Advanced Header Section */}
-            <Paper 
+            <Paper component="header" className="admin-page-heading admin-editor-heading"
                 elevation={0} 
                 sx={{ 
                     p: 4, 
@@ -392,9 +392,9 @@ const CreateAnnouncementScreen = () => {
                     }
                 }}
             >
-                <Box display="flex" alignItems="center" justifyContent="space-between" position="relative" zIndex={1}>
-                    <Box display="flex" alignItems="center" gap={3}>
-                        <Avatar 
+                <Box className="admin-editor-top" display="flex" alignItems="center" justifyContent="space-between" position="relative" zIndex={1}>
+                    <Box className="admin-editor-intro" display="flex" alignItems="center" gap={3}>
+                        <Avatar className="admin-editor-icon"
                             sx={{ 
                                 bgcolor: 'rgba(255,255,255,0.15)', 
                                 width: 72, 
@@ -406,16 +406,16 @@ const CreateAnnouncementScreen = () => {
                             <NewspaperIcon sx={{ color: 'white', fontSize: 36 }} />
                         </Avatar>
                         <Box>
-                            <Typography variant="h3" color="white" fontWeight="700" sx={{ mb: 1 }}>
+                            <Typography component="h1" className="admin-page-title" variant="h3" color="white" fontWeight="700" sx={{ mb: 1 }}>
                                 {editAnnouncement ? 'Edit Announcement Article' : 'Create Announcement Article'}
                             </Typography>
-                            <Typography variant="h6" color="rgba(255,255,255,0.8)" fontWeight="400">
+                            <Typography className="admin-page-subtitle" variant="h6" color="rgba(255,255,255,0.8)" fontWeight="400">
                                 {editAnnouncement 
                                     ? 'Update and modify your announcement article content' 
                                     : 'Craft and publish professional announcement articles to your audience'
                                 }
                             </Typography>
-                            <Box display="flex" alignItems="center" gap={2} mt={2}>
+                            <Box className="admin-editor-state" display="flex" alignItems="center" gap={2} mt={2}>
                                 {!editAnnouncement && (
                                     <Chip 
                                         icon={<ScheduleIcon sx={{ fontSize: 16 }} />}
@@ -430,7 +430,7 @@ const CreateAnnouncementScreen = () => {
                                 )}
                                 <Chip 
                                     icon={<EditIcon sx={{ fontSize: 16 }} />}
-                                    label="Rich Editor"
+                                    className="admin-editor-badge" label="Rich Editor"
                                     size="small"
                                     sx={{ 
                                         bgcolor: 'rgba(255,255,255,0.2)',
@@ -441,7 +441,7 @@ const CreateAnnouncementScreen = () => {
                                 {editAnnouncement && (
                                     <Chip 
                                         icon={<CheckCircleIcon sx={{ fontSize: 16 }} />}
-                                        label="Edit Mode"
+                                        className="admin-editor-badge" label="Edit Mode"
                                         size="small"
                                         sx={{ 
                                             bgcolor: 'warning.main',
@@ -455,7 +455,7 @@ const CreateAnnouncementScreen = () => {
                     </Box>
                     <Stack direction="row" spacing={2}>
                         <Tooltip title="Save as Draft">
-                            <Button
+                            <Button className="admin-editor-manual-draft"
                                 variant="outlined"
                                 startIcon={<SaveIcon />}
                                 sx={{
@@ -471,7 +471,7 @@ const CreateAnnouncementScreen = () => {
                             </Button>
                         </Tooltip>
                         <Tooltip title="Go Back">
-                            <IconButton 
+                            <IconButton className="admin-editor-back" aria-label="Go back"
                                 onClick={() => navigate(-1)}
                                 sx={{ 
                                     bgcolor: 'rgba(255,255,255,0.1)', 
@@ -608,7 +608,7 @@ const CreateAnnouncementScreen = () => {
                             sx={{ pb: 2 }}
                         />
                         <Divider sx={{ borderColor: 'divider' }} />
-                        <CardContent sx={{ p: 5 }}>
+                        <CardContent className="admin-editor-fields" sx={{ p: 5 }}>
                             <form onSubmit={handleSubmit}>
                                 {/* Language Tabs */}
                                 <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>

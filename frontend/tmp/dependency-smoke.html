@@ -1,0 +1,33 @@
+﻿<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div>
+<script type="module">
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import ReactQuill from 'react-quill';
+import {jsPDF} from 'jspdf';
+import {autoTable} from 'jspdf-autotable';
+import {Document,Page,pdfjs} from 'react-pdf';
+import {Swiper,SwiperSlide} from 'swiper/react';
+import {Navigation,Pagination} from 'swiper/modules';
+import {z} from 'zod';
+import 'swiper/css';
+import 'swiper/css/navigation';
+pdfjs.GlobalWorkerOptions.workerSrc=new URL('pdfjs-dist/build/pdf.worker.min.mjs',import.meta.url).toString();
+const pdf = new jsPDF();
+autoTable(pdf,{head:[['Application']],body:[['Research Commercialization']]});
+const pdfFile={data:new Uint8Array(pdf.output('arraybuffer'))};
+const parsed = z.object({email:z.string().email()}).safeParse({email:'invalid'});
+if (parsed.success || !z.flattenError(parsed.error).fieldErrors.email?.length) throw Error('Validation failed');
+const h=React.createElement;
+function App(){
+ const [value,setValue]=React.useState('');
+ return h(React.Fragment,null,
+  h(ReactQuill,{value,onChange:setValue}),
+  h('output',{id:'editor-state'},value),
+  h(Swiper,{modules:[Navigation,Pagination],navigation:true,pagination:true,onSwiper:s=>window.testSwiper=s},
+    h(SwiperSlide,null,'First item'),h(SwiperSlide,null,'Second item')),
+  h(Document,{file:pdfFile,onLoadError:err=>document.body.dataset.pdfError=String(err)},
+    h(Page,{pageNumber:1,width:320,onRenderSuccess:()=>document.body.dataset.pdf='rendered'}))
+ );
+}
+createRoot(document.querySelector('#root')).render(h(App));
+</script>

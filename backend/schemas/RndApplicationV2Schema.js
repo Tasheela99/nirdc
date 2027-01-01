@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const validator = require('validator');
 
 const RndAppV2MultiLangStringSchema = new mongoose.Schema({
   en: { type: String, required: false, default: '' },
@@ -62,13 +63,25 @@ const RndApplicationV2Schema = new mongoose.Schema({
       name: RndAppV2MultiLangStringSchema,
       designation: RndAppV2MultiLangStringSchema,
       phone: { type: String, default: '' },
-      email: { type: String, match: /.+\@.+\..+/ }
+      email: {
+        type: String,
+        validate: {
+          validator: (v) => !v || validator.isEmail(String(v)),
+          message: 'Please provide a valid email address'
+        }
+      }
     },
     coordinatingOfficer: {
       name: RndAppV2MultiLangStringSchema,
       designation: RndAppV2MultiLangStringSchema,
       phone: { type: String, default: '' },
-      email: { type: String, match: /.+\@.+\..+/ }
+      email: {
+        type: String,
+        validate: {
+          validator: (v) => !v || validator.isEmail(String(v)),
+          message: 'Please provide a valid email address'
+        }
+      }
     }
   },
   documents: {

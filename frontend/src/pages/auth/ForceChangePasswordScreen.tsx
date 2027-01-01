@@ -1,37 +1,55 @@
-import { useState, useContext, FormEvent } from "react";
+import { useState, FormEvent, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { CircularProgress } from "@mui/material";
-import { Lock, ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { useAlert } from "../../components/common/AlertContextScreen.tsx";
+import authApi from "../../api/AuthApi";
 import UserContext from "../../store/UserContext.tsx";
-import authApi from "../../api/AuthApi.ts";
+import authForcePasswordImg from "../../assets/auth/auth-force-password.jpg";
+import PublicAuthLayout from "../../components/public/PublicAuthLayout.tsx";
+import { Lock, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { motion } from "framer-motion";
-import VantaNetBackground from "../../components/common/VantaNetBackground.tsx";
+import { REVIEWER_FEATURES_ENABLED } from "../../constants/AppConstants.tsx";
 
 const ForceChangePasswordScreen = () => {
     const { t } = useTranslation();
+    const [oldPassword, setOldPassword] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+    const [confirmNewPassword, setConfirmNewPassword] = useState("");
+    const [showOld, setShowOld] = useState(false);
+    const [showNew, setShowNew] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
+    const [errors, setErrors] = useState<{ oldPassword?: string; newPassword?: string; confirmNewPassword?: string; general?: string }>({});
+
     const navigate = useNavigate();
     const { showAlert } = useAlert();
     const { userInfo } = useContext(UserContext);
 
-    const [oldPassword, setOldPassword] = useState("");
-    const [newPassword, setNewPassword] = useState("");
-    const [confirmNewPassword, setConfirmNewPassword] = useState("");
-    const [isLoading, setIsLoading] = useState(false);
-    const [showOld, setShowOld] = useState(false);
-    const [showNew, setShowNew] = useState(false);
-    const [showConfirm, setShowConfirm] = useState(false);
-
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setErrors({});
+
+        const newErrors: { oldPassword?: string; newPassword?: string; confirmNewPassword?: string } = {};
+
+        if (!oldPassword) {
+            newErrors.oldPassword = "Current password is required";
+        }
 
         if (newPassword.length < 8) {
-            showAlert(t('messages.newPasswordMinLength'), "error");
-            return;
+            newErrors.newPassword = t('messages.passwordMinLength', 'Password must be at least 8 characters long');
+        } else if (oldPassword && oldPassword === newPassword) {
+            newErrors.newPassword = t('messages.newPasswordSameAsOld', 'New password cannot be the same as the temporary password');
         }
-        if (newPassword !== confirmNewPassword) {
-            showAlert(t('messages.newPasswordsDoNotMatch'), "error");
+
+        if (!confirmNewPassword) {
+            newErrors.confirmNewPassword = "Please confirm your new password";
+        } else if (newPassword !== confirmNewPassword) {
+            newErrors.confirmNewPassword = t('messages.passwordsDoNotMatch', 'Passwords do not match');
+        }
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
             return;
         }
 
@@ -44,20 +62,34 @@ const ForceChangePasswordScreen = () => {
             }) as any;
 
             if (response?.status) {
-                showAlert(t('messages.passwordChangeSuccess'), "success");
-                // Redirect based on role
-                if (userInfo?.role === "ADMIN" || userInfo?.role === "SUPER_ADMIN") {
-                    navigate("/admin", { replace: true });
-                } else if (userInfo?.role === "DIRECTOR") {
-                    navigate("/director", { replace: true });
-                } else {
-                    navigate("/", { replace: true });
-                }
+                showAlert(t('messages.passwordChangeSuccess', 'Password changed successfully! Welcome to NIRDC.'), "success");
+
+                const nextRoute =
+                    userInfo.role === "ADMIN" || userInfo.role === "SUPER_ADMIN" || userInfo.role === "DIRECTOR"
+                        ? "/dashboard"
+                        : REVIEWER_FEATURES_ENABLED && userInfo.role === "REVIEWER"
+                        ? "/reviewer/proposals"
+                        : "/";
+
+                setTimeout(() => {
+                    navigate(nextRoute, { replace: true });
+                }, 1000);
             } else {
-                showAlert(response?.message || t('messages.passwordChangeFailed'), "error");
+                const msg = response?.message || t('messages.passwordChangeFailed');
+                if (response?.label === "INCORRECT_OLD_PASSWORD" || msg.toLowerCase().includes("current") || msg.toLowerCase().includes("temporary") || msg.toLowerCase().includes("old")) {
+                    setErrors({ oldPassword: msg });
+                } else {
+                    setErrors({ general: msg });
+                }
+                showAlert(msg, "error");
             }
         } catch (error: any) {
             const msg = error?.response?.data?.message || t('messages.passwordChangeFailed');
+            if (msg.toLowerCase().includes("current") || msg.toLowerCase().includes("temporary") || msg.toLowerCase().includes("old")) {
+                setErrors({ oldPassword: msg });
+            } else {
+                setErrors({ general: msg });
+            }
             showAlert(msg, "error");
         } finally {
             setIsLoading(false);
@@ -65,140 +97,152 @@ const ForceChangePasswordScreen = () => {
     };
 
     return (
-        <div className="relative min-h-[calc(100vh-80px)] sm:min-h-screen flex items-center justify-center overflow-hidden px-4 py-12 bg-gradient-to-b from-[#0b0c14] via-[#06070a] to-[#020204]">
-            {/* Background Glows for depth */}
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-white/[0.08] rounded-full blur-[140px] pointer-events-none" />
-            <div className="absolute bottom-10 left-10 w-72 h-72 bg-white/[0.04] rounded-full blur-[100px] pointer-events-none" />
-            <div className="absolute top-10 right-10 w-72 h-72 bg-white/[0.04] rounded-full blur-[100px] pointer-events-none" />
-
-            {/* 3D Vanta Net Animated Background */}
-            <VantaNetBackground
-                color={0xFF0B132B}
-                backgroundColor={0x0b0208}
-                points={18.0}
-                maxDistance={42.0}
-                spacing={28.0}
-                showDots={true}
-            />
-
-            <div className="relative z-10 w-full max-w-md">
-                {/* Glassmorphic Card */}
-                <motion.div
-                    initial={{ opacity: 0, y: 24, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ duration: 0.55, ease: "easeOut" }}
-                    className="rounded-3xl overflow-hidden border border-white/25 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.35)]"
-                    style={{
-                        background: "linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%)",
-                    }}
-                >
-                    {/* Header */}
-                    <div className="p-8 text-center border-b border-white/15 bg-gradient-to-br from-white/[0.12] via-white/[0.05] to-black/30 backdrop-blur-xl">
-                        <div className="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner border border-white/20 backdrop-blur-md">
-                            <ShieldCheck size={32} className="text-white" />
-                        </div>
-                        <h1 className="text-2xl font-bold text-white tracking-tight drop-shadow-sm">Change Your Password</h1>
-                        <p className="text-white/70 text-sm mt-1.5 font-light">
-                            You must change your temporary password before continuing
-                        </p>
+        <PublicAuthLayout
+            title="Change Your Password"
+            subtitle="You must change your temporary password before continuing"
+            brandingHeading="Secure Your Access"
+            brandingText="Welcome to the NIRDC portal. Set a strong password to ensure the security of your account and proposals."
+            heroImage={authForcePasswordImg}
+            badgeText="SECURITY VERIFICATION"
+        >
+            <form noValidate onSubmit={handleSubmit} className="space-y-5">
+                {errors.general && (
+                    <div className="p-3 rounded-[4px] bg-red-50 border border-red-200 border-l-[3px] border-l-red-600 text-red-700 text-xs font-medium">
+                        {errors.general}
                     </div>
+                )}
 
-                    {/* Form */}
-                    <form onSubmit={handleSubmit} className="p-8 space-y-5">
-                        {/* Current/Temp Password */}
-                        <div>
-                            <label className="block text-xs font-semibold uppercase tracking-wider text-white/80 mb-2">
-                                Current (Temporary) Password
-                            </label>
-                            <div className="relative">
-                                <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/50" />
-                                <input
-                                    type={showOld ? "text" : "password"}
-                                    value={oldPassword}
-                                    onChange={(e) => setOldPassword(e.target.value)}
-                                    required
-                                    className="w-full pl-10 pr-10 py-3 bg-white/[0.08] border border-white/20 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#e279b5] focus:ring-1 focus:ring-[#e279b5] transition-all backdrop-blur-[8px]"
-                                    placeholder="Enter your temporary password"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowOld(!showOld)}
-                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
-                                >
-                                    {showOld ? <EyeOff size={16} /> : <Eye size={16} />}
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* New Password */}
-                        <div>
-                            <label className="block text-xs font-semibold uppercase tracking-wider text-white/80 mb-2">
-                                New Password
-                            </label>
-                            <div className="relative">
-                                <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/50" />
-                                <input
-                                    type={showNew ? "text" : "password"}
-                                    value={newPassword}
-                                    onChange={(e) => setNewPassword(e.target.value)}
-                                    required
-                                    className="w-full pl-10 pr-10 py-3 bg-white/[0.08] border border-white/20 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#e279b5] focus:ring-1 focus:ring-[#e279b5] transition-all backdrop-blur-[8px]"
-                                    placeholder="Create a new password (min 8 chars)"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowNew(!showNew)}
-                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
-                                >
-                                    {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Confirm New Password */}
-                        <div>
-                            <label className="block text-xs font-semibold uppercase tracking-wider text-white/80 mb-2">
-                                Confirm New Password
-                            </label>
-                            <div className="relative">
-                                <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/50" />
-                                <input
-                                    type={showConfirm ? "text" : "password"}
-                                    value={confirmNewPassword}
-                                    onChange={(e) => setConfirmNewPassword(e.target.value)}
-                                    required
-                                    className="w-full pl-10 pr-10 py-3 bg-white/[0.08] border border-white/20 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#e279b5] focus:ring-1 focus:ring-[#e279b5] transition-all backdrop-blur-[8px]"
-                                    placeholder="Confirm your new password"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowConfirm(!showConfirm)}
-                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
-                                >
-                                    {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Submit Button */}
+                {/* Current/Temp Password */}
+                <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#334155] mb-1.5">
+                        Current (Temporary) Password
+                    </label>
+                    <div className="relative">
+                        <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                        <input
+                            type={showOld ? "text" : "password"}
+                            value={oldPassword}
+                            onChange={(e) => {
+                                setOldPassword(e.target.value);
+                                if (errors.oldPassword || errors.general) {
+                                    setErrors((prev) => ({ ...prev, oldPassword: undefined, general: undefined }));
+                                }
+                            }}
+                            required
+                            className={`w-full pl-10 pr-10 py-3 bg-white border rounded-[4px] text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition-colors ${
+                                errors.oldPassword
+                                    ? 'border-[#DC2626] ring-1 ring-[#DC2626] bg-red-50/20'
+                                    : 'border-[#D1D5DB] hover:border-[#94A3B8] focus:border-[#7B1E4A] focus:ring-1 focus:ring-[#7B1E4A]'
+                            }`}
+                            placeholder="Enter your temporary password"
+                        />
                         <button
-                            type="submit"
-                            disabled={isLoading}
-                            className="w-full py-3.5 rounded-xl text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-[#8C2963]/30 hover:shadow-xl hover:shadow-[#8C2963]/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 disabled:opacity-60 bg-gradient-to-r from-[#8C2963] via-[#a03273] to-[#6B1D4A] hover:from-[#9C3872] hover:to-[#8C2963]"
+                            type="button"
+                            onClick={() => setShowOld(!showOld)}
+                            aria-label={showOld ? "Hide current password" : "Show current password"}
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#475569] cursor-pointer"
                         >
-                            {isLoading ? (
-                                <CircularProgress size={20} sx={{ color: 'white' }} />
-                            ) : (
-                                <>
-                                    <ShieldCheck size={18} />
-                                    Change Password & Continue
-                                </>
-                            )}
+                            {showOld ? <EyeOff size={16} className="text-[#7B1E4A]" /> : <Eye size={16} />}
                         </button>
-                    </form>
-                </motion.div>
-            </div>
-        </div>
+                    </div>
+                    {errors.oldPassword && (
+                        <p className="text-[0.775rem] text-[#DC2626] font-medium mt-1.5 ml-0.5">{errors.oldPassword}</p>
+                    )}
+                </div>
+
+                {/* New Password */}
+                <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#334155] mb-1.5">
+                        New Password
+                    </label>
+                    <div className="relative">
+                        <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                        <input
+                            type={showNew ? "text" : "password"}
+                            value={newPassword}
+                            onChange={(e) => {
+                                setNewPassword(e.target.value);
+                                if (errors.newPassword || errors.general) {
+                                    setErrors((prev) => ({ ...prev, newPassword: undefined, general: undefined }));
+                                }
+                            }}
+                            required
+                            className={`w-full pl-10 pr-10 py-3 bg-white border rounded-[4px] text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition-colors ${
+                                errors.newPassword
+                                    ? 'border-[#DC2626] ring-1 ring-[#DC2626] bg-red-50/20'
+                                    : 'border-[#D1D5DB] hover:border-[#94A3B8] focus:border-[#7B1E4A] focus:ring-1 focus:ring-[#7B1E4A]'
+                            }`}
+                            placeholder="Create a new password (min 8 chars)"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowNew(!showNew)}
+                            aria-label={showNew ? "Hide new password" : "Show new password"}
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#475569] cursor-pointer"
+                        >
+                            {showNew ? <EyeOff size={16} className="text-[#7B1E4A]" /> : <Eye size={16} />}
+                        </button>
+                    </div>
+                    {errors.newPassword && (
+                        <p className="text-[0.775rem] text-[#DC2626] font-medium mt-1.5 ml-0.5">{errors.newPassword}</p>
+                    )}
+                </div>
+
+                {/* Confirm New Password */}
+                <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#334155] mb-1.5">
+                        Confirm New Password
+                    </label>
+                    <div className="relative">
+                        <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                        <input
+                            type={showConfirm ? "text" : "password"}
+                            value={confirmNewPassword}
+                            onChange={(e) => {
+                                setConfirmNewPassword(e.target.value);
+                                if (errors.confirmNewPassword || errors.general) {
+                                    setErrors((prev) => ({ ...prev, confirmNewPassword: undefined, general: undefined }));
+                                }
+                            }}
+                            required
+                            className={`w-full pl-10 pr-10 py-3 bg-white border rounded-[4px] text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none transition-colors ${
+                                errors.confirmNewPassword
+                                    ? 'border-[#DC2626] ring-1 ring-[#DC2626] bg-red-50/20'
+                                    : 'border-[#D1D5DB] hover:border-[#94A3B8] focus:border-[#7B1E4A] focus:ring-1 focus:ring-[#7B1E4A]'
+                            }`}
+                            placeholder="Confirm your new password"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowConfirm(!showConfirm)}
+                            aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#475569] cursor-pointer"
+                        >
+                            {showConfirm ? <EyeOff size={16} className="text-[#7B1E4A]" /> : <Eye size={16} />}
+                        </button>
+                    </div>
+                    {errors.confirmNewPassword && (
+                        <p className="text-[0.775rem] text-[#DC2626] font-medium mt-1.5 ml-0.5">{errors.confirmNewPassword}</p>
+                    )}
+                </div>
+
+                {/* Submit Button */}
+                <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="w-full py-3.5 rounded-[4px] text-white font-semibold text-sm transition-colors duration-150 flex items-center justify-center gap-2 disabled:opacity-60 bg-[#7B1E4A] hover:bg-[#63173B] cursor-pointer"
+                >
+                    {isLoading ? (
+                        <CircularProgress size={20} sx={{ color: 'white' }} />
+                    ) : (
+                        <>
+                            <ShieldCheck size={17} />
+                            Change Password & Continue
+                        </>
+                    )}
+                </button>
+            </form>
+        </PublicAuthLayout>
     );
 };
 

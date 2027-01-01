@@ -29,8 +29,8 @@ const ReviewerConditions: React.FC<Props> = ({ completed, onComplete }) => {
 
     return (
         <div className="flex flex-col gap-4">
-            <h3 className="text-lg font-semibold text-pink-300 tracking-wide">{t('reviewerRegistration.conditions.heading')}</h3>
-            <div className="text-white/85 text-sm leading-relaxed space-y-3 font-light">
+            <h3 className="text-base font-bold text-[#7B1E4A] tracking-tight">{t('reviewerRegistration.conditions.heading')}</h3>
+            <div className="text-[#475569] text-sm leading-relaxed space-y-3">
                 <p>{t('reviewerRegistration.conditions.p1')}</p>
                 <ul className="list-disc space-y-2 ml-4">
                     <li>{t('reviewerRegistration.conditions.c1')}</li>
@@ -40,31 +40,31 @@ const ReviewerConditions: React.FC<Props> = ({ completed, onComplete }) => {
                     <li>{t('reviewerRegistration.conditions.c5')}</li>
                 </ul>
             </div>
-            
-            <div className="mt-4 bg-white/[0.04] border border-white/15 p-3.5 rounded-xl flex items-center backdrop-blur-md">
+
+            <div className="mt-2 bg-[#F8FAFC] border border-[#E5E7EB] p-3.5 rounded-[4px] flex items-center">
                 <FormControlLabel
                     control={
-                        <Checkbox 
-                            checked={checked} 
+                        <Checkbox
+                            checked={checked}
                             onChange={(e) => setChecked(e.target.checked)}
-                            sx={{ color: 'rgba(255, 255, 255, 0.6)', '&.Mui-checked': { color: '#ec4899' } }}
+                            sx={{ color: '#94A3B8', '&.Mui-checked': { color: '#7B1E4A' } }}
                         />
                     }
-                    label={<span className="text-sm text-white/90 font-medium">{t('reviewerRegistration.conditions.confirm')}</span>}
+                    label={<span className="text-sm text-[#0F172A] font-medium">{t('reviewerRegistration.conditions.confirm')}</span>}
                 />
             </div>
 
-            <div className="mt-4 flex justify-end">
+            <div className="mt-2 flex justify-end">
                 <button
                     onClick={handleComplete}
                     disabled={!checked || isLoading}
-                    className={`px-6 py-2.5 rounded-xl font-semibold transition-all flex items-center gap-2 ${
-                        checked 
-                            ? 'bg-gradient-to-r from-[#8C2963] to-[#6B1D4A] hover:from-[#9d2e6f] hover:to-[#7c2256] text-white shadow-[0_4px_20px_rgba(140,41,99,0.4)] cursor-pointer' 
-                            : 'bg-white/10 text-white/40 border border-white/10 cursor-not-allowed'
+                    className={`px-6 py-2.5 rounded-[4px] text-sm font-semibold transition-colors flex items-center gap-2 ${
+                        checked
+                            ? 'bg-[#7B1E4A] hover:bg-[#63173B] text-white cursor-pointer'
+                            : 'bg-[#F1F5F9] text-[#94A3B8] border border-[#E5E7EB] cursor-not-allowed'
                     }`}
                 >
-                    {isLoading ? <CircularProgress size={18} color="inherit" /> : <CheckCircle size={18} />}
+                    {isLoading ? <CircularProgress size={16} color="inherit" /> : <CheckCircle size={16} />}
                     {t('reviewerRegistration.buttons.confirmProceed')}
                 </button>
             </div>

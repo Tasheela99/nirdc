@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import PageHero from "@/components/common/PageHero";
+import PublicPageHero from "@/components/public/PublicPageHero";
 import { Mail, Linkedin, Phone } from "lucide-react";
 import aboutUsContentApi, { TeamMemberData, getMultiLangText } from "@/api/AboutUsContentApi";
 import { useTranslation } from "react-i18next";
@@ -79,7 +79,7 @@ const defaultTeamMembers = [
   },
 ];
 
-const TeamPage: React.FC = () => {
+const TeamPage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const { t, i18n } = useTranslation();
   const currentLang = i18n.language || "en";
 
@@ -132,76 +132,73 @@ const TeamPage: React.FC = () => {
       : defaultTeamMembers;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0c050b] text-gray-900 dark:text-gray-100">
-      <PageHero
-        badge={t('header.about', 'Leadership')}
-        title={t('header.aboutTeam', 'Our Team')}
+    <div className={(embedded ? "" : "min-h-screen ") + "bg-[#F5F6F8] text-[#0F172A]"}>
+      <PublicPageHero
+        variant={embedded ? "section" : "hero"}
+        badge={t("header.about", "Leadership")}
+        title={t("header.aboutTeam", "Our Team")}
         subtitle="The dedicated professionals, scientists, legal minds, and venture experts driving NIRDC's operational excellence."
         breadcrumbs={[
-          { label: t('header.about', 'About Us'), href: "/about-us" },
-          { label: t('header.aboutTeam', 'Our Team') },
+          { label: t("header.about", "About"), href: "/about-us" },
+          { label: t("header.aboutTeam", "Our Team") },
         ]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="pub-container py-14 sm:py-20">
+        <div className="pub-editorial-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
           {items.map((member, index) => (
-            <div
-              key={index}
-              className="p-8 rounded-3xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
-            >
+            <div key={index} className="pub-editorial-cell flex flex-col justify-between">
               <div>
-                {/* Avatar / Photo */}
-                <div className="flex items-center gap-4 mb-6">
+                <div className="flex items-center gap-4 mb-5">
                   {member.image ? (
                     <img
                       src={member.image}
                       alt={member.name}
-                      className="w-16 h-16 rounded-2xl object-cover border border-gray-200 dark:border-white/10 shadow-md"
+                      className="w-14 h-14 rounded-[4px] object-cover border border-[#E5E7EB] shrink-0"
                     />
                   ) : (
-                    <div
-                      className={`w-16 h-16 rounded-2xl bg-gradient-to-tr ${member.color} text-white font-extrabold text-xl flex items-center justify-center shadow-md`}
-                    >
+                    <div className="w-14 h-14 rounded-[4px] bg-[#0F172A] text-white font-bold text-base flex items-center justify-center shrink-0">
                       {member.initials}
                     </div>
                   )}
 
-                  <div>
-                    <h3 className="text-xl font-bold leading-tight">{member.name}</h3>
-                    <p className="text-xs font-semibold text-primary dark:text-pink-400 uppercase tracking-wider mt-1">
+                  <div className="min-w-0">
+                    <h3 className="text-base font-bold text-[#0F172A] leading-snug">
+                      {member.name}
+                    </h3>
+                    <p className="text-[11px] font-bold text-[#7B1E4A] uppercase tracking-[0.1em] mt-1">
                       {member.role}
                     </p>
-                    <span className="text-[11px] text-gray-400 block mt-0.5">
+                    <span className="text-xs text-[#64748B] block mt-0.5">
                       {member.division}
                     </span>
                   </div>
                 </div>
 
-                {/* Bio */}
-                <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-6">
+                <p className="text-[#475569] text-sm leading-relaxed mb-6">
                   {member.bio}
                 </p>
               </div>
 
-              {/* Social / Direct Contacts */}
-              <div className="pt-6 border-t border-gray-100 dark:border-white/10 flex items-center gap-4 text-gray-400">
+              <div className="pt-4 border-t border-[#E5E7EB] flex items-center gap-2">
                 {member.phone && (
                   <a
                     href={`tel:${member.phone}`}
-                    className="hover:text-primary transition-colors p-1"
+                    className="w-9 h-9 rounded-[4px] border border-[#E5E7EB] text-[#475569] hover:border-[#7B1E4A] hover:text-[#7B1E4A] hover:bg-[#FDF2F7] inline-flex items-center justify-center transition-colors"
                     title={member.phone}
+                    aria-label={`Call ${member.name}`}
                   >
-                    <Phone size={18} />
+                    <Phone size={15} aria-hidden="true" />
                   </a>
                 )}
                 {member.email && (
                   <a
                     href={`mailto:${member.email}`}
-                    className="hover:text-primary transition-colors p-1"
+                    className="w-9 h-9 rounded-[4px] border border-[#E5E7EB] text-[#475569] hover:border-[#7B1E4A] hover:text-[#7B1E4A] hover:bg-[#FDF2F7] inline-flex items-center justify-center transition-colors"
                     title={member.email}
+                    aria-label={`Email ${member.name}`}
                   >
-                    <Mail size={18} />
+                    <Mail size={15} aria-hidden="true" />
                   </a>
                 )}
                 {member.linkedin && (
@@ -209,10 +206,11 @@ const TeamPage: React.FC = () => {
                     href={member.linkedin}
                     target="_blank"
                     rel="noreferrer"
-                    className="hover:text-primary transition-colors p-1"
+                    className="w-9 h-9 rounded-[4px] border border-[#E5E7EB] text-[#475569] hover:border-[#7B1E4A] hover:text-[#7B1E4A] hover:bg-[#FDF2F7] inline-flex items-center justify-center transition-colors"
                     title="LinkedIn Profile"
+                    aria-label={`${member.name} on LinkedIn`}
                   >
-                    <Linkedin size={18} />
+                    <Linkedin size={15} aria-hidden="true" />
                   </a>
                 )}
               </div>

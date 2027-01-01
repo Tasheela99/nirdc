@@ -12,6 +12,7 @@ router.get('/get-by-user/user', authorized(['USER']), RndApplicationV2Controller
 router.get('/count', authorized(ADMIN_ROLES), RndApplicationV2Controller.getRndApplicationsCount);
 router.put('/update-status/:id', authorized(ADMIN_ROLES), RndApplicationV2Controller.updateApplicationStatus);
 router.get('/status', authorized(ADMIN_ROLES), RndApplicationV2Controller.getApplicationsByStatus);
+router.delete('/admin/delete/:id', authorized(ADMIN_ROLES), RndApplicationV2Controller.deleteRndApplication);
 
 module.exports = router;
 

@@ -123,12 +123,20 @@ const DragDropFileUpload: React.FC<DragDropFileUploadProps> = ({
         <div className="w-full">
             {/* Dropzone */}
             <div 
+                role="button"
+                tabIndex={0}
                 className={`w-full border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center cursor-pointer transition-colors duration-200
                     ${isDragging ? 'border-[#2563EB] bg-[#2563EB]/5' : 'border-gray-200 bg-white hover:bg-gray-50'}`}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        fileInputRef.current?.click();
+                    }
+                }}
             >
                 <div className="relative mb-4 mt-2">
                     <div className="bg-gray-100 p-4 rounded-xl shadow-sm">

@@ -1,0 +1,37 @@
+:is(.vmp, .admin-workspace, .admin-drawer) {
+    --vmp-bg: #f7f8fb;
+    --vmp-surface: #fff;
+    --vmp-subtle: #f5f6f9;
+    --vmp-border: #dfe3eb;
+    --vmp-text: #17243a;
+    --vmp-muted: #526078;
+    --vmp-accent: #73194e;
+    --vmp-accent-soft: #f7eaf1;
+    --vmp-danger: #af293b;
+    --vmp-pending: #854900;
+    --vmp-pending-bg: #fff3d8;
+    --vmp-approved: #116346;
+    --vmp-approved-bg: #e5f6ed;
+    --vmp-rejected-bg: #fcebee;
+    --vmp-review: #245a99;
+    --vmp-review-bg: #eaf2ff;
+}
+
+.dark :is(.vmp, .admin-workspace, .admin-drawer) {
+    --vmp-bg: #0b1120;
+    --vmp-surface: #111827;
+    --vmp-subtle: #1e293b;
+    --vmp-border: #334155;
+    --vmp-text: #f1f5f9;
+    --vmp-muted: #94a3b8;
+    --vmp-accent: #f09bc5;
+    --vmp-accent-soft: rgba(184, 75, 130, 0.16);
+    --vmp-danger: #f87171;
+    --vmp-pending: #fcd34d;
+    --vmp-pending-bg: rgba(245, 158, 11, 0.15);
+    --vmp-approved: #34d399;
+    --vmp-approved-bg: rgba(16, 185, 129, 0.15);
+    --vmp-rejected-bg: rgba(239, 68, 68, 0.15);
+    --vmp-review: #60a5fa;
+    --vmp-review-bg: rgba(59, 130, 246, 0.15);
+}

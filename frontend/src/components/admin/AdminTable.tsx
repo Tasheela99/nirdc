@@ -44,8 +44,8 @@ const AdminTable: React.FC<AdminTableProps> = ({
 }) => {
     if (isLoading) {
         return (
-            <div className="flex justify-center py-16">
-                <CircularProgress />
+            <div className="admin-panel flex justify-center py-12" role="status" aria-label="Loading records">
+                <CircularProgress size={28} />
             </div>
         );
     }
@@ -53,14 +53,18 @@ const AdminTable: React.FC<AdminTableProps> = ({
     return (
         <TableContainer
             component={Paper}
+            className="admin-data-table"
+            role="region"
+            aria-label="Records table"
+            tabIndex={0}
             elevation={0}
             sx={{
                 border: "1px solid #e5e7eb",
                 borderRadius: 2,
-                overflow: "hidden",
+                overflowX: "auto",
             }}
         >
-            <Table stickyHeader={stickyHeader} size="small">
+            <Table stickyHeader={stickyHeader} size="small" sx={{ minWidth: 560 }}>
                 <TableHead>
                     <TableRow>
                         {columns.map((col) => (
@@ -71,12 +75,10 @@ const AdminTable: React.FC<AdminTableProps> = ({
                                 sx={{
                                     fontWeight: 700,
                                     fontSize: "0.8rem",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.04em",
                                     color: "#4B5563",
                                     backgroundColor: "#F9FAFB",
-                                    borderBottom: "2px solid #E5E7EB",
-                                    py: 1,
+                                    borderBottom: "1px solid #E5E7EB",
+                                    py: 1.25,
                                     whiteSpace: "nowrap",
                                 }}
                             >

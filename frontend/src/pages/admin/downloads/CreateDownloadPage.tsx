@@ -70,8 +70,8 @@ const CreateDownloadPage = () => {
     };
 
     return (
-        <Box sx={{ padding: 4, maxWidth: '850px', margin: '0 auto' }}>
-            <Box display="flex" alignItems="center" gap={2} mb={4}>
+        <Box className="admin-page" sx={{ padding: 4, maxWidth: '850px', margin: '0 auto' }}>
+            <Box className="admin-page-heading" display="flex" alignItems="center" gap={2} mb={4}>
                 <button
                     onClick={() => navigate("/admin/manage-downloads")}
                     className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
@@ -79,16 +79,16 @@ const CreateDownloadPage = () => {
                     <ArrowLeft size={20} className="text-gray-600" />
                 </button>
                 <div>
-                    <Typography variant="h5" sx={{ color: '#003893' }} fontWeight="bold">
+                    <Typography component="h1" className="admin-page-title" variant="h5" sx={{ color: '#003893' }} fontWeight="bold">
                         Create New Download (නව බාගත කිරීමක් එක් කරන්න)
                     </Typography>
-                    <Typography variant="body2" color="textSecondary">
+                    <Typography className="admin-page-subtitle" variant="body2" color="textSecondary">
                         චක්‍රලේඛ, වාර්තා, ආචාරධර්ම සංග්‍රහ, ලේඛන හෝ අයදුම්පත් ආකෘති upload කරන්න.
                     </Typography>
                 </div>
             </Box>
 
-            <Paper elevation={0} sx={{ padding: 4, border: '1px solid #e5e7eb', borderRadius: 3 }}>
+            <Paper className="admin-panel" elevation={0} sx={{ padding: 4, border: '1px solid #e5e7eb', borderRadius: 3 }}>
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Category Selection */}
                     <div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import PageHero from "@/components/common/PageHero";
+import PublicPageHero from "@/components/public/PublicPageHero";
+import { PublicSectionHeader } from "@/components/public/PublicPrimitives";
 import { Shield, Cpu, Briefcase, FileCheck, Building, LucideIcon } from "lucide-react";
 import aboutUsContentApi, {
   OrganizationalStructureData,
@@ -58,7 +59,7 @@ const defaultDivisions = [
   },
 ];
 
-const OrganizationalStructurePage: React.FC = () => {
+const OrganizationalStructurePage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const { t, i18n } = useTranslation();
   const currentLang = i18n.language || "en";
 
@@ -91,101 +92,95 @@ const OrganizationalStructurePage: React.FC = () => {
       : defaultDivisions;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0c050b] text-gray-900 dark:text-gray-100">
-      <PageHero
-        badge={t('header.about', 'Leadership')}
-        title={t('header.aboutOrganizationalStructure', 'Organizational Structure')}
+    <div className={(embedded ? "" : "min-h-screen ") + "bg-[#F5F6F8] text-[#0F172A]"}>
+      <PublicPageHero
+        variant={embedded ? "section" : "hero"}
+        badge={t("header.about", "Governance")}
+        title={t("header.aboutOrganizationalStructure", "Organizational Structure")}
         subtitle="Transparent governance architecture designed for efficiency, accountability, and seamless execution."
         breadcrumbs={[
-          { label: t('header.about', 'About Us'), href: "/about-us" },
-          { label: t('header.aboutOrganizationalStructure', 'Organizational Structure') },
+          { label: t("header.about", "About"), href: "/about-us" },
+          { label: t("header.aboutOrganizationalStructure", "Organizational Structure") },
         ]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-16">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-sm font-bold uppercase tracking-widest text-primary dark:text-pink-400">
-            Governance Hierarchy
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold mt-2 mb-4">
-            Structured for Agile Impact
-          </h2>
-          <p className="text-gray-600 dark:text-gray-300">
-            NIRDC operates under a streamlined hierarchy ensuring robust checks and balances while expediting the flow of innovation from lab to market.
-          </p>
-        </div>
+      <div className="pub-container py-14 sm:py-20 space-y-12">
+        <PublicSectionHeader
+          eyebrow="Governance Hierarchy"
+          title="Structured for Agile Impact"
+          subtitle="NIRDC operates under a streamlined hierarchy ensuring robust checks and balances while expediting the flow of innovation from lab to market."
+        />
 
         {/* Apex Governance Tier */}
-        <div className="max-w-3xl mx-auto space-y-6 text-center">
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-primary to-pink-600 text-white shadow-xl">
-            <span className="text-xs uppercase tracking-widest font-semibold block mb-1 opacity-90">
+        <div className="max-w-3xl mx-auto text-center">
+          <div className="rounded-[4px] bg-[#0F172A] border-t-[3px] border-t-[#7B1E4A] text-white px-7 py-6 shadow-sm">
+            <span className="text-[11px] uppercase tracking-[0.16em] font-bold text-[#C85A91] block mb-1.5">
               Supreme Oversight
             </span>
-            <h3 className="text-xl sm:text-2xl font-black">
-              Presidential Secretariat & Board of Governors
+            <h3 className="text-xl sm:text-2xl font-extrabold">
+              Presidential Secretariat &amp; Board of Governors
             </h3>
-            <p className="text-xs sm:text-sm opacity-90 mt-2">
+            <p className="text-xs sm:text-sm text-slate-300 mt-2">
               National policy direction, statutory approvals, and inter-ministerial coordination.
             </p>
           </div>
 
-          <div className="w-0.5 h-8 bg-gray-300 dark:bg-gray-700 mx-auto" />
+          <div className="w-[2px] h-7 bg-[#CBD5E1] mx-auto" aria-hidden="true" />
 
-          <div className="p-6 rounded-2xl bg-white dark:bg-white/10 border border-gray-200 dark:border-white/10 shadow-md">
-            <span className="text-xs uppercase tracking-widest font-semibold text-primary dark:text-pink-400 block mb-1">
+          <div className="pub-card px-7 py-6">
+            <span className="text-[11px] uppercase tracking-[0.14em] font-bold text-[#7B1E4A] block mb-1">
               Executive Leadership
             </span>
-            <h3 className="text-xl font-bold">Office of the Director General</h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <h3 className="text-lg sm:text-xl font-bold text-[#0F172A]">
+              Office of the Director General
+            </h3>
+            <p className="text-xs sm:text-sm text-[#64748B] mt-1">
               Day-to-day strategic steering, stakeholder alignment, and operational execution.
             </p>
           </div>
 
-          <div className="w-0.5 h-8 bg-gray-300 dark:bg-gray-700 mx-auto" />
+          <div className="w-[2px] h-7 bg-[#CBD5E1] mx-auto" aria-hidden="true" />
         </div>
 
-        {/* Operational Directorates Grid */}
-        <div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {items.map((divItem, index) => {
-              const IconComponent = iconMap[divItem.icon] || Building;
+        {/* Operational Directorates */}
+        <div className="pub-editorial-grid grid-cols-1 md:grid-cols-2">
+          {items.map((divItem, index) => {
+            const IconComponent = iconMap[divItem.icon] || Building;
 
-              return (
-                <div
-                  key={index}
-                  className="p-8 rounded-3xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary dark:text-pink-400 flex items-center justify-center shrink-0">
-                        <IconComponent size={26} />
+            return (
+              <div key={index} className="pub-editorial-cell flex flex-col justify-between">
+                <div>
+                  <div className="flex items-start gap-4 mb-4">
+                    <div className="w-11 h-11 rounded-[4px] bg-[#FDF2F7] border border-[#F3D6E4] text-[#7B1E4A] flex items-center justify-center shrink-0">
+                      <IconComponent size={20} strokeWidth={1.8} aria-hidden="true" />
+                    </div>
+                    <h4 className="text-base sm:text-lg font-bold text-[#0F172A] leading-snug pt-0.5">
+                      {divItem.title}
+                    </h4>
+                  </div>
+
+                  <p className="text-sm text-[#475569] mb-5 leading-relaxed">
+                    {divItem.focus}
+                  </p>
+
+                  <div className="space-y-2 pt-4 border-t border-[#E5E7EB]">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#64748B] block mb-2">
+                      Operational Sub-Units
+                    </span>
+                    {divItem.subUnits.map((unit, uIdx) => (
+                      <div
+                        key={uIdx}
+                        className="px-3.5 py-2.5 rounded-[4px] bg-[#F8FAFC] border border-[#E5E7EB] text-xs font-medium text-[#334155] flex items-center gap-2.5"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#7B1E4A] shrink-0" aria-hidden="true" />
+                        <span>{unit}</span>
                       </div>
-                      <h4 className="text-xl font-bold leading-tight">{divItem.title}</h4>
-                    </div>
-
-                    <p className="text-sm text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
-                      {divItem.focus}
-                    </p>
-
-                    <div className="space-y-2.5">
-                      <span className="text-xs font-bold uppercase tracking-wider text-gray-400 block mb-1">
-                        Operational Sub-Units
-                      </span>
-                      {divItem.subUnits.map((unit, uIdx) => (
-                        <div
-                          key={uIdx}
-                          className="p-3 rounded-xl bg-gray-50 dark:bg-white/5 text-xs font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2"
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                          <span>{unit}</span>
-                        </div>
-                      ))}
-                    </div>
+                    ))}
                   </div>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

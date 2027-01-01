@@ -1,135 +1,137 @@
 import { FC } from "react";
+import PublicPageHero from "@/components/public/PublicPageHero";
 
 const InvestorGuidelinesScreen: FC = () => {
-    return (
-        <section className="bg-gradient-to-b from-white to-gray-50 py-8 px-4 min-h-screen">
-            <div className="max-w-5xl mx-auto bg-white shadow-xl rounded-lg p-8 space-y-10 border border-gray-200">
-                {/* Title Section */}
-                <div className="text-center">
-                    <h1 className="text-3xl md:text-4xl font-bold text-main-color mb-4">
-                        Guidelines for Filling Out the Investor Application
-                    </h1>
-                </div>
+  return (
+    <div className="min-h-screen bg-[#F5F6F8] text-[#0F172A]">
+      <PublicPageHero
+        badge="Project Proposals"
+        title="Guidelines for Filling Out the Investor Application"
+        subtitle="Essential criteria, evaluation expectations, and documentation standards for commercialization investors."
+        breadcrumbs={[
+          { label: "Project Proposals", href: "/proposal" },
+          { label: "Investor Guidelines" },
+        ]}
+      />
 
-                {/* Content Sections */}
-                <div className="space-y-8">
+      <section className="pub-container py-12 sm:py-16">
+        <div className="max-w-4xl mx-auto pub-card divide-y divide-[#E5E7EB]">
+          <div className="p-6 sm:p-8 space-y-2">
+            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">Objectives</h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              Define <span className="font-semibold text-[#7B1E4A]">1-5 objectives</span> of your
+              investment in <span className="font-semibold text-[#7B1E4A]">200 words or less</span>.
+              Focus on the goals and intended outcomes.
+            </p>
+          </div>
 
+          <div className="p-6 sm:p-8 space-y-2">
+            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">Market Demand</h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              Provide evidence of market demand (up to{" "}
+              <span className="font-semibold text-[#7B1E4A]">100 words</span>). Use data such as
+              market research, competitor analysis, or industry interest to demonstrate the need for
+              your solution in local or international markets.
+            </p>
+          </div>
 
-                    {/* Objectives */}
-                    <div>
-                        <h2 className="text-2xl font-semibold text-main-color mb-2">
-                            Objectives
-                        </h2>
-                        <p className="text-gray-700 leading-relaxed">
-                            Define <span className="font-bold text-main-color">1-5 objectives</span> of your investment in <span className="font-bold text-main-color">200 words or less</span>. Focus on the goals and intended outcomes.
-                        </p>
-                    </div>
+          <div className="p-6 sm:p-8 space-y-3">
+            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
+              Significance for the Country and Expected Impact
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              Describe how your research can contribute to the economic, social, or environmental
+              development of the country. Use up to{" "}
+              <span className="font-semibold text-[#7B1E4A]">100 words</span> for each category:
+            </p>
+            <ul className="list-disc pl-5 text-sm sm:text-base text-[#475569] leading-relaxed space-y-1.5">
+              <li>
+                <span className="font-semibold text-[#0F172A]">Economic Impact:</span> Contributions
+                to GDP, export potential, foreign exchange savings, tax revenue generation, etc.
+              </li>
+              <li>
+                <span className="font-semibold text-[#0F172A]">Social Impact:</span> Improving
+                public health, enhancing education, creating jobs, etc.
+              </li>
+              <li>
+                <span className="font-semibold text-[#0F172A]">Environmental Impact:</span>{" "}
+                Addressing positive or negative environmental impacts.
+              </li>
+            </ul>
+          </div>
 
-                    {/* Market Demand */}
-                    <div>
-                        <h2 className="text-2xl font-semibold text-main-color mb-2">
-                            Market Demand
-                        </h2>
-                        <p className="text-gray-700 leading-relaxed">
-                            Provide evidence of market demand (up to <span className="font-bold text-main-color">100 words</span>). Use data such as market research, competitor analysis, or industry interest to demonstrate the need for your solution in local or international markets.
-                        </p>
-                    </div>
+          <div className="p-6 sm:p-8 space-y-2">
+            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">Total Project Investment</h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              Indicate the source of funding and whether the value is in{" "}
+              <span className="font-semibold text-[#7B1E4A]">USD</span> or{" "}
+              <span className="font-semibold text-[#7B1E4A]">LKR</span>. Provide details of
+              investment timelines and intended KPIs.
+            </p>
+          </div>
 
-                    {/* Significance for the Country and Expected Impact */}
-                    <div>
-                        <h2 className="text-2xl font-semibold text-main-color mb-2">
-                            Significance for the Country and Expected Impact
-                        </h2>
-                        <p className="text-gray-700 leading-relaxed">
-                            Describe how your research can contribute to the economic, social, or environmental development of the country. Use up to <span className="font-bold text-main-color">100 words</span> for each category:
-                        </p>
-                        <ul className="list-disc pl-6 text-gray-700 leading-relaxed">
-                            <li>
-                                <span className="font-bold text-main-color">Economic Impact:</span> Contributions to GDP, export potential, foreign exchange savings, tax revenue generation, etc.
-                            </li>
-                            <li>
-                                <span className="font-bold text-main-color">Social Impact:</span> Improving public health, enhancing education, creating jobs, etc.
-                            </li>
-                            <li>
-                                <span className="font-bold text-main-color">Environmental Impact:</span> Addressing positive or negative environmental impacts.
-                            </li>
-                        </ul>
-                    </div>
+          <div className="p-6 sm:p-8 space-y-2">
+            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
+              Expected Return on Investment
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              Provide forecasts such as <span className="font-semibold text-[#7B1E4A]">IRR</span>,{" "}
+              <span className="font-semibold text-[#7B1E4A]">NPV</span>, Payback Period, Cost-Benefit
+              Ratio, etc., to estimate returns.
+            </p>
+          </div>
 
-                    {/* Total Project Investment */}
-                    <div>
-                        <h2 className="text-2xl font-semibold text-main-color mb-2">
-                            Total Project Investment
-                        </h2>
-                        <p className="text-gray-700 leading-relaxed">
-                            Indicate the source of funding and whether the value is in <span className="font-bold text-main-color">USD</span> or <span className="font-bold text-main-color">LKR</span>. Provide details of investment timelines and intended KPIs.
-                        </p>
-                    </div>
+          <div className="p-6 sm:p-8 space-y-2">
+            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
+              Existing Resources &amp; Collaborations
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              List local and international collaborations, partnerships, or agreements. Specify the
+              nature and financial contributions of each partnership, as well as the benefit-sharing
+              process.
+            </p>
+          </div>
 
-                    {/* Expected Return on Investment */}
-                    <div>
-                        <h2 className="text-2xl font-semibold text-main-color mb-2">
-                            Expected Return on Investment
-                        </h2>
-                        <p className="text-gray-700 leading-relaxed">
-                            Provide forecasts such as <span className="font-bold text-main-color">IRR</span>, <span className="font-bold text-main-color">NPV</span>, Payback Period, Cost-Benefit Ratio, etc., to estimate returns.
-                        </p>
-                    </div>
+          <div className="p-6 sm:p-8 space-y-3">
+            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
+              Required Assistance from the Government
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              List all forms of support needed from the government, such as:
+            </p>
+            <ul className="list-disc pl-5 text-sm sm:text-base text-[#475569] leading-relaxed space-y-1">
+              <li>Regulatory approvals</li>
+              <li>Land</li>
+              <li>Financial assistance</li>
+              <li>Access to infrastructure/equipment</li>
+              <li>Industry partnerships</li>
+              <li>IP/Patent applications</li>
+            </ul>
+            <p className="text-sm text-[#475569]">
+              This helps the government allocate resources appropriately.
+            </p>
+          </div>
 
-                    {/* Existing Resources & Collaborations */}
-                    <div>
-                        <h2 className="text-2xl font-semibold text-main-color mb-2">
-                            Existing Resources & Collaborations
-                        </h2>
-                        <p className="text-gray-700 leading-relaxed">
-                            List local and international collaborations, partnerships, or agreements. Specify the nature and financial contributions of each partnership, as well as the benefit-sharing process.
-                        </p>
-                    </div>
+          <div className="p-6 sm:p-8 space-y-2">
+            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">Risk and Assumptions</h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              Describe the key risks associated with your project, such as technical challenges or
+              market adoption issues, and outline assumptions made in estimating success (
+              <span className="font-semibold text-[#7B1E4A]">100 words max</span>).
+            </p>
+          </div>
 
-                    {/* Required Assistance from the Government */}
-                    <div>
-                        <h2 className="text-2xl font-semibold text-main-color mb-2">
-                            Required Assistance from the Government
-                        </h2>
-                        <p className="text-gray-700 leading-relaxed">
-                            List all forms of support needed from the government, such as:
-                        </p>
-                        <ul className="list-disc pl-6 text-gray-700 leading-relaxed">
-                            <li>Regulatory approvals</li>
-                            <li>Land</li>
-                            <li>Financial assistance</li>
-                            <li>Access to infrastructure/equipment</li>
-                            <li>Industry partnerships</li>
-                            <li>IP/Patent applications</li>
-                        </ul>
-                        <p className="text-gray-700 mt-2">
-                            This helps the government allocate resources appropriately.
-                        </p>
-                    </div>
-
-                    {/* Risk and Assumptions */}
-                    <div>
-                        <h2 className="text-2xl font-semibold text-main-color mb-2">
-                            Risk and Assumptions
-                        </h2>
-                        <p className="text-gray-700 leading-relaxed">
-                            Describe the key risks associated with your project, such as technical challenges or market adoption issues, and outline assumptions made in estimating success (<span className="font-bold text-main-color">100 words max</span>).
-                        </p>
-                    </div>
-
-                    {/* Supporting Documents */}
-                    <div>
-                        <h2 className="text-2xl font-semibold text-main-color mb-2">
-                            Supporting Documents
-                        </h2>
-                        <p className="text-gray-700 leading-relaxed">
-                            Attach certifications and other relevant documents. Be prepared to provide detailed plans, budgets, and benefit-sharing details if selected for the next level.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-    );
+          <div className="p-6 sm:p-8 space-y-2">
+            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">Supporting Documents</h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              Attach certifications and other relevant documents. Be prepared to provide detailed
+              plans, budgets, and benefit-sharing details if selected for the next level.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 };
 
 export default InvestorGuidelinesScreen;

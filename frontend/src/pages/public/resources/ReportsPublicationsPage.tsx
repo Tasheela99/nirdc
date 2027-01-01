@@ -1,5 +1,6 @@
 import React from "react";
-import PageHero from "@/components/common/PageHero";
+import PublicPageHero from "@/components/public/PublicPageHero";
+import { PublicSectionHeader } from "@/components/public/PublicPrimitives";
 import { Download, Calendar } from "lucide-react";
 
 const publications = [
@@ -55,8 +56,8 @@ const publications = [
 
 const ReportsPublicationsPage: React.FC = () => {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0c050b] text-gray-900 dark:text-gray-100">
-      <PageHero
+    <div className="min-h-screen bg-[#F5F6F8] text-[#0F172A]">
+      <PublicPageHero
         badge="Resources"
         title="Reports & Publications"
         subtitle="Authoritative market intelligence, statutory performance audits, and strategic policy research papers."
@@ -66,74 +67,69 @@ const ReportsPublicationsPage: React.FC = () => {
         ]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-16">
-        {/* Featured Report Card */}
-        <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-primary to-[#4a1233] text-white shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="space-y-4 max-w-2xl">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/20 backdrop-blur-md">
-              Featured Release
+      <div className="pub-container py-14 sm:py-20 space-y-14">
+        {/* Featured Release Card */}
+        <div className="rounded-[4px] bg-[#0F172A] border-l-[3px] border-l-[#7B1E4A] text-white p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 shadow-sm">
+          <div className="space-y-3 max-w-2xl">
+            <span className="pub-eyebrow text-[#C85A91]">
+              <span className="pub-eyebrow-dash" aria-hidden="true" />
+              <span>Featured Release</span>
             </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold leading-tight">
-              NIRDC State of Innovation & Commercialisation Report 2025
+            <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight">
+              NIRDC State of Innovation &amp; Commercialisation Report 2025
             </h2>
-            <p className="text-white/80 text-sm sm:text-base leading-relaxed">
-              Explore our landmark biennial publication analyzing the structural transformation of Sri Lanka's high-tech knowledge economy.
+            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Explore our landmark biennial publication analyzing the structural transformation of
+              Sri Lanka&apos;s high-tech knowledge economy.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={() => alert("Downloading State of Innovation Report 2025...")}
-            className="shrink-0 px-8 py-4 rounded-2xl bg-white text-primary font-bold text-sm shadow-lg hover:bg-gray-100 transition-colors flex items-center gap-2"
+            className="pub-btn-primary shrink-0"
           >
-            <Download size={18} />
+            <Download size={16} aria-hidden="true" />
             <span>Download Full Report (PDF)</span>
           </button>
         </div>
 
         {/* Publications Grid */}
-        <div>
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="text-3xl font-extrabold mb-3">Policy Papers & Bulletins</h2>
-            <p className="text-gray-600 dark:text-gray-400 text-sm">
-              Discover in-depth research papers authored by NIRDC economists, sector experts, and technical advisory committees.
-            </p>
-          </div>
+        <div className="space-y-10">
+          <PublicSectionHeader
+            title="Policy Papers & Bulletins"
+            subtitle="Discover in-depth research papers authored by NIRDC economists, sector experts, and technical advisory committees."
+          />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="pub-editorial-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {publications.map((item, index) => (
-              <div
-                key={index}
-                className="p-8 rounded-3xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between"
-              >
+              <div key={index} className="pub-editorial-cell flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
-                    <span className="font-bold text-primary dark:text-pink-400 uppercase tracking-wider">
+                  <div className="flex items-center justify-between text-xs text-[#64748B] mb-3.5">
+                    <span className="text-[11px] font-bold text-[#7B1E4A] uppercase tracking-[0.1em]">
                       {item.type}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Calendar size={13} />
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar size={12} aria-hidden="true" />
                       {item.year}
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-lg mb-3 leading-snug">
+                  <h3 className="font-bold text-base sm:text-lg text-[#0F172A] mb-2.5 leading-snug">
                     {item.title}
                   </h3>
 
-                  <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
-                    {item.summary}
-                  </p>
+                  <p className="text-sm text-[#475569] leading-relaxed mb-6">{item.summary}</p>
                 </div>
 
-                <div className="pt-4 border-t border-gray-100 dark:border-white/5 flex items-center justify-between">
-                  <span className="text-xs font-medium text-gray-500">
-                    {item.readTime}
-                  </span>
+                <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between">
+                  <span className="text-xs font-medium text-[#64748B]">{item.readTime}</span>
                   <button
+                    type="button"
                     onClick={() => alert(`Downloading ${item.title}...`)}
-                    className="text-xs font-semibold text-primary dark:text-pink-400 hover:underline flex items-center gap-1"
+                    className="text-xs font-semibold text-[#7B1E4A] hover:underline inline-flex items-center gap-1 cursor-pointer"
                   >
-                    <Download size={13} />
+                    <Download size={13} aria-hidden="true" />
                     <span>Download PDF</span>
                   </button>
                 </div>

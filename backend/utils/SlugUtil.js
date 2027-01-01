@@ -1,14 +1,21 @@
 const slugify = (text) => {
     if (!text) return Date.now().toString();
-    return text
+    const slug = text
         .toString()
         .toLowerCase()
         .trim()
         .replace(/\s+/g, '-')           // Replace spaces with -
-        .replace(/[^\w\-]+/g, '')       // Remove all non-word chars
-        .replace(/\-\-+/g, '-')         // Replace multiple - with single -
-        .replace(/^-+/, '')             // Trim - from start of text
-        .replace(/-+$/, '');            // Trim - from end of text
+        .replace(/[^\w-]+/g, '')        // Remove all non-word chars
+        .replace(/-{2,}/g, '-');        // Replace multiple - with single -
+    let start = 0;
+    while (start < slug.length && slug[start] === '-') {
+        start++;
+    }
+    let end = slug.length;
+    while (end > start && slug[end - 1] === '-') {
+        end--;
+    }
+    return slug.slice(start, end);
 };
 
 const generateUniqueSlug = async (Model, title, existingId = null) => {

@@ -8,10 +8,14 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Roboto', 'sans-serif'],
-        body: ['Roboto', 'sans-serif'],
+        // Driven by the active language (see --font-app in index.css)
+        sans: ['var(--font-app)'],
+        body: ['var(--font-app)'],
+        roboto: ['var(--font-app)'],
         mono: ['"JetBrains Mono"', 'monospace'],
-        sinhala: ['"Abhaya Libre"', 'serif'],
+        english: ['"Noto Sans"', 'sans-serif'],
+        sinhala: ['"Noto Sans Sinhala"', '"Noto Sans"', 'sans-serif'],
+        tamil: ['"Noto Sans Tamil"', '"Noto Sans"', 'sans-serif'],
       },
       screens: {
         'custom': '1114px',

@@ -47,7 +47,6 @@ import {
   Quote,
   Shield,
   Layers,
-  Building,
   CheckCircle2,
   Phone,
   Mail,
@@ -897,13 +896,11 @@ export default function AboutUsContentManagementPage() {
   return (
     <Box className="space-y-6">
       {/* Page Header */}
-      <Box className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-white/5">
+      <Box className="admin-page-heading flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <Typography variant="h5" className="font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
-            <Building className="text-primary" size={26} />
-            About Us Content Management
+          <Typography component="h1" variant="h5" className="admin-page-title">            About Us Content Management
           </Typography>
-          <Typography variant="body2" className="text-gray-500 dark:text-gray-400 mt-1">
+          <Typography className="admin-page-subtitle" variant="body2">
             Configure, translate, and manage all About Us sections across English, Sinhala, and Tamil.
           </Typography>
         </div>

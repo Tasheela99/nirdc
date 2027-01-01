@@ -175,24 +175,23 @@ const UserProfileScreen: React.FC = () => {
 
       {/* ─── Header Banner ─── */}
       <Paper
+        component="header"
+        className="admin-page-heading admin-profile-heading"
         elevation={0}
         sx={{
-          background: "linear-gradient(135deg, #001d4a 0%, #003893 100%)",
-          borderRadius: "12px",
-          p: 3,
           mb: 3,
-          color: "#fff",
-          overflow: "hidden",
+          backgroundColor: "transparent",
         }}
       >
-        <Box display="flex" alignItems="center" gap={3}>
+        <Box display="flex" alignItems="center" flexWrap="wrap" gap={2}>
           {/* Avatar */}
           <Box
             sx={{
-              width: 72,
-              height: 72,
-              borderRadius: "16px",
-              bgcolor: "rgba(255,255,255,0.15)",
+              width: 52,
+              height: 52,
+              borderRadius: "12px",
+              bgcolor: "var(--vmp-accent-soft)",
+              color: "var(--vmp-accent)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -205,13 +204,10 @@ const UserProfileScreen: React.FC = () => {
           </Box>
           {/* Info */}
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="overline" sx={{ color: "#93c5fd", letterSpacing: 1.5, fontSize: "0.7rem" }}>
-              USER PROFILE
-            </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 700, mt: 0.3, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <Typography component="h1" variant="h5" className="admin-page-title">
               {user.firstName} {user.lastName}
             </Typography>
-            <Typography variant="body2" sx={{ color: "#93c5fd", mt: 0.3 }}>
+            <Typography variant="body2" className="admin-page-subtitle" sx={{ overflowWrap: "anywhere" }}>
               {user.email}
             </Typography>
           </Box>
@@ -219,9 +215,9 @@ const UserProfileScreen: React.FC = () => {
           <Box textAlign="right" flexShrink={0}>
             <Chip
               label={role.label}
-              sx={{ bgcolor: "rgba(255,255,255,0.15)", color: "#fff", fontWeight: 700, fontSize: "0.8rem", height: 32, border: "1px solid rgba(255,255,255,0.25)" }}
+              sx={{ bgcolor: "var(--vmp-accent-soft)", color: "var(--vmp-accent)", fontWeight: 700, fontSize: "0.8rem", height: 32 }}
             />
-            <Typography variant="caption" display="block" sx={{ color: "#93c5fd", mt: 1 }}>
+            <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1, overflowWrap: "anywhere" }}>
               @{user.userName}
             </Typography>
           </Box>

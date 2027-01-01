@@ -2,10 +2,11 @@ import React, {useContext, useState} from "react";
 import {Route, Routes, NavLink, Link, useNavigate, Navigate} from "react-router-dom";
 import {CssBaseline, Avatar, Menu as MuiMenu, MenuItem} from "@mui/material";
 import {
-    Menu, X, LayoutDashboard, FileText, LogOut, Lock, ExternalLink, ChevronDown, CheckCircle
+    Menu, X, LayoutDashboard, FileText, LogOut, Lock, ExternalLink, ChevronDown, CheckCircle, Moon, Sun
 } from "lucide-react";
 import logo from "../../assets/NIRDC-logo-SVG.svg";
 import UserContext from "../../store/UserContext.tsx";
+import DarkModeContext from "../../store/DarkModeContext.tsx";
 import ReviewerDashboardScreen from "./ReviewerDashboardPage.tsx";
 import ProposalDetails from "../proposals/ProposalDetailsPage.tsx";
 import ChangePasswordDialog from "../../components/common/ChangePasswordDialog";
@@ -24,6 +25,7 @@ const ReviewerContextScreen = () => {
     const [mobileOpen, setMobileOpen] = useState(false);
     const [showChangePassword, setShowChangePassword] = useState(false);
     const {userInfo, isLoggedIn, resetUserInfo} = useContext(UserContext);
+    const {isDark, toggleDarkMode} = useContext(DarkModeContext);
     const navigate = useNavigate();
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -99,7 +101,7 @@ const ReviewerContextScreen = () => {
     );
 
     return (
-        <div className="flex min-h-screen bg-gray-50">
+        <div className="flex min-h-screen bg-gray-50 dark:bg-[#0b1120] text-gray-900 dark:text-[#f1f5f9] transition-colors">
             <CssBaseline />
 
             {/* ─── Desktop Sidebar (permanent) ─── */}
@@ -114,6 +116,8 @@ const ReviewerContextScreen = () => {
             {mobileOpen && (
                 <>
                     <div
+                        role="presentation"
+                        aria-hidden="true"
                         className="fixed inset-0 bg-black/50 z-40 md:hidden"
                         onClick={() => setMobileOpen(false)}
                     />
@@ -146,58 +150,70 @@ const ReviewerContextScreen = () => {
                         </Link>
                     </div>
 
-                    {/* User Profile Dropdown */}
-                    {isLoggedIn && (
-                        <div className="flex items-center ml-auto">
-                            <button
-                                onClick={handleMenuClick}
-                                className="flex items-center gap-3 p-1.5 rounded-lg hover:bg-white/10 transition-colors border border-transparent hover:border-white/20"
-                            >
-                                <Avatar sx={{ width: 36, height: 36, bgcolor: 'rgba(255,255,255,0.2)', color: 'white', fontSize: '1rem', fontWeight: 'bold', border: '1px solid rgba(255,255,255,0.3)' }}>
-                                    {getInitial()}
-                                </Avatar>
-                                <div className="hidden md:flex flex-col items-start text-left">
-                                    <span className="text-sm font-semibold text-white leading-tight">{userInfo?.userName || "Reviewer"}</span>
-                                    <span className="text-xs text-white/70 font-medium leading-tight">Reviewer</span>
-                                </div>
-                                <ChevronDown size={16} className="text-white/70 hidden md:block" />
-                            </button>
-                            <MuiMenu
-                                anchorEl={anchorEl}
-                                open={openMenu}
-                                onClose={handleMenuClose}
-                                PaperProps={{
-                                    elevation: 0,
-                                    sx: {
-                                        overflow: 'visible',
-                                        filter: 'drop-shadow(0px 4px 12px rgba(0,0,0,0.1))',
-                                        mt: 1.5,
-                                        minWidth: 200,
-                                        borderRadius: 2,
-                                        bgcolor: 'white',
-                                        color: '#111827',
-                                        '& .MuiMenuItem-root': {
-                                            px: 2,
-                                            py: 1.5,
-                                            fontSize: '0.875rem',
-                                            gap: 1.5,
+                    {/* Theme Toggle & User Profile Dropdown */}
+                    <div className="flex items-center gap-2 ml-auto">
+                        <button
+                            type="button"
+                            onClick={toggleDarkMode}
+                            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                            className="p-2 rounded-lg text-white/85 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
+                        >
+                            {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+                        </button>
+                        {isLoggedIn && (
+                            <>
+                                <button
+                                    onClick={handleMenuClick}
+                                    className="flex items-center gap-3 p-1.5 rounded-lg hover:bg-white/10 transition-colors border border-transparent hover:border-white/20"
+                                >
+                                    <Avatar sx={{ width: 36, height: 36, bgcolor: 'rgba(255,255,255,0.2)', color: 'white', fontSize: '1rem', fontWeight: 'bold', border: '1px solid rgba(255,255,255,0.3)' }}>
+                                        {getInitial()}
+                                    </Avatar>
+                                    <div className="hidden md:flex flex-col items-start text-left">
+                                        <span className="text-sm font-semibold text-white leading-tight">{userInfo?.userName || "Reviewer"}</span>
+                                        <span className="text-xs text-white/70 font-medium leading-tight">Reviewer</span>
+                                    </div>
+                                    <ChevronDown size={16} className="text-white/70 hidden md:block" />
+                                </button>
+                                <MuiMenu
+                                    anchorEl={anchorEl}
+                                    open={openMenu}
+                                    onClose={handleMenuClose}
+                                    PaperProps={{
+                                        elevation: 0,
+                                        sx: {
+                                            overflow: 'visible',
+                                            filter: 'drop-shadow(0px 4px 12px rgba(0,0,0,0.15))',
+                                            mt: 1.5,
+                                            minWidth: 200,
+                                            borderRadius: 2,
+                                            bgcolor: isDark ? '#111827' : 'white',
+                                            color: isDark ? '#f1f5f9' : '#111827',
+                                            border: isDark ? '1px solid #334155' : '1px solid #e5e7eb',
+                                            '& .MuiMenuItem-root': {
+                                                px: 2,
+                                                py: 1.5,
+                                                fontSize: '0.875rem',
+                                                gap: 1.5,
+                                            },
                                         },
-                                    },
-                                }}
-                                transformOrigin={{ horizontal: 'right', vertical: 'top' }}
-                                anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-                            >
-                                <MenuItem onClick={() => { handleMenuClose(); setShowChangePassword(true); }} sx={{ color: '#4B5563', '&:hover': { bgcolor: '#f9fafb' } }}>
-                                    <Lock size={16} className="text-gray-500" />
-                                    Change Password
-                                </MenuItem>
-                                <MenuItem onClick={() => { handleMenuClose(); handleLogout(); }} sx={{ color: '#dc2626', '&:hover': { bgcolor: '#fef2f2' } }}>
-                                    <LogOut size={16} />
-                                    Logout
-                                </MenuItem>
-                            </MuiMenu>
-                        </div>
-                    )}
+                                    }}
+                                    transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+                                    anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+                                >
+                                    <MenuItem onClick={() => { handleMenuClose(); setShowChangePassword(true); }} sx={{ color: isDark ? '#cbd5e1' : '#4B5563', '&:hover': { bgcolor: isDark ? '#1e2b3e' : '#f9fafb' } }}>
+                                        <Lock size={16} />
+                                        Change Password
+                                    </MenuItem>
+                                    <MenuItem onClick={() => { handleMenuClose(); handleLogout(); }} sx={{ color: isDark ? '#f87171' : '#dc2626', '&:hover': { bgcolor: isDark ? 'rgba(248,113,113,0.1)' : '#fef2f2' } }}>
+                                        <LogOut size={16} />
+                                        Logout
+                                    </MenuItem>
+                                </MuiMenu>
+                            </>
+                        )}
+                    </div>
                 </div>
 
                     {/* Page Content */}

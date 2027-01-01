@@ -1,6 +1,7 @@
 const NodeCache = require('node-cache');
 const { createClient } = require('redis');
 const logger = require('../utils/LoggerUtil');
+const { escapeRegex } = require('../utils/SecuritySanitizerUtil');
 
 class CacheService {
     constructor() {
@@ -97,8 +98,9 @@ class CacheService {
         }
 
         // Clear pattern in memory cache
+        if (!pattern) return;
         const memoryKeys = this.memoryCache.keys();
-        const regex = new RegExp('^' + pattern.replace('*', '.*'));
+        const regex = new RegExp('^' + escapeRegex(String(pattern)).replace(/\\\*/g, '.*') + '$');
         memoryKeys.forEach((key) => {
             if (regex.test(key)) {
                 this.memoryCache.del(key);

@@ -12,16 +12,19 @@ const ProposalEndpoints = {
     GetInvestorApplicationProposals: "/investment-questionnaire/admin/get-all",
     GetResearchInvestmentApplicationProposals: "/research-investment-questionnaire/admin/get-all",
     GetResearchProposalApplicationProposals: "/research-proposal-questionnaire/admin/get-all",
+    GetCommercializationApplicationProposals: "/commercialization-questionnaire/admin/get-all",
 
     GetInvestorApplicationProposalsById: "/investment-questionnaire/get-by-id",
     GetResearchInvestmentApplicationProposalsById: "/research-investment-questionnaire/get-by-id",
     GetResearchProposalApplicationProposalsById: "/research-proposal-questionnaire/get-by-id",
+    GetCommercializationApplicationProposalsById: "/commercialization-questionnaire/get-by-id",
 
     GetUserProposals: (userId: string) => `users/user/proposals/${userId}`,
     GetProposalsByStatus: "/investment-questionnaire/status",
     ResearchInvestmentUpdateProposalStatus: "/research-investment-questionnaire/update-status",
     ResearchProposalUpdateProposalStatus: "/research-proposal-questionnaire/update-status",
     InvestmentUpdateProposalStatus: "/investment-questionnaire/update-status",
+    CommercializationUpdateProposalStatus: "/commercialization-questionnaire/update-status",
 
     // Admin proposal deletion endpoints - unified endpoint for all proposal types
     DeleteInvestmentProposal: "/investment-questionnaire/admin/delete-proposal",
@@ -45,12 +48,16 @@ const proposalApi = {
         await callAPI("GET", ProposalEndpoints.GetResearchInvestmentApplicationProposals),
     GetResearchProposalApplicationProposals: async () =>
         await callAPI("GET", ProposalEndpoints.GetResearchProposalApplicationProposals),
+    GetCommercializationApplicationProposals: async () =>
+        await callAPI("GET", ProposalEndpoints.GetCommercializationApplicationProposals),
     GetInvestorApplicationProposalsById: async (id: string) =>
         await callAPI("GET", `${ProposalEndpoints.GetInvestorApplicationProposalsById}/${id}`),
     GetResearchInvestmentApplicationProposalsById: async (id: string) =>
         await callAPI("GET", `${ProposalEndpoints.GetResearchInvestmentApplicationProposalsById}/${id}`),
     GetResearchProposalApplicationProposalsById: async (id: string) =>
         await callAPI("GET", `${ProposalEndpoints.GetResearchProposalApplicationProposalsById}/${id}`),
+    GetCommercializationApplicationProposalsById: async (id: string) =>
+        await callAPI("GET", `${ProposalEndpoints.GetCommercializationApplicationProposalsById}/${id}`),
     InvestmentUpdateProposalStatus: async (id: string, status: string) =>
         await callAPI("PUT", `${ProposalEndpoints.InvestmentUpdateProposalStatus}/${id}`, { status }),
 
@@ -59,6 +66,9 @@ const proposalApi = {
 
     ResearchInvestmentUpdateProposalStatus: async (id: string, status: string) =>
         await callAPI("PUT", `${ProposalEndpoints.ResearchInvestmentUpdateProposalStatus}/${id}`, { status }),
+
+    CommercializationUpdateProposalStatus: async (id: string, status: string) =>
+        await callAPI("PUT", `${ProposalEndpoints.CommercializationUpdateProposalStatus}/${id}`, { status }),
 
     // User proposal deletion
     deleteUserProposal: async (userId: string, proposalId: string, password: string) => {

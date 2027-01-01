@@ -105,7 +105,7 @@ const adminDeleteProposal = async (req, res) => {
         return res.status(500).json({
             status: false,
             message: 'Server error while deleting proposal',
-            error: error.message
+            ...(process.env.NODE_ENV === 'development' ? { error: error.message } : {})
         });
     }
 };

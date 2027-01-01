@@ -66,7 +66,14 @@ exports.completeStep = async (req, res) => {
             return res.status(400).json({ success: false, message: "Session ID is required" });
         }
 
-        const validSteps = ['whoIsReviewer', 'qualifications', 'conditions', 'trainingVideo', 'mcq', 'nda'];
+        if (step === 'mcq') {
+            return res.status(403).json({
+                success: false,
+                message: 'MCQ step must be completed via assessment submission.'
+            });
+        }
+
+        const validSteps = ['whoIsReviewer', 'qualifications', 'conditions', 'trainingVideo', 'nda'];
         if (!validSteps.includes(step)) {
             return res.status(400).json({ success: false, message: "Invalid step name" });
         }
@@ -75,6 +82,24 @@ exports.completeStep = async (req, res) => {
         
         if (!session) {
             return res.status(404).json({ success: false, message: "Session not found or expired" });
+        }
+
+        const steps = session.stepsCompleted || {};
+        if (step === 'qualifications' && !steps.whoIsReviewer) {
+            return res.status(400).json({ success: false, message: 'Previous step must be completed first.' });
+        }
+        if (step === 'conditions' && (!steps.whoIsReviewer || !steps.qualifications)) {
+            return res.status(400).json({ success: false, message: 'Previous step must be completed first.' });
+        }
+        if (step === 'trainingVideo' && (!steps.whoIsReviewer || !steps.qualifications || !steps.conditions)) {
+            return res.status(400).json({ success: false, message: 'Previous step must be completed first.' });
+        }
+        if (
+            step === 'nda' &&
+            (!steps.whoIsReviewer || !steps.qualifications || !steps.conditions || !steps.trainingVideo ||
+             steps.mcq !== true || session.mcqPassed !== true || Number(session.mcqScore) < 8)
+        ) {
+            return res.status(400).json({ success: false, message: 'Previous step must be completed first.' });
         }
 
         session.stepsCompleted[step] = true;

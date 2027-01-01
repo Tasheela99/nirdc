@@ -1,7 +1,6 @@
 import { UserContextProvider } from "./store/UserContext.tsx";
 import AppRouter from "./AppRouter.tsx";
 import ReactGA from "react-ga4";
-import {BrowserRouter} from "react-router-dom";
 import { Helmet, HelmetProvider } from "react-helmet-async";
 import { useEffect } from "react";
 import { AlertProvider } from "./components/common/AlertContextScreen.tsx";
@@ -9,6 +8,7 @@ import { DarkModeProvider } from "./store/DarkModeContext.tsx";
 import { useTranslation } from "react-i18next";
 import CookieConsent from "./components/common/CookieConsent.tsx";
 import ScrollToTop from "./components/common/ScrollToTop.tsx";
+import { LanguageProvider } from "./store/LanguageContext.tsx";
 
 function App() {
     const { i18n } = useTranslation();
@@ -20,7 +20,9 @@ function App() {
 
     // Sync html lang attribute on language change
     useEffect(() => {
-        document.documentElement.lang = i18n.language;
+        // Normalize e.g. "en-US" -> "en" so the per-language font CSS selectors match
+        const code = (i18n.language || "en").split("-")[0];
+        document.documentElement.lang = ["en", "si", "ta"].includes(code) ? code : "en";
     }, [i18n.language]);
 
     return (
@@ -45,11 +47,11 @@ function App() {
                             <meta name="twitter:description" content="Connecting Sri Lankan researchers with investors to commercialize high-impact R&D projects." />
                             <meta name="twitter:image" content="https://nirdc.gov.lk/assets/NIRDC-WEB-LOGO.svg" />
                         </Helmet>
-                        <BrowserRouter>
+                        <LanguageProvider>
                             <ScrollToTop />
                             <AppRouter />
                             <CookieConsent />
-                        </BrowserRouter>
+                        </LanguageProvider>
                     </UserContextProvider>
                 </AlertProvider>
             </DarkModeProvider>

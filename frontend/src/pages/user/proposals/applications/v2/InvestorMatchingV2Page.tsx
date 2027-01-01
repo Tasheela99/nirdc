@@ -13,7 +13,6 @@ import ApplicationV2Api, {
   TechReadinessLevelV2,
 } from "../../../../../api/ApplicationV2Api";
 import {
-  CheckboxField,
   DateField,
   emptyMultiLang,
   FormSectionCard,
@@ -23,8 +22,8 @@ import {
   NumberField,
   PlainTextField,
   SelectField,
-  SingleFileUploadField,
   StepWizardShell,
+  SwitchToggleRow,
   WizardStepConfig,
 } from "../../../../../components/forms/V2FormComponents";
 
@@ -34,7 +33,6 @@ const ATTACHMENT_KEYS = [
   "financialProjections3To5Years",
   "ipEvidencePatentFiling",
   "loisOffTakeAgreements",
-  "companyRegistrationBoardResolution",
 ] as const;
 
 const createInitialPayload = (): InvestorMatchingV2Payload => ({
@@ -45,6 +43,8 @@ const createInitialPayload = (): InvestorMatchingV2Payload => ({
     businessRegistrationNumber: "",
     keyContactPersonNameAndDesignation: emptyMultiLang(),
     officialAddress: emptyMultiLang(),
+    email: "",
+    phone: "",
     emailAndPhone: "",
     keyFoundersTechLeadsProfile: [
       {
@@ -126,10 +126,79 @@ const InvestorMatchingV2Page: React.FC = () => {
   const [attachmentFiles, setAttachmentFiles] = useState<Record<string, File | null>>(
     createInitialFiles
   );
-  const [signatureFile, setSignatureFile] = useState<File | null>(null);
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [submittedAppId, setSubmittedAppId] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
+
+  const isAllowedPdfOrZip = (file: File) => {
+    const name = file.name.toLowerCase();
+    return (
+      name.endsWith(".pdf") ||
+      name.endsWith(".zip") ||
+      file.type === "application/pdf" ||
+      file.type === "application/zip" ||
+      file.type === "application/x-zip-compressed"
+    );
+  };
+
+  const handleFileSelection = (filesList: FileList | null) => {
+    if (!filesList || filesList.length === 0) return;
+    const validFiles: File[] = [];
+    const invalidType: string[] = [];
+    const oversized: string[] = [];
+
+    Array.from(filesList).forEach((file) => {
+      if (!isAllowedPdfOrZip(file)) {
+        invalidType.push(file.name);
+      } else if (file.size > MAX_FILE_SIZE_BYTES) {
+        oversized.push(file.name);
+      } else {
+        validFiles.push(file);
+      }
+    });
+
+    const messages: string[] = [];
+    if (invalidType.length > 0) {
+      messages.push(
+        t("formsV2.commercialization.uploadCategories.invalidTypeError", {
+          files: invalidType.join(", "),
+        })
+      );
+    }
+    if (oversized.length > 0) {
+      messages.push(
+        t("formsV2.commercialization.uploadCategories.oversizedError", {
+          files: oversized.join(", "),
+        })
+      );
+    }
+
+    if (messages.length > 0) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        uploadedFiles: messages.join(" | "),
+      }));
+    } else {
+      clearFieldError("uploadedFiles");
+    }
+
+    if (validFiles.length > 0) {
+      setUploadedFiles((prev) => [...prev, ...validFiles]);
+    }
+  };
+
+  const clearFieldError = (key: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -167,9 +236,10 @@ const InvestorMatchingV2Page: React.FC = () => {
   const handleReset = () => {
     setFormData(createInitialPayload());
     setAttachmentFiles(createInitialFiles());
-    setSignatureFile(null);
+    setUploadedFiles([]);
     setServerError(null);
     setSubmittedAppId(null);
+    setFieldErrors({});
   };
 
   const handleSubmit = async () => {
@@ -178,7 +248,8 @@ const InvestorMatchingV2Page: React.FC = () => {
     try {
       const response = await ApplicationV2Api.submitInvestorMatchingApplication(formData, {
         attachmentFiles,
-        authorizedSignatorySignatureFile: signatureFile,
+        uploadedFiles,
+        authorizedSignatorySignatureFile: null,
       });
       setSubmittedAppId(response.data?.applicationId || "INVM-SUBMITTED");
     } catch (err: any) {
@@ -207,72 +278,87 @@ const InvestorMatchingV2Page: React.FC = () => {
       title: t("formsV2.investorMatching.steps.step1.title"),
       description: t("formsV2.investorMatching.steps.step1.description"),
       validate: () => {
-        const errors: string[] = [];
+        const errors: Record<string, string> = {};
         if (!hasMultiLangContent(applicantProfile.enterpriseName)) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.enterpriseName"),
-            })
-          );
+          errors.enterpriseName = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.enterpriseName"),
+          });
         }
         if (!applicantProfile.enterpriseType) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.enterpriseType"),
-            })
-          );
+          errors.enterpriseType = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.enterpriseType"),
+          });
         }
         if (!hasMultiLangContent(applicantProfile.keyContactPersonNameAndDesignation)) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.keyContactPersonNameAndDesignation"),
-            })
-          );
+          errors.keyContactPersonNameAndDesignation = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.keyContactPersonNameAndDesignation"),
+          });
         }
         if (!hasMultiLangContent(applicantProfile.officialAddress)) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.officialAddress"),
-            })
-          );
+          errors.officialAddress = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.officialAddress"),
+          });
         }
-        if (!applicantProfile.emailAndPhone?.trim()) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.emailAndPhone"),
-            })
-          );
+        if (!applicantProfile.email?.trim()) {
+          errors.email = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.email"),
+          });
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(applicantProfile.email.trim())) {
+          errors.email = t("formsV2.common.validationEmail", {
+            field: t("formsV2.investorMatching.fields.email"),
+          });
         }
-        return errors;
+        if (!applicantProfile.phone?.trim()) {
+          errors.phone = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.phone"),
+          });
+        }
+        setFieldErrors(errors);
+        return Object.values(errors);
       },
       content: (
         <>
+          <div className="rounded-xl border border-[#6B1D4A]/20 dark:border-[#E082B2]/20 bg-gradient-to-br from-[#6B1D4A]/5 to-[#B84B82]/5 p-5 space-y-3 mb-6">
+            <h3 className="text-base font-bold text-[#6B1D4A] dark:text-[#F09BC5]">
+              {t("formsV2.investorMatching.instructions.title")}
+            </h3>
+            <ul className="text-sm text-slate-700 dark:text-slate-300 space-y-2 list-none">
+              <li>{t("formsV2.investorMatching.instructions.item1")}</li>
+              <li>{t("formsV2.investorMatching.instructions.item2")}</li>
+              <li>{t("formsV2.investorMatching.instructions.item3")}</li>
+            </ul>
+          </div>
+
           <FormSectionCard title={t("formsV2.investorMatching.sections.enterpriseInfo")}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <MultiLangField
                 label={t("formsV2.investorMatching.fields.enterpriseName")}
                 value={applicantProfile.enterpriseName}
-                onChange={(val) =>
+                error={fieldErrors.enterpriseName}
+                onChange={(val) => {
+                  clearFieldError("enterpriseName");
                   setFormData((prev) => ({
                     ...prev,
                     applicantProfile: { ...prev.applicantProfile, enterpriseName: val },
-                  }))
-                }
+                  }));
+                }}
                 required
               />
               <SelectField
                 label={t("formsV2.investorMatching.fields.enterpriseType")}
                 value={applicantProfile.enterpriseType}
                 placeholder={t("formsV2.common.selectOption")}
-                onChange={(val) =>
+                error={fieldErrors.enterpriseType}
+                onChange={(val) => {
+                  clearFieldError("enterpriseType");
                   setFormData((prev) => ({
                     ...prev,
                     applicantProfile: {
                       ...prev.applicantProfile,
                       enterpriseType: val as EnterpriseType | "",
                     },
-                  }))
-                }
+                  }));
+                }}
                 options={(
                   [
                     "PRIVATE_LIMITED_COMPANY",
@@ -314,41 +400,76 @@ const InvestorMatchingV2Page: React.FC = () => {
             <MultiLangField
               label={t("formsV2.investorMatching.fields.keyContactPersonNameAndDesignation")}
               value={applicantProfile.keyContactPersonNameAndDesignation}
-              onChange={(val) =>
+              error={fieldErrors.keyContactPersonNameAndDesignation}
+              onChange={(val) => {
+                clearFieldError("keyContactPersonNameAndDesignation");
                 setFormData((prev) => ({
                   ...prev,
                   applicantProfile: {
                     ...prev.applicantProfile,
                     keyContactPersonNameAndDesignation: val,
                   },
-                }))
-              }
+                }));
+              }}
               required
             />
             <MultiLangField
               label={t("formsV2.investorMatching.fields.officialAddress")}
               value={applicantProfile.officialAddress}
-              onChange={(val) =>
+              error={fieldErrors.officialAddress}
+              onChange={(val) => {
+                clearFieldError("officialAddress");
                 setFormData((prev) => ({
                   ...prev,
                   applicantProfile: { ...prev.applicantProfile, officialAddress: val },
-                }))
-              }
+                }));
+              }}
               multiline
               rows={2}
               required
             />
-            <PlainTextField
-              label={t("formsV2.investorMatching.fields.emailAndPhone")}
-              value={applicantProfile.emailAndPhone || ""}
-              onChange={(val) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  applicantProfile: { ...prev.applicantProfile, emailAndPhone: val },
-                }))
-              }
-              required
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <PlainTextField
+                label={t("formsV2.investorMatching.fields.email")}
+                value={applicantProfile.email || ""}
+                error={fieldErrors.email}
+                onChange={(val) => {
+                  clearFieldError("email");
+                  setFormData((prev) => ({
+                    ...prev,
+                    applicantProfile: {
+                      ...prev.applicantProfile,
+                      email: val,
+                      emailAndPhone:
+                        val && prev.applicantProfile.phone
+                          ? `${val} / ${prev.applicantProfile.phone}`
+                          : val || prev.applicantProfile.phone || "",
+                    },
+                  }));
+                }}
+                required
+              />
+              <PlainTextField
+                label={t("formsV2.investorMatching.fields.phone")}
+                value={applicantProfile.phone || ""}
+                error={fieldErrors.phone}
+                onChange={(val) => {
+                  clearFieldError("phone");
+                  setFormData((prev) => ({
+                    ...prev,
+                    applicantProfile: {
+                      ...prev.applicantProfile,
+                      phone: val,
+                      emailAndPhone:
+                        prev.applicantProfile.email && val
+                          ? `${prev.applicantProfile.email} / ${val}`
+                          : prev.applicantProfile.email || val || "",
+                    },
+                  }));
+                }}
+                required
+              />
+            </div>
           </FormSectionCard>
 
           <FormSectionCard title={t("formsV2.investorMatching.sections.foundersProfile")}>
@@ -356,10 +477,10 @@ const InvestorMatchingV2Page: React.FC = () => {
               {applicantProfile.keyFoundersTechLeadsProfile.map((founder, idx) => (
                 <div
                   key={idx}
-                  className="rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-4 space-y-4"
+                  className="rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0B1120] p-4 space-y-4"
                 >
                   <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-2">
-                    <span className="text-sm font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+                    <span className="text-sm font-bold text-[#6B1D4A] dark:text-[#F09BC5]">
                       #{idx + 1}
                     </span>
                     {applicantProfile.keyFoundersTechLeadsProfile.length > 1 && (
@@ -425,7 +546,7 @@ const InvestorMatchingV2Page: React.FC = () => {
                     },
                   }))
                 }
-                className="px-4 py-2 rounded-lg border border-[#6B1D4A] text-[#6B1D4A] dark:border-[#FAD154] dark:text-[#FAD154] text-sm font-semibold hover:bg-[#6B1D4A]/5 transition-colors"
+                className="px-4 py-2 rounded-lg border border-[#6B1D4A] text-[#6B1D4A] dark:border-[#E082B2] dark:text-[#F09BC5] text-sm font-semibold hover:bg-[#6B1D4A]/5 transition-colors"
               >
                 {t("formsV2.investorMatching.fields.addFounder")}
               </button>
@@ -439,46 +560,37 @@ const InvestorMatchingV2Page: React.FC = () => {
       title: t("formsV2.investorMatching.steps.step2.title"),
       description: t("formsV2.investorMatching.steps.step2.description"),
       validate: () => {
-        const errors: string[] = [];
+        const errors: Record<string, string> = {};
         if (!hasMultiLangContent(technologyOverview.rdTechnologyName)) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.rdTechnologyName"),
-            })
-          );
+          errors.rdTechnologyName = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.rdTechnologyName"),
+          });
         }
         if (!technologyOverview.targetSectorIndustry) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.targetSectorIndustry"),
-            })
-          );
+          errors.targetSectorIndustry = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.targetSectorIndustry"),
+          });
         }
         if (
           technologyOverview.targetSectorIndustry === "OTHER" &&
           !hasMultiLangContent(technologyOverview.otherSectorIndustry)
         ) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.otherSectorIndustry"),
-            })
-          );
+          errors.otherSectorIndustry = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.otherSectorIndustry"),
+          });
         }
         if (!technologyOverview.currentTechReadinessLevel) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.currentTechReadinessLevel"),
-            })
-          );
+          errors.currentTechReadinessLevel = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.currentTechReadinessLevel"),
+          });
         }
         if (!technologyOverview.intellectualPropertyStatus) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.intellectualPropertyStatus"),
-            })
-          );
+          errors.intellectualPropertyStatus = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.intellectualPropertyStatus"),
+          });
         }
-        return errors;
+        setFieldErrors(errors);
+        return Object.values(errors);
       },
       content: (
         <>
@@ -486,27 +598,31 @@ const InvestorMatchingV2Page: React.FC = () => {
             <MultiLangField
               label={t("formsV2.investorMatching.fields.rdTechnologyName")}
               value={technologyOverview.rdTechnologyName}
-              onChange={(val) =>
+              error={fieldErrors.rdTechnologyName}
+              onChange={(val) => {
+                clearFieldError("rdTechnologyName");
                 setFormData((prev) => ({
                   ...prev,
                   technologyOverview: { ...prev.technologyOverview, rdTechnologyName: val },
-                }))
-              }
+                }));
+              }}
               required
             />
             <SelectField
               label={t("formsV2.investorMatching.fields.targetSectorIndustry")}
               value={technologyOverview.targetSectorIndustry}
               placeholder={t("formsV2.common.selectOption")}
-              onChange={(val) =>
+              error={fieldErrors.targetSectorIndustry}
+              onChange={(val) => {
+                clearFieldError("targetSectorIndustry");
                 setFormData((prev) => ({
                   ...prev,
                   technologyOverview: {
                     ...prev.technologyOverview,
                     targetSectorIndustry: val as TargetSectorIndustry | "",
                   },
-                }))
-              }
+                }));
+              }}
               options={(
                 [
                   "MEDICAL_DEVICES_HEALTH_BIO_TECH",
@@ -526,12 +642,14 @@ const InvestorMatchingV2Page: React.FC = () => {
               <MultiLangField
                 label={t("formsV2.investorMatching.fields.otherSectorIndustry")}
                 value={technologyOverview.otherSectorIndustry || emptyMultiLang()}
-                onChange={(val) =>
+                error={fieldErrors.otherSectorIndustry}
+                onChange={(val) => {
+                  clearFieldError("otherSectorIndustry");
                   setFormData((prev) => ({
                     ...prev,
                     technologyOverview: { ...prev.technologyOverview, otherSectorIndustry: val },
-                  }))
-                }
+                  }));
+                }}
                 required
               />
             )}
@@ -542,15 +660,17 @@ const InvestorMatchingV2Page: React.FC = () => {
               label={t("formsV2.investorMatching.fields.currentTechReadinessLevel")}
               value={technologyOverview.currentTechReadinessLevel}
               placeholder={t("formsV2.common.selectOption")}
-              onChange={(val) =>
+              error={fieldErrors.currentTechReadinessLevel}
+              onChange={(val) => {
+                clearFieldError("currentTechReadinessLevel");
                 setFormData((prev) => ({
                   ...prev,
                   technologyOverview: {
                     ...prev.technologyOverview,
                     currentTechReadinessLevel: val as TechReadinessLevelV2 | "",
                   },
-                }))
-              }
+                }));
+              }}
               options={(
                 [
                   "TRL_5_SYSTEM_PROTOTYPE_VALIDATED",
@@ -568,15 +688,17 @@ const InvestorMatchingV2Page: React.FC = () => {
               label={t("formsV2.investorMatching.fields.intellectualPropertyStatus")}
               value={technologyOverview.intellectualPropertyStatus}
               placeholder={t("formsV2.common.selectOption")}
-              onChange={(val) =>
+              error={fieldErrors.intellectualPropertyStatus}
+              onChange={(val) => {
+                clearFieldError("intellectualPropertyStatus");
                 setFormData((prev) => ({
                   ...prev,
                   technologyOverview: {
                     ...prev.technologyOverview,
                     intellectualPropertyStatus: val as IntellectualPropertyStatusV2 | "",
                   },
-                }))
-              }
+                }));
+              }}
               options={(
                 [
                   "PATENT_GRANTED",
@@ -611,32 +733,27 @@ const InvestorMatchingV2Page: React.FC = () => {
       title: t("formsV2.investorMatching.steps.step3.title"),
       description: t("formsV2.investorMatching.steps.step3.description"),
       validate: () => {
-        const errors: string[] = [];
+        const errors: Record<string, string> = {};
         if (investmentProposal.targetInvestorProfile.length === 0) {
-          errors.push(
-            t("formsV2.common.validationSelectAtLeastOne", {
-              field: t("formsV2.investorMatching.fields.targetInvestorProfile"),
-            })
-          );
+          errors.targetInvestorProfile = t("formsV2.common.validationSelectAtLeastOne", {
+            field: t("formsV2.investorMatching.fields.targetInvestorProfile"),
+          });
         }
         if (
           investmentProposal.capitalRequirement.requestedCapitalAmount === "" ||
           Number(investmentProposal.capitalRequirement.requestedCapitalAmount) <= 0
         ) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.requestedCapitalAmount"),
-            })
-          );
+          errors.requestedCapitalAmount = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.requestedCapitalAmount"),
+          });
         }
         if (investmentProposal.proposedInvestmentStructure.length === 0) {
-          errors.push(
-            t("formsV2.common.validationSelectAtLeastOne", {
-              field: t("formsV2.investorMatching.fields.proposedInvestmentStructure"),
-            })
-          );
+          errors.proposedInvestmentStructure = t("formsV2.common.validationSelectAtLeastOne", {
+            field: t("formsV2.investorMatching.fields.proposedInvestmentStructure"),
+          });
         }
-        return errors;
+        setFieldErrors(errors);
+        return Object.values(errors);
       },
       content: (
         <>
@@ -644,15 +761,19 @@ const InvestorMatchingV2Page: React.FC = () => {
             <MultiSelectCheckboxGroup
               label={t("formsV2.investorMatching.fields.targetInvestorProfile")}
               selectedValues={investmentProposal.targetInvestorProfile}
-              onChange={(next) =>
+              variant="switch"
+              columns={1}
+              error={fieldErrors.targetInvestorProfile}
+              onChange={(next) => {
+                clearFieldError("targetInvestorProfile");
                 setFormData((prev) => ({
                   ...prev,
                   investmentProposal: {
                     ...prev.investmentProposal,
                     targetInvestorProfile: next as TargetInvestorProfileOption[],
                   },
-                }))
-              }
+                }));
+              }}
               options={(
                 [
                   "LOCAL_STRATEGIC_INSTITUTIONAL_INVESTOR",
@@ -671,15 +792,19 @@ const InvestorMatchingV2Page: React.FC = () => {
             <MultiSelectCheckboxGroup
               label={t("formsV2.investorMatching.fields.proposedInvestmentStructure")}
               selectedValues={investmentProposal.proposedInvestmentStructure}
-              onChange={(next) =>
+              variant="switch"
+              columns={1}
+              error={fieldErrors.proposedInvestmentStructure}
+              onChange={(next) => {
+                clearFieldError("proposedInvestmentStructure");
                 setFormData((prev) => ({
                   ...prev,
                   investmentProposal: {
                     ...prev.investmentProposal,
                     proposedInvestmentStructure: next as ProposedInvestmentStructureOption[],
                   },
-                }))
-              }
+                }));
+              }}
               options={(
                 [
                   "DIRECT_EQUITY_PURCHASE_STAKE_SALE",
@@ -701,7 +826,9 @@ const InvestorMatchingV2Page: React.FC = () => {
               <NumberField
                 label={t("formsV2.investorMatching.fields.requestedCapitalAmount")}
                 value={investmentProposal.capitalRequirement.requestedCapitalAmount ?? ""}
-                onChange={(val) =>
+                error={fieldErrors.requestedCapitalAmount}
+                onChange={(val) => {
+                  clearFieldError("requestedCapitalAmount");
                   setFormData((prev) => ({
                     ...prev,
                     investmentProposal: {
@@ -711,8 +838,8 @@ const InvestorMatchingV2Page: React.FC = () => {
                         requestedCapitalAmount: val,
                       },
                     },
-                  }))
-                }
+                  }));
+                }}
                 required
               />
               <SelectField
@@ -830,24 +957,21 @@ const InvestorMatchingV2Page: React.FC = () => {
       title: t("formsV2.investorMatching.steps.step4.title"),
       description: t("formsV2.investorMatching.steps.step4.description"),
       validate: () => {
-        const errors: string[] = [];
+        const errors: Record<string, string> = {};
         if (!hasMultiLangContent(marketOpportunity.coreValuePrepositionAndCompetitiveAdvantage)) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t(
-                "formsV2.investorMatching.fields.coreValuePrepositionAndCompetitiveAdvantage"
-              ),
-            })
-          );
+          errors.coreValuePrepositionAndCompetitiveAdvantage = t("formsV2.common.validationRequired", {
+            field: t(
+              "formsV2.investorMatching.fields.coreValuePrepositionAndCompetitiveAdvantage"
+            ),
+          });
         }
         if (marketOpportunity.marketPotentialAndProjections.targetGeographicMarket.length === 0) {
-          errors.push(
-            t("formsV2.common.validationSelectAtLeastOne", {
-              field: t("formsV2.investorMatching.fields.targetGeographicMarket"),
-            })
-          );
+          errors.targetGeographicMarket = t("formsV2.common.validationSelectAtLeastOne", {
+            field: t("formsV2.investorMatching.fields.targetGeographicMarket"),
+          });
         }
-        return errors;
+        setFieldErrors(errors);
+        return Object.values(errors);
       },
       content: (
         <>
@@ -857,15 +981,17 @@ const InvestorMatchingV2Page: React.FC = () => {
                 "formsV2.investorMatching.fields.coreValuePrepositionAndCompetitiveAdvantage"
               )}
               value={marketOpportunity.coreValuePrepositionAndCompetitiveAdvantage}
-              onChange={(val) =>
+              error={fieldErrors.coreValuePrepositionAndCompetitiveAdvantage}
+              onChange={(val) => {
+                clearFieldError("coreValuePrepositionAndCompetitiveAdvantage");
                 setFormData((prev) => ({
                   ...prev,
                   marketOpportunity: {
                     ...prev.marketOpportunity,
                     coreValuePrepositionAndCompetitiveAdvantage: val,
                   },
-                }))
-              }
+                }));
+              }}
               multiline
               rows={4}
               required
@@ -893,7 +1019,11 @@ const InvestorMatchingV2Page: React.FC = () => {
               selectedValues={
                 marketOpportunity.marketPotentialAndProjections.targetGeographicMarket
               }
-              onChange={(next) =>
+              variant="switch"
+              columns={1}
+              error={fieldErrors.targetGeographicMarket}
+              onChange={(next) => {
+                clearFieldError("targetGeographicMarket");
                 setFormData((prev) => ({
                   ...prev,
                   marketOpportunity: {
@@ -903,8 +1033,8 @@ const InvestorMatchingV2Page: React.FC = () => {
                       targetGeographicMarket: next as TargetGeographicMarketOption[],
                     },
                   },
-                }))
-              }
+                }));
+              }}
               options={(
                 ["LOCAL_SRI_LANKA", "REGIONAL_SOUTH_ASIA", "GLOBAL"] as const
               ).map((code) => ({
@@ -1070,92 +1200,186 @@ const InvestorMatchingV2Page: React.FC = () => {
       title: t("formsV2.investorMatching.steps.step5.title"),
       description: t("formsV2.investorMatching.steps.step5.description"),
       validate: () => {
-        const errors: string[] = [];
+        const errors: Record<string, string> = {};
         if (!hasMultiLangContent(declaration.authorizedSignatoryName)) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.authorizedSignatoryName"),
-            })
-          );
+          errors.authorizedSignatoryName = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.authorizedSignatoryName"),
+          });
         }
         if (!hasMultiLangContent(declaration.authorizedSignatoryDesignation)) {
-          errors.push(
-            t("formsV2.common.validationRequired", {
-              field: t("formsV2.investorMatching.fields.authorizedSignatoryDesignation"),
-            })
-          );
+          errors.authorizedSignatoryDesignation = t("formsV2.common.validationRequired", {
+            field: t("formsV2.investorMatching.fields.authorizedSignatoryDesignation"),
+          });
         }
         if (!declaration.agreedToTerms) {
-          errors.push(t("formsV2.common.validationAgreeTerms"));
+          errors.agreedToTerms = t("formsV2.common.validationAgreeTerms");
         }
-        return errors;
+        setFieldErrors(errors);
+        return Object.values(errors);
       },
       content: (
         <>
           <FormSectionCard title={t("formsV2.investorMatching.sections.attachmentsSection")}>
-            <div className="space-y-4">
+            <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">
+              {t("formsV2.investorMatching.sections.attachmentsDescription")}
+            </p>
+            <div className="space-y-2.5">
               {ATTACHMENT_KEYS.map((key) => (
-                <div key={key} className="space-y-2">
-                  <SingleFileUploadField
-                    label={t(`formsV2.investorMatching.fields.${key}`)}
-                    file={attachmentFiles[key]}
-                    onChange={(file) => {
-                      setAttachmentFiles((prev) => ({ ...prev, [key]: file }));
-                      setFormData((prev) => ({
-                        ...prev,
-                        attachments: {
-                          ...prev.attachments,
-                          [key]: {
-                            ...prev.attachments[key],
-                            isProvided: Boolean(file),
-                          },
+                <SwitchToggleRow
+                  key={key}
+                  label={t(`formsV2.investorMatching.fields.${key}`)}
+                  checked={Boolean(attachments[key]?.isProvided)}
+                  onChange={(checked) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      attachments: {
+                        ...prev.attachments,
+                        [key]: {
+                          ...prev.attachments[key],
+                          isProvided: checked,
                         },
-                      }));
-                    }}
-                  />
-                  <CheckboxField
-                    label={`${t(`formsV2.investorMatching.fields.${key}`)} — ${t("formsV2.common.providedCheckbox")}`}
-                    checked={attachments[key].isProvided}
-                    onChange={(checked) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        attachments: {
-                          ...prev.attachments,
-                          [key]: {
-                            ...prev.attachments[key],
-                            isProvided: checked,
-                          },
-                        },
-                      }))
-                    }
-                  />
-                </div>
+                      },
+                    }))
+                  }
+                />
               ))}
+            </div>
+
+            {/* Single Multi-File Upload Section (.pdf, .zip only) */}
+            <div className="mt-6 pt-6 border-t border-slate-200 dark:border-white/10 space-y-3">
+              <div
+                data-field-error={fieldErrors.uploadedFiles ? "true" : undefined}
+                className={`rounded-xl border border-dashed ${
+                  fieldErrors.uploadedFiles
+                    ? "border-red-500 dark:border-red-500"
+                    : "border-slate-300 dark:border-white/25"
+                } bg-white dark:bg-[#0B1120] p-5 sm:p-6 space-y-4`}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm sm:text-base font-bold text-[#6B1D4A] dark:text-[#F09BC5]">
+                      {t("formsV2.commercialization.uploadCategories.singleUploadTitle")}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      .pdf / .zip â€” Max 50MB per file
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="inline-flex items-center px-4 py-2 rounded-lg bg-[#6B1D4A] hover:bg-[#4C1333] text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors">
+                      {t("formsV2.commercialization.uploadCategories.chooseFiles")}
+                      <input
+                        type="file"
+                        multiple
+                        accept=".pdf,.zip,application/pdf,application/zip,application/x-zip-compressed"
+                        onChange={(e) => {
+                          handleFileSelection(e.target.files);
+                          e.target.value = "";
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                    {uploadedFiles.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUploadedFiles([]);
+                          clearFieldError("uploadedFiles");
+                        }}
+                        className="text-xs sm:text-sm font-semibold text-red-600 dark:text-red-400 hover:underline"
+                      >
+                        {t("formsV2.commercialization.uploadCategories.clear")}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {uploadedFiles.length === 0 ? (
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    {t("formsV2.commercialization.uploadCategories.noFileChosen")}
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-slate-200 dark:divide-white/10 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
+                    {uploadedFiles.map((file, idx) => (
+                      <li
+                        key={`${file.name}-${file.size}-${idx}`}
+                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
+                      >
+                        <span className="text-emerald-700 dark:text-emerald-400 font-medium truncate">
+                          {file.name}{" "}
+                          <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">
+                            ({(file.size / 1024).toFixed(1)} KB)
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setUploadedFiles((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline shrink-0"
+                        >
+                          {t("formsV2.common.remove")}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {fieldErrors.uploadedFiles && (
+                  <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400 mt-1.5">
+                    {fieldErrors.uploadedFiles}
+                  </p>
+                )}
+              </div>
             </div>
           </FormSectionCard>
 
           <FormSectionCard title={t("formsV2.investorMatching.sections.declarationSection")}>
+            <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 p-4 space-y-3 mb-5">
+              <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                {t("formsV2.investorMatching.declarationTerms.title")}
+              </h4>
+              <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                <p>
+                  <strong className="text-slate-700 dark:text-slate-200">{t("formsV2.investorMatching.declarationTerms.item1Title")}: </strong>
+                  {t("formsV2.investorMatching.declarationTerms.item1Desc")}
+                </p>
+                <p>
+                  <strong className="text-slate-700 dark:text-slate-200">{t("formsV2.investorMatching.declarationTerms.item2Title")}: </strong>
+                  {t("formsV2.investorMatching.declarationTerms.item2Desc")}
+                </p>
+                <p>
+                  <strong className="text-slate-700 dark:text-slate-200">{t("formsV2.investorMatching.declarationTerms.item3Title")}: </strong>
+                  {t("formsV2.investorMatching.declarationTerms.item3Desc")}
+                </p>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <MultiLangField
                 label={t("formsV2.investorMatching.fields.authorizedSignatoryName")}
                 value={declaration.authorizedSignatoryName}
-                onChange={(val) =>
+                error={fieldErrors.authorizedSignatoryName}
+                onChange={(val) => {
+                  clearFieldError("authorizedSignatoryName");
                   setFormData((prev) => ({
                     ...prev,
                     declaration: { ...prev.declaration, authorizedSignatoryName: val },
-                  }))
-                }
+                  }));
+                }}
                 required
               />
               <MultiLangField
                 label={t("formsV2.investorMatching.fields.authorizedSignatoryDesignation")}
                 value={declaration.authorizedSignatoryDesignation}
-                onChange={(val) =>
+                error={fieldErrors.authorizedSignatoryDesignation}
+                onChange={(val) => {
+                  clearFieldError("authorizedSignatoryDesignation");
                   setFormData((prev) => ({
                     ...prev,
                     declaration: { ...prev.declaration, authorizedSignatoryDesignation: val },
-                  }))
-                }
+                  }));
+                }}
                 required
               />
               <DateField
@@ -1170,22 +1394,17 @@ const InvestorMatchingV2Page: React.FC = () => {
               />
             </div>
 
-            <SingleFileUploadField
-              label={t("formsV2.investorMatching.fields.authorizedSignatorySignatureUrl")}
-              file={signatureFile}
-              accept=".png,.jpg,.jpeg,.pdf"
-              onChange={setSignatureFile}
-            />
-
-            <CheckboxField
+            <SwitchToggleRow
               label={t("formsV2.investorMatching.fields.agreedToTerms")}
               checked={declaration.agreedToTerms}
-              onChange={(checked) =>
+              error={fieldErrors.agreedToTerms}
+              onChange={(checked) => {
+                clearFieldError("agreedToTerms");
                 setFormData((prev) => ({
                   ...prev,
                   declaration: { ...prev.declaration, agreedToTerms: checked },
-                }))
-              }
+                }));
+              }}
               required
             />
           </FormSectionCard>
@@ -1204,6 +1423,7 @@ const InvestorMatchingV2Page: React.FC = () => {
       serverError={serverError}
       submittedApplicationId={submittedAppId}
       onResetForm={handleReset}
+      hideTopErrorBox={true}
     />
   );
 };

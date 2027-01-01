@@ -1,6 +1,6 @@
 import { FC, useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { FilePlus, FolderOpen } from "lucide-react";
+import { FilePlus, FolderOpen, ArrowRight } from "lucide-react";
 import UserContext from "../../../store/UserContext.tsx";
 import { useTranslation } from "react-i18next";
 
@@ -16,7 +16,13 @@ const Proposal: FC = () => {
   const cards = [
     {
       id: "submit-new",
+      number: "01",
       title: t("proposal.submitNewProposal"),
+      ctaLabel: t("formsV2.portal.startApplication"),
+      accent: "#7B1E4A",
+      tint: "#FDF2F7",
+      borderTint: "#F3D6E4",
+      isPrimary: true,
       Icon: FilePlus,
       action: () => navigate("/applications"),
     },
@@ -24,7 +30,13 @@ const Proposal: FC = () => {
       ? [
           {
             id: "view-mine",
+            number: "02",
             title: t("proposal.viewMyProposals"),
+            ctaLabel: t("proposal.viewMyProposals"),
+            accent: "#6D28D9",
+            tint: "#F5F3FF",
+            borderTint: "#E4DCFE",
+            isPrimary: false,
             Icon: FolderOpen,
             action: () => navigate("/view-my-proposals"),
           },
@@ -33,45 +45,80 @@ const Proposal: FC = () => {
   ];
 
   return (
-    <div className="min-h-[calc(100vh-80px)] flex flex-col justify-center bg-white dark:bg-[#0D050A] py-20 sm:py-24">
-      <div className="max-w-screen-xl w-full mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8 items-stretch">
-          {/* Top-Left Title & Description Block (No Badge) */}
-          <div className="flex flex-col justify-center py-2 pr-4">
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-slate-900 dark:text-white">
-              {t("proposal.titleLine1", "Manage Your")}
-              <span className="block text-primary dark:text-[#FAD154] mt-1">
-                {t("proposal.titleLine2", "Proposals")}
+    <div className="flex-1 flex items-center bg-[#F5F6F8] text-[#0F172A] py-12 sm:py-16 lg:py-20">
+      <div className="pub-container w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left Title & Description Block (Original Side-by-Side Layout) */}
+          <div className="lg:col-span-4 pt-1 text-left">
+            <div className="w-9 h-[2.5px] bg-[#7B1E4A] mb-4" aria-hidden="true" />
+            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.12] text-[#0F172A]">
+              {t("proposal.titleLine1")}
+              <span className="block text-[#7B1E4A] mt-1">
+                {t("proposal.titleLine2")}
               </span>
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-slate-500 dark:text-slate-300 leading-relaxed max-w-sm">
-              {t(
-                "proposal.subtitle",
-                "Choose whether to submit a new application or track your existing submissions."
-              )}
+            <p className="mt-4 text-sm sm:text-base text-[#475569] leading-relaxed max-w-sm">
+              {t("proposal.subtitle")}
             </p>
           </div>
 
-          {/* Larger Flat Soft-Tinted Category Cards */}
-          {cards.map((card) => (
-            <button
-              key={card.id}
-              type="button"
-              onClick={card.action}
-              className="group text-left rounded-2xl bg-[#FAF3F7] hover:bg-[#F4E7EE] dark:bg-white/[0.04] dark:hover:bg-white/[0.08] border border-transparent hover:border-primary/20 dark:hover:border-white/15 p-9 sm:p-11 min-h-[290px] sm:min-h-[320px] flex flex-col justify-between transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40"
-            >
-              <div>
-                <card.Icon
-                  size={54}
-                  strokeWidth={1.6}
-                  className="text-primary dark:text-[#FAD154] transition-transform duration-200 group-hover:scale-105"
-                />
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight mt-12">
-                {card.title}
-              </h2>
-            </button>
-          ))}
+          {/* Right Action Cards (Institutional Style) */}
+          <div
+            className={`lg:col-span-8 grid grid-cols-1 ${
+              cards.length > 1 ? "sm:grid-cols-2" : "max-w-md"
+            } gap-6`}
+          >
+            {cards.map((card) => (
+              <button
+                key={card.id}
+                type="button"
+                onClick={card.action}
+                className="group text-left bg-white border border-[#E5E7EB] hover:border-[#CBD5E1] rounded-[4px] shadow-[0_1px_3px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)] transition-all duration-150 flex flex-col justify-between overflow-hidden cursor-pointer focus:outline-none min-h-[260px] sm:min-h-[280px]"
+                style={{ borderTop: `3px solid ${card.accent}` }}
+              >
+                <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-4">
+                    <div
+                      className="w-12 h-12 rounded-[4px] flex items-center justify-center border shrink-0 transition-transform duration-150 group-hover:scale-105"
+                      style={{
+                        backgroundColor: card.tint,
+                        borderColor: card.borderTint,
+                        color: card.accent,
+                      }}
+                    >
+                      <card.Icon size={24} strokeWidth={1.75} aria-hidden="true" />
+                    </div>
+                    <span className="text-xs font-bold tracking-[0.16em] text-[#94A3B8]">
+                      {card.number}
+                    </span>
+                  </div>
+
+                  <h2 className="mt-10 text-xl sm:text-2xl font-extrabold text-[#0F172A] group-hover:text-[#7B1E4A] transition-colors tracking-tight leading-snug">
+                    {card.title}
+                  </h2>
+                </div>
+
+                <div className="px-7 sm:px-8 py-4 bg-[#F8FAFC] border-t border-[#E5E7EB] flex items-center justify-between gap-3">
+                  <span
+                    className="text-xs sm:text-sm font-bold tracking-[0.04em]"
+                    style={{ color: card.accent }}
+                  >
+                    {card.ctaLabel}
+                  </span>
+                  <span
+                    className="w-8 h-8 rounded-[4px] flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5"
+                    style={{
+                      backgroundColor: card.isPrimary ? card.accent : "#FFFFFF",
+                      color: card.isPrimary ? "#FFFFFF" : card.accent,
+                      border: card.isPrimary ? "none" : `1px solid ${card.borderTint}`,
+                    }}
+                  >
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

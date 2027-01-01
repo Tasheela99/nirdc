@@ -24,7 +24,7 @@ const getUnopenedProposalsCount = async (req, res) => {
         return res.status(500).json({
             status: false,
             message: 'Error fetching unopened proposals count',
-            error: error.message
+            ...(process.env.NODE_ENV === 'development' ? { error: error.message } : {})
         });
     }
 };

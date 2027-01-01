@@ -1,5 +1,8 @@
 const InvestorMatchingV2 = require('../schemas/InvestorMatchingV2Schema');
-const { createApplicationHandlers } = require('../services/ApplicationV2Service');
+const { createApplicationHandlers, parseJsonField, httpError } = require('../services/ApplicationV2Service');
+const { handleFileUploads } = require('../utils/FileUploadAwsUtil');
+
+const FOLDER = 'investor-matching-application-v2-resource';
 
 // Upload field names are the schema paths they populate.
 const UPLOAD_SPECS = [
@@ -12,12 +15,32 @@ const UPLOAD_SPECS = [
     { field: 'declaration.authorizedSignatorySignatureUrl', kind: 'url' }
 ];
 
+const processUploads = async ({ payload, files, userId }) => {
+    const existing = Array.isArray(payload.requiredDocuments) ? payload.requiredDocuments : [];
+    payload.requiredDocuments = existing.filter((doc) => doc && doc.fileUrl);
+
+    const uploaded = files && files.requiredDocuments;
+    if (!uploaded) return;
+
+    const types = parseJsonField(payload.requiredDocumentTypes, 'requiredDocumentTypes') || [];
+    if (!Array.isArray(types)) {
+        throw httpError(400, "'requiredDocumentTypes' must be a JSON array.");
+    }
+    delete payload.requiredDocumentTypes;
+
+    const urls = await handleFileUploads(uploaded, FOLDER, userId, 'requiredDocuments');
+    urls.forEach((fileUrl, index) => {
+        payload.requiredDocuments.push({ documentType: types[index] || {}, fileUrl });
+    });
+};
+
 const handlers = createApplicationHandlers({
     Model: InvestorMatchingV2,
     idPrefix: 'INVM',
     label: 'Investor Matching Application',
-    folder: 'investor-matching-application-v2-resource',
-    uploadSpecs: UPLOAD_SPECS
+    folder: FOLDER,
+    uploadSpecs: UPLOAD_SPECS,
+    processUploads
 });
 
 module.exports = {
@@ -27,6 +50,7 @@ module.exports = {
     getInvestorMatchingApplicationsByUser: handlers.getByUser,
     getInvestorMatchingApplicationsCount: handlers.getCount,
     updateApplicationStatus: handlers.updateStatus,
-    getApplicationsByStatus: handlers.getByStatus
+    getApplicationsByStatus: handlers.getByStatus,
+    deleteInvestorMatchingApplication: handlers.remove
 };
 

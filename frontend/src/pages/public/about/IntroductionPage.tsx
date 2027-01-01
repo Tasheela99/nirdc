@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import PageHero from "@/components/common/PageHero";
+import PublicPageHero from "@/components/public/PublicPageHero";
+import { PublicSectionHeader } from "@/components/public/PublicPrimitives";
 import VisionMissionSection from "../home/VisionMissionSection";
 import aboutUsContentApi, {
   ObjectiveData,
@@ -287,7 +288,7 @@ const defaultCoreValues = [
   },
 ];
 
-const IntroductionPage: React.FC = () => {
+const IntroductionPage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const { t, i18n } = useTranslation();
   const currentLang = i18n.language || "en";
 
@@ -382,92 +383,68 @@ const IntroductionPage: React.FC = () => {
         }));
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0c050b] text-gray-900 dark:text-gray-100">
-      <PageHero
-        badge={t("header.about", "About Us")}
+    <div className={(embedded ? "" : "min-h-screen ") + "bg-[#F5F6F8] text-[#0F172A]"}>
+      <PublicPageHero
+        variant={embedded ? "section" : "hero"}
+        badge={t("header.about", "About")}
         title={t("header.aboutIntroduction", "Introduction")}
         subtitle={t(
           "about.introSubtitle",
           "Our strategic vision, mission, objectives, responsibilities, and core values driving national research commercialisation."
         )}
         breadcrumbs={[
-          { label: t("header.about", "About Us"), href: "/about-us" },
+          { label: t("header.about", "About"), href: "/about-us" },
           { label: t("header.aboutIntroduction", "Introduction") },
         ]}
       />
 
       {/* 1. VISION & MISSION */}
-      <section id="vision-mission-section-wrapper" className="bg-[#edf2f7] dark:bg-[#151c28]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-2 text-center">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            {t("about.visionMission", "Our Vision & Mission")}
-          </h2>
+      <section id="vision-mission-section-wrapper" className="bg-[#F5F6F8] pt-14 sm:pt-16 pb-4">
+        <div className="pub-container">
+          <PublicSectionHeader title={t("about.visionMission", "Our Vision & Mission")} />
         </div>
-
         <VisionMissionSection
           showQuickLinks={false}
           showComplaintsBar={false}
+          noBackground={true}
         />
       </section>
 
-      {/* Horizontal Divider */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <hr className="border-t border-slate-200/90 dark:border-white/10" />
-      </div>
+      {/* 2. OBJECTIVES — Seamless 3-column architectural editorial grid */}
+      <section id="objectives-section-wrapper" className="py-16 sm:py-20 bg-white border-t border-[#E5E7EB]">
+        <div className="pub-container space-y-10">
+          <PublicSectionHeader title={t("about.objectives", "Our Objectives")} />
 
-      {/* 2. OBJECTIVES (with distinctive background color and NO icons as requested) */}
-      <section id="objectives-section-wrapper" className="py-12 sm:py-16 bg-white dark:bg-[#0c050b]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="text-center pb-2">
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              {t("about.objectives", "Our Objectives")}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="pub-editorial-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {objectives.map((item, index) => (
-              <div
-                key={index}
-                className="p-7 sm:p-8 rounded-3xl bg-white dark:bg-white/5 border border-slate-200/90 dark:border-white/10 shadow-xs hover:shadow-lg transition-all duration-300 space-y-3 hover:-translate-y-1 flex flex-col justify-between"
-              >
-                <div className="space-y-3">
+              <div key={index} className="pub-editorial-cell flex flex-col justify-between">
+                <div>
                   {item.badge && (
-                    <div>
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300">
-                        {item.badge}
-                      </span>
-                    </div>
+                    <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-[#7B1E4A] mb-2.5">
+                      {item.badge}
+                    </span>
                   )}
-                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                  <h3 className="text-base sm:text-lg font-bold text-[#0F172A] leading-snug mb-3">
                     {item.title}
                   </h3>
+                  {item.description && (
+                    <p className="text-sm text-[#475569] leading-relaxed">
+                      {item.description}
+                    </p>
+                  )}
                 </div>
-                {item.description && (
-                  <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed pt-1">
-                    {item.description}
-                  </p>
-                )}
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Horizontal Divider */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <hr className="border-t border-slate-200/90 dark:border-white/10" />
-      </div>
+      {/* 3. RESPONSIBILITIES — Stacked editorial accordion with burgundy left bar */}
+      <section id="responsibilities-section-wrapper" className="py-16 sm:py-20 bg-[#F5F6F8] border-t border-[#E5E7EB]">
+        <div className="pub-container space-y-10">
+          <PublicSectionHeader title={t("about.responsibilities", "Our Responsibilities")} />
 
-      {/* 3. RESPONSIBILITIES */}
-      <section id="responsibilities-section-wrapper" className="py-12 sm:py-16 bg-[#edf2f7] dark:bg-[#151c28]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="text-center pb-2">
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              {t("about.responsibilities", "Our Responsibilities")}
-            </h2>
-          </div>
-
-          <div className="space-y-4">
+          <div className="pub-card overflow-hidden divide-y divide-[#E5E7EB]">
             {duties.map((item, index) => {
               const IconComponent = iconMap[item.icon] || ShieldCheck;
               const isOpen = openDutyIndex === index;
@@ -475,42 +452,48 @@ const IntroductionPage: React.FC = () => {
               return (
                 <div
                   key={index}
-                  className="rounded-2xl bg-white dark:bg-white/5 border border-slate-200/90 dark:border-white/10 shadow-xs overflow-hidden transition-all duration-200"
+                  className={`transition-colors ${
+                    isOpen ? "border-l-[3px] border-l-[#7B1E4A] bg-white" : "bg-white"
+                  }`}
                 >
                   <button
                     type="button"
                     onClick={() => toggleDuty(index)}
-                    className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+                    className="w-full px-5 sm:px-7 py-5 flex items-center justify-between gap-4 text-left hover:bg-[#F8FAFC] transition-colors cursor-pointer"
                     aria-expanded={isOpen}
                   >
                     <div className="flex items-center gap-4 min-w-0">
-                      <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary dark:text-pink-400 flex items-center justify-center shrink-0">
-                        <IconComponent size={24} />
+                      <div className="w-10 h-10 rounded-[4px] bg-[#FDF2F7] border border-[#F3D6E4] text-[#7B1E4A] flex items-center justify-center shrink-0">
+                        <IconComponent size={18} strokeWidth={1.8} aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-xs font-bold uppercase tracking-wider text-primary dark:text-pink-400 block mb-0.5">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#7B1E4A] block mb-0.5">
                           {item.section}
                         </span>
-                        <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                        <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">
                           {item.title}
                         </h3>
                       </div>
                     </div>
 
                     <ChevronDown
-                      size={20}
-                      className={`text-slate-400 shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-primary" : ""
+                      size={18}
+                      aria-hidden="true"
+                      className={`text-[#64748B] shrink-0 transition-transform duration-200 ${
+                        isOpen ? "rotate-180 text-[#7B1E4A]" : ""
                       }`}
                     />
                   </button>
 
                   {isOpen && (
-                    <div className="px-5 sm:px-6 pb-6 pt-2 border-t border-slate-100 dark:border-white/5">
-                      <ul className="space-y-2.5 ml-1 sm:ml-16">
+                    <div className="px-5 sm:px-7 pb-6 pt-1">
+                      <ul className="space-y-2.5 sm:ml-14 pt-2 border-t border-[#F1F5F9]">
                         {item.points.map((point, pIdx) => (
-                          <li key={pIdx} className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300">
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />
+                          <li key={pIdx} className="flex items-start gap-2.5 text-sm text-[#475569]">
+                            <span
+                              className="w-1.5 h-1.5 rounded-full bg-[#C85A91] mt-2 shrink-0"
+                              aria-hidden="true"
+                            />
                             <span className="leading-relaxed">{point}</span>
                           </li>
                         ))}
@@ -524,37 +507,25 @@ const IntroductionPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Horizontal Divider */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <hr className="border-t border-slate-200/90 dark:border-white/10" />
-      </div>
+      {/* 4. CORE VALUES — Seamless 3-column editorial grid */}
+      <section id="values-section-wrapper" className="py-16 sm:py-20 bg-white border-t border-[#E5E7EB]">
+        <div className="pub-container space-y-10">
+          <PublicSectionHeader title={t("about.values", "Our Values")} />
 
-      {/* 4. CORE VALUES */}
-      <section id="values-section-wrapper" className="py-12 sm:py-16 bg-white dark:bg-[#0c050b]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="text-center pb-2">
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              {t("about.values", "Our Values")}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="pub-editorial-grid pub-editorial-grid--lift grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {values.map((val, index) => {
               const IconComponent = iconMap[val.icon] || Sparkles;
 
               return (
-                <div
-                  key={index}
-                  className="p-7 sm:p-8 rounded-3xl bg-white dark:bg-white/5 border border-slate-200/90 dark:border-white/10 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between hover:-translate-y-1"
-                >
+                <div key={index} className="pub-editorial-cell pub-editorial-cell--lift flex flex-col justify-between">
                   <div>
-                    <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-5">
-                      <IconComponent size={24} />
+                    <div className="w-10 h-10 rounded-[4px] bg-[#FDF2F7] border border-[#F3D6E4] text-[#7B1E4A] flex items-center justify-center mb-5">
+                      <IconComponent size={19} strokeWidth={1.8} aria-hidden="true" />
                     </div>
-                    <h3 className="text-lg sm:text-xl font-bold mb-3 text-slate-900 dark:text-white">
+                    <h3 className="text-base sm:text-lg font-bold text-[#0F172A] mb-2.5">
                       {val.title}
                     </h3>
-                    <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+                    <p className="text-sm text-[#475569] leading-relaxed">
                       {val.description}
                     </p>
                   </div>

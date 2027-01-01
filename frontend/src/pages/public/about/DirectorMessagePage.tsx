@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
-import PageHero from "@/components/common/PageHero";
+import PublicPageHero from "@/components/public/PublicPageHero";
 import { Quote, Award, CheckCircle } from "lucide-react";
 import aboutUsContentApi, { DirectorMessageData, getMultiLangText } from "@/api/AboutUsContentApi";
 import { useTranslation } from "react-i18next";
 
-const DirectorMessagePage: React.FC = () => {
+const DirectorMessagePage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const { t, i18n } = useTranslation();
   const currentLang = i18n.language || "en";
 
@@ -70,63 +70,65 @@ const DirectorMessagePage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0c050b] text-gray-900 dark:text-gray-100">
-      <PageHero
+    <div className={(embedded ? "" : "min-h-screen ") + "bg-[#F5F6F8] text-[#0F172A]"}>
+      <PublicPageHero
+        variant={embedded ? "section" : "hero"}
         badge={badge}
         title={title}
         subtitle="A personal address from the Director General on our mission to unlock Sri Lanka's intellectual potential."
         breadcrumbs={[
-          { label: t('header.about', 'About Us'), href: "/about-us" },
+          { label: t("header.about", "About"), href: "/about-us" },
           { label: title },
         ]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-16">
-        {/* Main Quote Callout Card */}
-        <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-primary/10 via-white dark:via-white/5 to-white dark:to-[#1A0D15] relative overflow-hidden">
-          <Quote className="absolute top-6 right-8 text-primary/15 dark:text-pink-400/15 w-24 h-24 pointer-events-none" />
-
-          <div className="relative z-10 space-y-6">
-            <span className="text-xs font-bold uppercase tracking-widest text-primary dark:text-pink-400 flex items-center gap-2">
-              Director General's Statement
+      <div className="pub-container py-14 sm:py-20 space-y-10">
+        {/* Quote Callout Card */}
+        <div className="pub-card border-l-[3px] border-l-[#7B1E4A] p-7 sm:p-10 relative overflow-hidden">
+          <Quote
+            aria-hidden="true"
+            className="absolute top-6 right-8 text-[#7B1E4A]/10 w-20 h-20 pointer-events-none"
+          />
+          <div className="relative z-10 space-y-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7B1E4A] block">
+              Director General&apos;s Statement
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold leading-snug">
-              "{quote}"
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#0F172A] leading-snug max-w-4xl">
+              &ldquo;{quote}&rdquo;
             </h2>
           </div>
         </div>
 
-        {/* Message Body with Profile */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
-          {/* Profile Card */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 shadow-sm text-center space-y-4">
-            <div className="w-40 h-40 mx-auto rounded-full bg-gradient-to-tr from-primary to-pink-500 p-1 shadow-lg">
+        {/* Profile + Letter */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-4 pub-card p-6 sm:p-7 text-center space-y-4">
+            <div className="w-32 h-32 mx-auto rounded-[4px] border-2 border-[#F3D6E4] p-1 bg-[#FDF2F7]">
               {directorImage ? (
                 <img
                   src={directorImage}
                   alt={directorName}
-                  className="w-full h-full rounded-full object-cover"
+                  className="w-full h-full rounded-[2px] object-cover"
                 />
               ) : (
-                <div className="w-full h-full rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center overflow-hidden">
-                  <span className="text-4xl font-black text-primary dark:text-pink-300">NIRDC</span>
+                <div className="w-full h-full rounded-[2px] bg-[#0F172A] flex items-center justify-center">
+                  <span className="text-2xl font-extrabold tracking-wider text-white">NIRDC</span>
                 </div>
               )}
             </div>
             <div>
-              <h3 className="text-xl font-bold">{directorName}</h3>
-              <p className="text-xs font-semibold text-primary dark:text-pink-400 uppercase tracking-wider mt-1">
+              <h3 className="text-lg font-bold text-[#0F172A]">{directorName}</h3>
+              <p className="text-[11px] font-bold text-[#7B1E4A] uppercase tracking-[0.12em] mt-1">
                 {directorRole}
               </p>
             </div>
             {credentials.length > 0 && (
-              <div className="pt-4 border-t border-gray-100 dark:border-white/10 text-xs text-gray-500 space-y-2 text-left">
+              <div className="pt-4 border-t border-[#E5E7EB] text-xs text-[#475569] space-y-2.5 text-left">
                 {credentials.map((cred, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
+                  <div key={idx} className="flex items-center gap-2.5">
                     {idx === 0 ? (
-                      <Award size={14} className="text-primary dark:text-pink-400 shrink-0" />
+                      <Award size={15} className="text-[#7B1E4A] shrink-0" aria-hidden="true" />
                     ) : (
-                      <CheckCircle size={14} className="text-primary dark:text-pink-400 shrink-0" />
+                      <CheckCircle size={15} className="text-[#7B1E4A] shrink-0" aria-hidden="true" />
                     )}
                     <span>{cred}</span>
                   </div>
@@ -135,23 +137,14 @@ const DirectorMessagePage: React.FC = () => {
             )}
           </div>
 
-          {/* Letter Body */}
-          <div className="lg:col-span-2 space-y-6 text-gray-700 dark:text-gray-300 leading-relaxed text-base sm:text-lg">
-            <p className="font-semibold text-gray-900 dark:text-white">
-              Ayubowan and warm greetings,
-            </p>
-
+          <div className="lg:col-span-8 pub-card p-7 sm:p-10 space-y-5 text-[#475569] leading-relaxed text-sm sm:text-base">
+            <p className="font-semibold text-[#0F172A]">Ayubowan and warm greetings,</p>
             {paragraphs.map((p, idx) => (
               <p key={idx}>{p}</p>
             ))}
-
-            <div className="pt-6">
-              <p className="font-bold text-gray-900 dark:text-white text-base">
-                {signoffName}
-              </p>
-              <p className="text-sm text-gray-500">
-                {signoffRole}
-              </p>
+            <div className="pt-6 border-t border-[#E5E7EB]">
+              <p className="font-bold text-[#0F172A] text-base">{signoffName}</p>
+              <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">{signoffRole}</p>
             </div>
           </div>
         </div>

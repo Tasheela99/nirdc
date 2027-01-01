@@ -1,9 +1,11 @@
+const crypto = require('crypto');
 const dns = require('dns');
 const https = require('https');
 const fs = require('fs').promises; // Use promise-based fs
 const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const { NodeHttpHandler } = require('@smithy/node-http-handler');
 const dotenv = require('dotenv');
+const { validateUploadedFile } = require('./SecuritySanitizerUtil');
 
 dotenv.config();
 
@@ -42,13 +44,19 @@ const awsFolderNames = {
     downloads: 'downloads',
 };
 
-const uploadFileToAws = async (fileName, filePath) => {
+const uploadFileToAws = async (fileName, filePathOrBuffer, contentType, downloadFileName) => {
     try {
-        const fileContent = await fs.readFile(filePath);
+        const fileContent = Buffer.isBuffer(filePathOrBuffer)
+            ? filePathOrBuffer
+            : await fs.readFile(filePathOrBuffer);
+        const safeDispositionName = (downloadFileName || 'document')
+            .replace(/[^a-zA-Z0-9._-]/g, '_');
         const command = new PutObjectCommand({
             Bucket: process.env.AWS_BUCKET_NAME,
             Key: fileName,
             Body: fileContent,
+            ContentType: contentType || 'application/octet-stream',
+            ContentDisposition: `attachment; filename="${safeDispositionName}"`,
         });
 
         await s3Client.send(command);
@@ -108,10 +116,25 @@ const handleFileUploads = async (files, folder, userId, internalFolder) => {
 
     for (const file of fileArray) {
         try {
-            const sanitizedFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-            const fileName = `${folder}/${userId}/${internalFolder}/${Date.now()}-${sanitizedFileName}`;
+            if (!file || !file.name || typeof file.name !== 'string') {
+                const err = new Error('Invalid file payload.');
+                err.status = 400;
+                throw err;
+            }
 
-            const uploadSuccess = await uploadFileToAws(fileName, file.tempFilePath);
+            const fileContent = file.tempFilePath
+                ? await fs.readFile(file.tempFilePath)
+                : (Buffer.isBuffer(file.data) ? file.data : Buffer.alloc(0));
+
+            const { sanitizedFileName, contentType } = validateUploadedFile(file, fileContent);
+
+            const randomSuffix = crypto.randomBytes(8).toString('hex');
+            const safeFolder = String(folder || 'uploads').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const safeUserId = String(userId || 'anon').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const safeInternal = String(internalFolder || 'files').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const fileName = `${safeFolder}/${safeUserId}/${safeInternal}/${Date.now()}-${randomSuffix}-${sanitizedFileName}`;
+
+            const uploadSuccess = await uploadFileToAws(fileName, fileContent, contentType, sanitizedFileName);
             if (!uploadSuccess) {
                 console.error(`Upload failed for file: ${sanitizedFileName}`);
                 throw new Error(`Failed to upload document: ${sanitizedFileName}`);
@@ -120,11 +143,14 @@ const handleFileUploads = async (files, folder, userId, internalFolder) => {
             const fileUrl = getFileUrlFromAws(fileName);
             uploadedUrls.push(fileUrl);
         } catch (error) {
-            console.error(`Error processing file ${file.name}:`, error);
-            throw new Error(`Failed to upload ${file.name}: ${error.message}`);
+            console.error(`Error processing file ${file?.name}:`, error.message);
+            if (error.status) {
+                throw error;
+            }
+            throw new Error(`Failed to upload ${file?.name || 'file'}: ${error.message}`);
         } finally {
-            if (file.tempFilePath) {
-                await fs.unlink(file.tempFilePath).catch(() => {});
+            if (file?.tempFilePath) {
+                await fs.unlink(file.tempFilePath).catch(() => { });
             }
         }
     }
@@ -157,4 +183,4 @@ const deleteFileFromAws = async (fileName) => {
 };
 
 
-module.exports = { uploadFileToAws, getFileUrlFromAws, awsFolderNames, handleFileUploads, deleteFileFromAws, extractFileNameFromUrl };
+module.exports = { s3Client, uploadFileToAws, getFileUrlFromAws, awsFolderNames, handleFileUploads, deleteFileFromAws, extractFileNameFromUrl };

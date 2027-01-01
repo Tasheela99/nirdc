@@ -14,6 +14,22 @@ const ReviewerRegistrationSessionSchema = new mongoose.Schema({
         mcq: { type: Boolean, default: false },
         nda: { type: Boolean, default: false }
     },
+    issuedMcqIds: {
+        type: [String],
+        default: []
+    },
+    mcqScore: {
+        type: Number,
+        default: 0
+    },
+    mcqPassed: {
+        type: Boolean,
+        default: false
+    },
+    mcqCompletedAt: {
+        type: Date,
+        default: null
+    },
     createdAt: {
         type: Date,
         default: Date.now,

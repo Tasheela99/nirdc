@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const validator = require('validator');
 const UserSchema = require('../schemas/UserSchema');
 const bcrypt = require('bcrypt');
@@ -6,6 +7,7 @@ const { sendOTPEmail, sendReviewerApprovalEmail, sendReviewerRejectionEmail } = 
 const USER_ENUMS = require('../schemas/enums/UserEnums');
 const { handleFileUploads } = require('../utils/FileUploadAwsUtil');
 const ReviewerRegistrationSession = require('../schemas/ReviewerRegistrationSessionSchema');
+const { validatePasswordStrength, PASSWORD_REQUIREMENTS_MESSAGE } = require('../utils/PasswordUtil');
 
 const registerReviewer = async (req, res) => {
     try {
@@ -19,9 +21,6 @@ const registerReviewer = async (req, res) => {
             country,
             password,
             confirmPassword,
-            agreedToGuidelines,
-            videoCompleted,
-            mcqScore,
             areasOfExpertise,
             sessionId
         } = req.body;
@@ -35,15 +34,15 @@ const registerReviewer = async (req, res) => {
 
         if (!password) {
             validationErrors.push('Password is required');
+        } else if (!validatePasswordStrength(password)) {
+            validationErrors.push(PASSWORD_REQUIREMENTS_MESSAGE);
         } else if (password !== confirmPassword) {
             validationErrors.push('Passwords do not match');
         }
 
-        if (!sessionId) {
+        if (!sessionId || typeof sessionId !== 'string') {
             validationErrors.push('Registration session ID is required');
         }
-
-        if (parseInt(mcqScore) < 8) validationErrors.push('MCQ Score must be at least 8');
 
         // Parse areasOfExpertise if it comes as a stringified array (from FormData)
         let parsedExpertise = areasOfExpertise;
@@ -56,6 +55,12 @@ const registerReviewer = async (req, res) => {
 
         if (!req.files || !req.files.cv) {
             validationErrors.push('CV upload is required');
+        } else {
+            const cvFile = req.files.cv;
+            const cvExt = (cvFile.name || '').split('.').pop().toLowerCase();
+            if (!['pdf', 'doc', 'docx'].includes(cvExt)) {
+                validationErrors.push('CV must be a PDF or Word document (.pdf, .doc, .docx)');
+            }
         }
 
         if (validationErrors.length > 0) {
@@ -63,17 +68,27 @@ const registerReviewer = async (req, res) => {
         }
 
         // Verify session state
-        const session = await ReviewerRegistrationSession.findOne({ sessionId });
+        const session = await ReviewerRegistrationSession.findOne({ sessionId: sessionId.trim() });
         if (!session) {
             return res.status(400).json({ status: false, message: "Invalid or expired registration session. Please refresh and try again." });
         }
 
         const { stepsCompleted } = session;
-        if (!stepsCompleted.whoIsReviewer || !stepsCompleted.qualifications || !stepsCompleted.conditions || !stepsCompleted.trainingVideo || !stepsCompleted.mcq || !stepsCompleted.nda) {
-            return res.status(400).json({ status: false, message: "You must complete all steps before submitting your registration." });
+        if (
+            !stepsCompleted?.whoIsReviewer ||
+            !stepsCompleted?.qualifications ||
+            !stepsCompleted?.conditions ||
+            !stepsCompleted?.trainingVideo ||
+            !stepsCompleted?.mcq ||
+            !stepsCompleted?.nda ||
+            session.mcqPassed !== true ||
+            Number(session.mcqScore) < 8
+        ) {
+            return res.status(400).json({ status: false, message: "You must complete all steps and pass the assessment before submitting your registration." });
         }
 
-        const existingUserByEmail = await UserSchema.findOne({ email });
+        const normalizedEmail = email.trim().toLowerCase();
+        const existingUserByEmail = await UserSchema.findOne({ email: normalizedEmail });
         if (existingUserByEmail) {
             return res.status(400).json({ status: false, message: "User with this email already exists" });
         }
@@ -83,14 +98,14 @@ const registerReviewer = async (req, res) => {
         const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
 
         const newUser = new UserSchema({
-            firstName,
-            lastName,
+            firstName: firstName.trim(),
+            lastName: lastName.trim(),
             designation,
             institution,
             mobile,
-            email,
+            email: normalizedEmail,
             country,
-            userName: `${firstName} ${lastName}`,
+            userName: `${firstName.trim()} ${lastName.trim()}`,
             password: hashedPassword,
             confirmPassword: hashedPassword,
             activeState: false,
@@ -101,7 +116,7 @@ const registerReviewer = async (req, res) => {
             reviewerStatus: 'PENDING',
             agreedToGuidelines: true,
             videoCompleted: true,
-            mcqScore: parseInt(mcqScore),
+            mcqScore: session.mcqScore,
             areasOfExpertise: parsedExpertise,
         });
 
@@ -255,6 +270,9 @@ const getApprovedReviewers = async (req, res) => {
 const approveReviewer = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ status: false, message: 'Invalid reviewer ID' });
+        }
         const user = await UserSchema.findById(id);
 
         if (!user) {
@@ -288,6 +306,9 @@ const approveReviewer = async (req, res) => {
 const rejectReviewer = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ status: false, message: 'Invalid reviewer ID' });
+        }
         const user = await UserSchema.findById(id);
 
         if (!user) {

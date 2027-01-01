@@ -16,6 +16,8 @@ export interface PageHeroProps {
   breadcrumbs?: BreadcrumbItem[];
   children?: React.ReactNode;
   compact?: boolean;
+  /** "section" renders a light in-page section heading (used when a page is embedded in /about-us) */
+  variant?: "hero" | "section";
 }
 
 export const PageHero: React.FC<PageHeroProps> = ({
@@ -25,7 +27,31 @@ export const PageHero: React.FC<PageHeroProps> = ({
   breadcrumbs,
   children,
   compact = false,
+  variant = "hero",
 }) => {
+  if (variant === "section") {
+    return (
+      <div className="bg-white dark:bg-[#0c050b] pt-14 sm:pt-20 pb-6 sm:pb-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          {badge && (
+            <span className="inline-block text-xs font-bold uppercase tracking-widest text-primary dark:text-pink-400 mb-3">
+              {badge}
+            </span>
+          )}
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            {title}
+          </h2>
+          <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-primary dark:bg-pink-500" />
+          {subtitle && (
+            <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl mx-auto">
+              {subtitle}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <section
       className={`relative overflow-hidden bg-gradient-to-b from-[#2e091f] via-[#190512] to-[#0c0309] text-white border-b border-white/10 ${compact ? "pt-24 sm:pt-28 pb-8 sm:pb-10" : "pt-28 sm:pt-32 pb-10 sm:pb-14"

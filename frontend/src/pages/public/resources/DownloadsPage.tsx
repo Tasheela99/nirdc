@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
-import PageHero from "@/components/common/PageHero";
+import PublicPageHero from "@/components/public/PublicPageHero";
+import { PublicEmptyState } from "@/components/public/PublicPrimitives";
 import { Download, Search, FileText, Calendar, HardDrive } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import DownloadApi, { DownloadData } from "@/api/DownloadApi";
+import { REVIEWER_FEATURES_ENABLED } from "@/constants/AppConstants";
 
 interface CategoryFilter {
   key: string;
@@ -338,18 +340,45 @@ const DownloadsPage: React.FC = () => {
     };
   }, []);
 
+  const isValidHttpsUrl = (url: string): boolean => {
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  };
+
   const handleDownload = (item: DownloadData) => {
     if (item._id) {
       DownloadApi.trackDownload(item._id).catch(() => {});
     }
     if (item.fileUrl && item.fileUrl !== "#") {
-      window.open(item.fileUrl, "_blank", "noopener,noreferrer");
+      if (isValidHttpsUrl(item.fileUrl)) {
+        window.open(item.fileUrl, "_blank", "noopener,noreferrer");
+      } else {
+        alert(
+          langKey === "si"
+            ? "වලංගු නොවන බාගත කිරීමේ සබැඳියකි."
+            : langKey === "ta"
+            ? "செல்லுபடியாகாத பதிவிறக்க இணைப்பு."
+            : "Invalid or insecure download URL."
+        );
+      }
     } else {
       alert(`Downloading ${item.title?.[langKey] || item.title?.en || "Document"}...`);
     }
   };
 
-  const filteredFiles = downloads.filter((file) => {
+  const visibleDownloads = REVIEWER_FEATURES_ENABLED
+    ? downloads
+    : downloads.filter(
+        (file) =>
+          file.documentNumber !== "APP/REV/2026" &&
+          !(file.title?.en || "").toLowerCase().includes("reviewer")
+      );
+
+  const filteredFiles = visibleDownloads.filter((file) => {
     // 1. Category Filter
     const matchesCategory =
       selectedCategory === "ALL" ||
@@ -372,8 +401,9 @@ const DownloadsPage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0c050b] text-gray-900 dark:text-gray-100">
-      <PageHero
+    <div className="min-h-screen bg-[#F5F6F8] text-[#0F172A]">
+      <PublicPageHero
+        badge={t("header.downloads", "Resources")}
         title={t("header.downloads", "Downloads")}
         subtitle={
           langKey === "si"
@@ -382,143 +412,145 @@ const DownloadsPage: React.FC = () => {
             ? "நிறுவன சுற்றறிக்கை படிவங்கள் (PDF), அறிக்கை படிவங்கள், நெறிமுறை விதிகள் படிவங்கள், ஆவணப் படிவங்கள் மற்றும் வேலை விண்ணப்பப் படிவங்களை பதிவிறக்கவும்."
             : "Access official institutional circulars (PDF), report templates, code of ethics manuals, document templates, and job application forms."
         }
-        breadcrumbs={[
-          { label: t("header.home", "Home"), href: "/" },
-          { label: t("header.downloads", "Downloads") },
-        ]}
+        breadcrumbs={[{ label: t("header.downloads", "Downloads") }]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
-        {/* Search Bar */}
-        <div className="relative w-full">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-          <input
-            type="text"
-            placeholder={
-              langKey === "si"
-                ? "ලේඛනය, මාතෘකාව හෝ චක්‍රලේඛ අංකය සොයන්න..."
-                : langKey === "ta"
-                ? "ஆவணம் அல்லது குறிப்பு எண்ணை தேடவும்..."
-                : "Search by title, description, or reference number..."
-            }
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-primary dark:text-white"
-          />
-        </div>
+      <div className="pub-container py-12 sm:py-16 space-y-8">
+        {/* Search & Category Controls Card */}
+        <div className="pub-card p-5 sm:p-6 space-y-5">
+          <div className="relative w-full">
+            <Search
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
+              size={17}
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              placeholder={
+                langKey === "si"
+                  ? "ලේඛනය, මාතෘකාව හෝ චක්‍රලේඛ අංකය සොයන්න..."
+                  : langKey === "ta"
+                  ? "ஆவணம் அல்லது குறிப்பு எண்ணை தேடவும்..."
+                  : "Search by title, description, or reference number..."
+              }
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pub-input !pl-10"
+            />
+          </div>
 
-        {/* Category Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pb-2">
-          {CATEGORIES.map((cat) => {
-            const isSelected = selectedCategory === cat.key;
-            const count =
-              cat.key === "ALL"
-                ? downloads.length
-                : downloads.filter(
-                    (d) =>
-                      d.categoryKey?.toUpperCase() === cat.key.toUpperCase() ||
-                      d.category?.[langKey] === cat.label[langKey] ||
-                      d.category?.en === cat.label.en
-                  ).length;
+          <div className="flex flex-wrap items-center gap-2">
+            {CATEGORIES.map((cat) => {
+              const isSelected = selectedCategory === cat.key;
+              const count =
+                cat.key === "ALL"
+                  ? visibleDownloads.length
+                  : visibleDownloads.filter(
+                      (d) =>
+                        d.categoryKey?.toUpperCase() === cat.key.toUpperCase() ||
+                        d.category?.[langKey] === cat.label[langKey] ||
+                        d.category?.en === cat.label.en
+                    ).length;
 
-            return (
-              <button
-                key={cat.key}
-                type="button"
-                onClick={() => setSelectedCategory(cat.key)}
-                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 ${
-                  isSelected
-                    ? "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900"
-                    : "bg-white dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-white/10 hover:bg-slate-100/80 dark:hover:bg-white/10"
-                }`}
-              >
-                <span>{cat.label[langKey] || cat.label.en}</span>
-                {count > 0 && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
-                      isSelected
-                        ? "bg-white/20 text-white dark:bg-slate-900/20 dark:text-slate-900"
-                        : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-400"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.key)}
+                  className={`px-3.5 py-2 rounded-[4px] text-xs sm:text-sm font-semibold border transition-colors cursor-pointer inline-flex items-center gap-2 ${
+                    isSelected
+                      ? "bg-[#7B1E4A] border-[#7B1E4A] text-white"
+                      : "bg-white border-[#E5E7EB] text-[#334155] hover:border-[#7B1E4A] hover:text-[#7B1E4A]"
+                  }`}
+                >
+                  <span>{cat.label[langKey] || cat.label.en}</span>
+                  {count > 0 && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded-[2px] text-[10px] font-bold ${
+                        isSelected
+                          ? "bg-white/20 text-white"
+                          : "bg-[#F1F5F9] text-[#475569]"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Files Grid */}
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map((n) => (
-              <div key={n} className="h-64 rounded-3xl bg-gray-200 dark:bg-white/5 animate-pulse" />
+              <div key={n} className="h-56 rounded-[4px] bg-slate-200/70 animate-pulse" />
             ))}
           </div>
         ) : filteredFiles.length === 0 ? (
-          <div className="text-center py-16 bg-white dark:bg-white/5 rounded-3xl border border-gray-200 dark:border-white/10 p-8 space-y-3">
-            <FileText size={42} className="mx-auto text-gray-400" />
-            <h3 className="font-bold text-lg">
-              {langKey === "si" ? "බාගත කිරීම් හමු නොවීය" : "No downloads found"}
-            </h3>
-            <p className="text-xs text-gray-500 max-w-md mx-auto">
-              {langKey === "si"
+          <PublicEmptyState
+            icon={<FileText size={22} aria-hidden="true" />}
+            title={langKey === "si" ? "බාගත කිරීම් හමු නොවීය" : "No downloads found"}
+            description={
+              langKey === "si"
                 ? "මෙම කාණ්ඩය යටතේ හෝ ඔබ සෙවූ වචන වලට අදාළ ලේඛන හමු නොවීය. කරුණාකර වෙනත් කාණ්ඩයක් හෝ සෙවුම් වචනයක් භාවිතා කරන්න."
-                : "No matching documents found under this category. Please try selecting a different category or search term."}
-            </p>
-          </div>
+                : "No matching documents found under this category. Please try selecting a different category or search term."
+            }
+          />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="pub-editorial-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {filteredFiles.map((file, index) => {
               const title = file.title?.[langKey] || file.title?.en || "Download Document";
               const desc = file.description?.[langKey] || file.description?.en || "";
               const catLabel = file.category?.[langKey] || file.category?.en || file.categoryKey;
-              const dateStr = file.publishDate ? new Date(file.publishDate).toLocaleDateString() : "";
+              const dateStr = file.publishDate
+                ? new Date(file.publishDate).toLocaleDateString()
+                : "";
 
               return (
                 <div
                   key={file._id || index}
-                  className="p-6 rounded-3xl bg-white dark:bg-white/5 border border-slate-200/90 dark:border-white/10 shadow-xs hover:shadow-xl hover:border-primary/40 dark:hover:border-primary/40 transition-all flex flex-col justify-between group"
+                  className="pub-editorial-cell flex flex-col justify-between group"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-primary/10 text-primary dark:text-pink-400">
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-bold uppercase tracking-wider bg-[#FDF2F7] border border-[#F3D6E4] text-[#7B1E4A]">
                         {file.fileType || "PDF"}
                       </span>
-                      <span className="text-xs text-gray-500 dark:text-gray-400 font-medium flex items-center gap-1">
-                        <HardDrive size={12} />
+                      <span className="text-xs text-[#64748B] font-medium inline-flex items-center gap-1">
+                        <HardDrive size={12} aria-hidden="true" />
                         {file.fileSize || "1.0 MB"}
                       </span>
                     </div>
 
                     <div className="mb-2">
-                      <span className="text-[11px] font-semibold text-primary dark:text-pink-400/90 block mb-1">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#7B1E4A] block mb-1">
                         {catLabel}
                       </span>
-                      <h3 className="font-bold text-base text-gray-900 dark:text-white leading-snug group-hover:text-primary transition-colors">
+                      <h3 className="font-bold text-base text-[#0F172A] leading-snug group-hover:text-[#7B1E4A] transition-colors">
                         {title}
                       </h3>
                     </div>
 
                     {file.documentNumber && (
-                      <span className="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 mb-3">
+                      <span className="inline-block text-[11px] font-mono px-2 py-0.5 rounded-[2px] bg-[#F1F5F9] text-[#475569] mb-3">
                         {file.documentNumber}
                       </span>
                     )}
 
                     {desc && (
-                      <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed mb-6 line-clamp-3">
+                      <p className="text-xs sm:text-sm text-[#475569] leading-relaxed mb-5 line-clamp-3">
                         {desc}
                       </p>
                     )}
                   </div>
 
-                  <div className="pt-4 border-t border-gray-100 dark:border-white/10 space-y-3">
+                  <div className="pt-4 border-t border-[#E5E7EB] space-y-3">
                     {dateStr && (
-                      <div className="flex items-center justify-between text-[11px] text-gray-400">
-                        <span className="flex items-center gap-1">
-                          <Calendar size={12} />
+                      <div className="flex items-center justify-between text-[11px] text-[#64748B]">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar size={12} aria-hidden="true" />
                           {dateStr}
                         </span>
                         {file.downloadCount !== undefined && file.downloadCount > 0 && (
@@ -530,9 +562,9 @@ const DownloadsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleDownload(file)}
-                      className="w-full py-2.5 px-4 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-white dark:bg-primary/20 dark:hover:bg-primary dark:text-pink-300 dark:hover:text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
+                      className="pub-btn-subtle w-full !min-h-[40px] text-xs"
                     >
-                      <Download size={14} />
+                      <Download size={14} aria-hidden="true" />
                       <span>
                         {langKey === "si"
                           ? "ලේඛනය බාගත කරන්න"

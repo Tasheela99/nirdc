@@ -14,6 +14,7 @@ router.get('/get-by-user/user', authorized(['USER']), CommercializationApplicati
 router.get('/count', authorized(ADMIN_ROLES), CommercializationApplicationV2Controller.getCommercializationApplicationsCount);
 router.put('/update-status/:id', authorized(ADMIN_ROLES), CommercializationApplicationV2Controller.updateApplicationStatus);
 router.get('/status', authorized(ADMIN_ROLES), CommercializationApplicationV2Controller.getApplicationsByStatus);
+router.delete('/admin/delete/:id', authorized(ADMIN_ROLES), CommercializationApplicationV2Controller.deleteCommercializationApplication);
 
 module.exports = router;
 

@@ -42,6 +42,7 @@ interface StepWizardShellProps {
   submittedApplicationId: string | null;
   onResetForm: () => void;
   backLink?: string;
+  hideTopErrorBox?: boolean;
 }
 
 export const StepWizardShell: React.FC<StepWizardShellProps> = ({
@@ -54,18 +55,31 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
   submittedApplicationId,
   onResetForm,
   backLink = "/applications",
+  hideTopErrorBox = false,
 }) => {
   const { t } = useTranslation();
   const [currentStep, setCurrentStep] = useState(0);
   const [maxUnlockedStep, setMaxUnlockedStep] = useState(0);
   const [stepErrors, setStepErrors] = useState<string[]>([]);
   const topRef = useRef<HTMLDivElement>(null);
+  const lastStepChangeRef = useRef<number>(0);
 
   const isFirstStep = currentStep === 0;
   const isLastStep = currentStep === steps.length - 1;
 
   const scrollToTop = () => {
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const scrollToFirstError = () => {
+    setTimeout(() => {
+      const firstErrEl = document.querySelector('[data-field-error="true"]');
+      if (firstErrEl) {
+        firstErrEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        scrollToTop();
+      }
+    }, 50);
   };
 
   useEffect(() => {
@@ -75,15 +89,21 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
   }, [serverError]);
 
   const handleNext = () => {
+    if (isLastStep) return;
     const errors = steps[currentStep].validate();
     if (errors.length > 0) {
       setStepErrors(errors);
-      scrollToTop();
+      if (hideTopErrorBox) {
+        scrollToFirstError();
+      } else {
+        scrollToTop();
+      }
       return;
     }
     setStepErrors([]);
     const nextIdx = currentStep + 1;
     setMaxUnlockedStep((prev) => Math.max(prev, nextIdx));
+    lastStepChangeRef.current = Date.now();
     setCurrentStep(nextIdx);
     scrollToTop();
   };
@@ -103,22 +123,31 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
         if (errs.length > 0) {
           setStepErrors(errs);
           setCurrentStep(i);
-          scrollToTop();
+          if (hideTopErrorBox) {
+            scrollToFirstError();
+          } else {
+            scrollToTop();
+          }
           return;
         }
       }
     }
     setStepErrors([]);
+    lastStepChangeRef.current = Date.now();
     setCurrentStep(idx);
     scrollToTop();
   };
 
   const handleExplicitSubmit = async () => {
-    if (!isLastStep || isSubmitting) return;
+    if (!isLastStep || isSubmitting || Date.now() - lastStepChangeRef.current < 400) return;
     const errors = steps[currentStep].validate();
     if (errors.length > 0) {
       setStepErrors(errors);
-      scrollToTop();
+      if (hideTopErrorBox) {
+        scrollToFirstError();
+      } else {
+        scrollToTop();
+      }
       return;
     }
     setStepErrors([]);
@@ -132,9 +161,9 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
 
   if (submittedApplicationId) {
     return (
-      <div className="min-h-[80vh] bg-[#FAFAFA] dark:bg-[#0D050A] pt-28 pb-16">
+      <div className="min-h-[80vh] bg-[#FAFAFA] dark:bg-[#0B1120] pt-28 pb-16">
         <div className="max-w-screen-xl w-full mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/10 rounded-xl p-8 sm:p-10 shadow-sm">
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/10 rounded-xl p-8 sm:p-10 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 mb-2">
             {t("formsV2.common.submissionComplete")}
           </p>
@@ -149,7 +178,7 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
             <span className="block text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
               {t("formsV2.common.applicationReferenceId")}
             </span>
-            <span className="text-xl font-mono font-bold text-[#6B1D4A] dark:text-[#FAD154]">
+            <span className="text-xl font-mono font-bold text-[#6B1D4A] dark:text-[#F09BC5]">
               {submittedApplicationId}
             </span>
           </div>
@@ -185,7 +214,7 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
   return (
     <div
       ref={topRef}
-      className="min-h-screen bg-[#FAFAFA] dark:bg-[#0D050A] pt-24 sm:pt-28 pb-16"
+      className="min-h-screen bg-[#FAFAFA] dark:bg-[#0B1120] pt-24 sm:pt-28 pb-16"
     >
       {isSubmitting && (
         <div
@@ -193,8 +222,8 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
           aria-live="polite"
           className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div className="bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/15 rounded-2xl p-8 max-w-md w-full text-center shadow-xl">
-            <div className="mx-auto mb-5 h-12 w-12 rounded-full border-4 border-[#6B1D4A]/20 border-t-[#6B1D4A] dark:border-[#FAD154]/20 dark:border-t-[#FAD154] animate-spin" />
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/15 rounded-2xl p-8 max-w-md w-full text-center shadow-xl">
+            <div className="mx-auto mb-5 h-12 w-12 rounded-full border-4 border-[#6B1D4A]/20 border-t-[#6B1D4A] dark:border-[#E082B2]/20 dark:border-t-[#E082B2] animate-spin" />
             <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
               {t("formsV2.common.submittingTitle")}
             </h2>
@@ -211,13 +240,13 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
           <div className="mb-3">
             <Link
               to={backLink}
-              className="text-sm font-medium text-[#6B1D4A] dark:text-[#FAD154] hover:underline"
+              className="text-sm font-medium text-[#6B1D4A] dark:text-[#F09BC5] hover:underline"
             >
               {t("formsV2.common.backToSelection")}
             </Link>
           </div>
-          <div className="bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-8 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#6B1D4A] dark:text-[#FAD154] mb-2">
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-8 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#6B1D4A] dark:text-[#F09BC5] mb-2">
               {t("formsV2.common.stepProgressLabel", {
                 current: currentStep + 1,
                 total: steps.length,
@@ -233,7 +262,7 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
         </div>
 
         {/* Step Navigation Bar (Strict Sequential, No Icons, Responsive Equal Height) */}
-        <div className="mb-8 bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/10 rounded-xl p-4 sm:p-5 shadow-sm">
+        <div className="mb-8 bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/10 rounded-xl p-4 sm:p-5 shadow-sm">
           <ol
             className={`grid grid-cols-1 gap-3 items-stretch ${
               steps.length <= 2
@@ -247,7 +276,7 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
           >
             {steps.map((step, idx) => {
               const isActive = idx === currentStep;
-              const isCompleted = idx < currentStep || (idx <= maxUnlockedStep && idx !== currentStep && step.validate().length === 0);
+              const isCompleted = idx < currentStep || idx < maxUnlockedStep;
               const isClickable = idx <= maxUnlockedStep;
               const stepNumber = String(idx + 1).padStart(2, "0");
 
@@ -307,7 +336,7 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
 
         {/* Active Step Form */}
         <form onSubmit={handleFormSubmit} noValidate>
-          <div className="bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-8 shadow-sm mb-6">
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/10 rounded-xl p-6 sm:p-8 shadow-sm mb-6">
             <div className="border-b border-slate-200 dark:border-white/10 pb-4 mb-6">
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                 {activeStep.title}
@@ -320,7 +349,7 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
             </div>
 
             {/* Validation Errors */}
-            {stepErrors.length > 0 && (
+            {!hideTopErrorBox && stepErrors.length > 0 && (
               <div
                 role="alert"
                 className="mb-6 rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-950/30 p-4"
@@ -351,7 +380,7 @@ export const StepWizardShell: React.FC<StepWizardShellProps> = ({
           </div>
 
           {/* Wizard Navigation Footer (No Icons) */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-[#160B12] border border-slate-200 dark:border-white/10 rounded-xl px-6 py-4 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/10 rounded-xl px-6 py-4 shadow-sm">
             <div>
               {!isFirstStep && (
                 <button
@@ -439,6 +468,7 @@ interface MultiLangFieldProps {
   rows?: number;
   placeholder?: string;
   helperText?: string;
+  error?: string;
 }
 
 export const MultiLangField: React.FC<MultiLangFieldProps> = ({
@@ -450,6 +480,7 @@ export const MultiLangField: React.FC<MultiLangFieldProps> = ({
   rows = 3,
   placeholder,
   helperText,
+  error,
 }) => {
   const { i18n } = useTranslation();
   const activeLang: SupportedLang = normalizeLang(i18n.language);
@@ -463,11 +494,14 @@ export const MultiLangField: React.FC<MultiLangFieldProps> = ({
     });
   };
 
-  const inputBaseClass =
-    "w-full rounded-lg border border-slate-300 dark:border-white/20 bg-white dark:bg-[#0D050A] px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-[#6B1D4A] focus:outline-none focus:ring-2 focus:ring-[#6B1D4A]/20";
+  const inputBaseClass = `w-full rounded-lg border ${
+    error
+      ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/20"
+      : "border-slate-300 dark:border-white/20 focus:border-[#6B1D4A] focus:ring-[#6B1D4A]/20"
+  } bg-white dark:bg-[#0B1120] px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2`;
 
   return (
-    <div>
+    <div data-field-error={error ? "true" : undefined}>
       <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
         {label}
         {required && <span className="text-red-600 ml-1">*</span>}
@@ -491,17 +525,20 @@ export const MultiLangField: React.FC<MultiLangFieldProps> = ({
         />
       )}
 
-      {helperText && (
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{helperText}</p>
+      {error ? (
+        <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400 mt-1.5">
+          {error}
+        </p>
+      ) : (
+        helperText && (
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{helperText}</p>
+        )
       )}
     </div>
   );
 };
 
 // ---------- Standard Clean Form Inputs (No Icons) ----------
-
-const FIELD_INPUT_CLASS =
-  "w-full rounded-lg border border-slate-300 dark:border-white/20 bg-white dark:bg-[#0D050A] px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-[#6B1D4A] focus:outline-none focus:ring-2 focus:ring-[#6B1D4A]/20";
 
 interface PlainTextFieldProps {
   label: string;
@@ -511,6 +548,7 @@ interface PlainTextFieldProps {
   required?: boolean;
   placeholder?: string;
   helperText?: string;
+  error?: string;
 }
 
 export const PlainTextField: React.FC<PlainTextFieldProps> = ({
@@ -521,8 +559,9 @@ export const PlainTextField: React.FC<PlainTextFieldProps> = ({
   required = false,
   placeholder,
   helperText,
+  error,
 }) => (
-  <div>
+  <div data-field-error={error ? "true" : undefined}>
     <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
       {label}
       {required && <span className="text-red-600 ml-1">*</span>}
@@ -532,10 +571,20 @@ export const PlainTextField: React.FC<PlainTextFieldProps> = ({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className={FIELD_INPUT_CLASS}
+      className={`w-full rounded-lg border ${
+        error
+          ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/20"
+          : "border-slate-300 dark:border-white/20 focus:border-[#6B1D4A] focus:ring-[#6B1D4A]/20"
+      } bg-white dark:bg-[#0B1120] px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2`}
     />
-    {helperText && (
-      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{helperText}</p>
+    {error ? (
+      <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400 mt-1.5">
+        {error}
+      </p>
+    ) : (
+      helperText && (
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{helperText}</p>
+      )
     )}
   </div>
 );
@@ -550,6 +599,7 @@ interface NumberFieldProps {
   step?: string;
   placeholder?: string;
   helperText?: string;
+  error?: string;
 }
 
 export const NumberField: React.FC<NumberFieldProps> = ({
@@ -562,8 +612,9 @@ export const NumberField: React.FC<NumberFieldProps> = ({
   step = "any",
   placeholder,
   helperText,
+  error,
 }) => (
-  <div>
+  <div data-field-error={error ? "true" : undefined}>
     <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
       {label}
       {required && <span className="text-red-600 ml-1">*</span>}
@@ -576,10 +627,20 @@ export const NumberField: React.FC<NumberFieldProps> = ({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className={FIELD_INPUT_CLASS}
+      className={`w-full rounded-lg border ${
+        error
+          ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/20"
+          : "border-slate-300 dark:border-white/20 focus:border-[#6B1D4A] focus:ring-[#6B1D4A]/20"
+      } bg-white dark:bg-[#0B1120] px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2`}
     />
-    {helperText && (
-      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{helperText}</p>
+    {error ? (
+      <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400 mt-1.5">
+        {error}
+      </p>
+    ) : (
+      helperText && (
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{helperText}</p>
+      )
     )}
   </div>
 );
@@ -589,6 +650,8 @@ interface DateFieldProps {
   value: string;
   onChange: (val: string) => void;
   required?: boolean;
+  error?: string;
+  helperText?: string;
 }
 
 export const DateField: React.FC<DateFieldProps> = ({
@@ -596,8 +659,10 @@ export const DateField: React.FC<DateFieldProps> = ({
   value,
   onChange,
   required = false,
+  error,
+  helperText,
 }) => (
-  <div>
+  <div data-field-error={error ? "true" : undefined}>
     <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
       {label}
       {required && <span className="text-red-600 ml-1">*</span>}
@@ -606,8 +671,21 @@ export const DateField: React.FC<DateFieldProps> = ({
       type="date"
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={FIELD_INPUT_CLASS}
+      className={`w-full rounded-lg border ${
+        error
+          ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/20"
+          : "border-slate-300 dark:border-white/20 focus:border-[#6B1D4A] focus:ring-[#6B1D4A]/20"
+      } bg-white dark:bg-[#0B1120] px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2`}
     />
+    {error ? (
+      <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400 mt-1.5">
+        {error}
+      </p>
+    ) : (
+      helperText && (
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{helperText}</p>
+      )
+    )}
   </div>
 );
 
@@ -618,6 +696,8 @@ interface SelectFieldProps {
   options: Array<{ value: string; label: string }>;
   placeholder?: string;
   required?: boolean;
+  error?: string;
+  helperText?: string;
 }
 
 export const SelectField: React.FC<SelectFieldProps> = ({
@@ -627,8 +707,10 @@ export const SelectField: React.FC<SelectFieldProps> = ({
   options,
   placeholder,
   required = false,
+  error,
+  helperText,
 }) => (
-  <div>
+  <div data-field-error={error ? "true" : undefined}>
     <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
       {label}
       {required && <span className="text-red-600 ml-1">*</span>}
@@ -636,7 +718,11 @@ export const SelectField: React.FC<SelectFieldProps> = ({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={FIELD_INPUT_CLASS}
+      className={`w-full rounded-lg border ${
+        error
+          ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-500/20"
+          : "border-slate-300 dark:border-white/20 focus:border-[#6B1D4A] focus:ring-[#6B1D4A]/20"
+      } bg-white dark:bg-[#0B1120] px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2`}
     >
       {placeholder && <option value="">{placeholder}</option>}
       {options.map((opt) => (
@@ -645,6 +731,15 @@ export const SelectField: React.FC<SelectFieldProps> = ({
         </option>
       ))}
     </select>
+    {error ? (
+      <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400 mt-1.5">
+        {error}
+      </p>
+    ) : (
+      helperText && (
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{helperText}</p>
+      )
+    )}
   </div>
 );
 
@@ -653,6 +748,7 @@ interface CheckboxFieldProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   required?: boolean;
+  error?: string;
 }
 
 export const CheckboxField: React.FC<CheckboxFieldProps> = ({
@@ -660,19 +756,90 @@ export const CheckboxField: React.FC<CheckboxFieldProps> = ({
   checked,
   onChange,
   required = false,
+  error,
 }) => (
-  <label className="flex items-start gap-3 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0D050A] px-3.5 py-2.5 cursor-pointer hover:border-[#6B1D4A]/60 transition-colors">
+  <div data-field-error={error ? "true" : undefined}>
+    <label className={`flex items-start gap-3 rounded-lg border ${
+      error
+        ? "border-red-500 dark:border-red-500"
+        : "border-slate-200 dark:border-white/10 hover:border-[#6B1D4A]/60"
+    } bg-white dark:bg-[#0B1120] px-3.5 py-2.5 cursor-pointer transition-colors`}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#6B1D4A] focus:ring-[#6B1D4A]"
+      />
+      <span className="text-sm text-slate-800 dark:text-slate-200 leading-snug">
+        {label}
+        {required && <span className="text-red-600 ml-1">*</span>}
+      </span>
+    </label>
+    {error && (
+      <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400 mt-1.5">
+        {error}
+      </p>
+    )}
+  </div>
+);
+
+export const SwitchToggle: React.FC<{
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}> = ({ checked, onChange }) => (
+  <span className="relative inline-flex items-center shrink-0">
     <input
       type="checkbox"
+      role="switch"
+      aria-checked={checked}
       checked={checked}
       onChange={(e) => onChange(e.target.checked)}
-      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#6B1D4A] focus:ring-[#6B1D4A]"
+      className="sr-only"
     />
-    <span className="text-sm text-slate-800 dark:text-slate-200 leading-snug">
-      {label}
-      {required && <span className="text-red-600 ml-1">*</span>}
+    <span
+      className={`inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${
+        checked ? "bg-[#6B1D4A] dark:bg-[#B84B82]" : "bg-slate-300 dark:bg-white/20"
+      }`}
+    >
+      <span
+        className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-[#0B1120] shadow transition-transform duration-200 ${
+          checked ? "translate-x-6" : "translate-x-1"
+        }`}
+      />
     </span>
-  </label>
+  </span>
+);
+
+export const SwitchToggleRow: React.FC<{
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  className?: string;
+  error?: string;
+  required?: boolean;
+}> = ({ label, checked, onChange, className = "", error, required = false }) => (
+  <div data-field-error={error ? "true" : undefined}>
+    <label
+      className={`flex items-center justify-between gap-4 py-3 px-4 rounded-lg border transition-colors cursor-pointer ${
+        error
+          ? "border-red-500 dark:border-red-500"
+          : checked
+          ? "border-[#6B1D4A] dark:border-[#E082B2] bg-[#6B1D4A]/5 dark:bg-[#B84B82]/5"
+          : "border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1120] hover:border-slate-300 dark:hover:border-white/20"
+      } ${className}`}
+    >
+      <span className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-snug pr-2">
+        {label}
+        {required && <span className="text-red-600 ml-1">*</span>}
+      </span>
+      <SwitchToggle checked={checked} onChange={onChange} />
+    </label>
+    {error && (
+      <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400 mt-1.5">
+        {error}
+      </p>
+    )}
+  </div>
 );
 
 interface MultiSelectCheckboxGroupProps {
@@ -681,6 +848,9 @@ interface MultiSelectCheckboxGroupProps {
   onChange: (next: string[]) => void;
   options: Array<{ value: string; label: string }>;
   required?: boolean;
+  error?: string;
+  variant?: "checkbox" | "switch";
+  columns?: 1 | 2;
 }
 
 export const MultiSelectCheckboxGroup: React.FC<MultiSelectCheckboxGroupProps> = ({
@@ -689,6 +859,9 @@ export const MultiSelectCheckboxGroup: React.FC<MultiSelectCheckboxGroupProps> =
   onChange,
   options,
   required = false,
+  error,
+  variant = "checkbox",
+  columns = 2,
 }) => {
   const toggleValue = (val: string) => {
     if (selectedValues.includes(val)) {
@@ -698,27 +871,106 @@ export const MultiSelectCheckboxGroup: React.FC<MultiSelectCheckboxGroupProps> =
     }
   };
 
+  const gridClass =
+    columns === 1
+      ? "grid grid-cols-1 gap-2.5"
+      : "grid grid-cols-1 md:grid-cols-2 gap-2.5";
+
   return (
-    <div>
+    <div data-field-error={error ? "true" : undefined}>
       <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2">
         {label}
         {required && <span className="text-red-600 ml-1">*</span>}
       </p>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        {options.map((opt) => (
-          <CheckboxField
-            key={opt.value}
-            label={opt.label}
-            checked={selectedValues.includes(opt.value)}
-            onChange={() => toggleValue(opt.value)}
-          />
-        ))}
+      <div className={gridClass}>
+        {options.map((opt) => {
+          const isChecked = selectedValues.includes(opt.value);
+          if (variant === "switch") {
+            return (
+              <SwitchToggleRow
+                key={opt.value}
+                label={opt.label}
+                checked={isChecked}
+                onChange={() => toggleValue(opt.value)}
+              />
+            );
+          }
+          return (
+            <CheckboxField
+              key={opt.value}
+              label={opt.label}
+              checked={isChecked}
+              onChange={() => toggleValue(opt.value)}
+            />
+          );
+        })}
       </div>
+      {error && (
+        <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400 mt-1.5">
+          {error}
+        </p>
+      )}
     </div>
   );
 };
 
 // ---------- Clean Single & Multi File Inputs (No Icons) ----------
+
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB
+
+const DANGEROUS_UPLOAD_EXTENSIONS = new Set([
+  "exe", "bat", "cmd", "sh", "bash", "com", "pif", "dll", "msi", "scr", "hta",
+  "php", "phtml", "php3", "php4", "php5", "phar", "asp", "aspx", "jsp", "cgi",
+  "pl", "py", "rb", "js", "mjs", "cjs", "jsx", "ts", "tsx", "html", "htm",
+  "shtml", "xhtml", "svg", "svgz", "xml", "vbs", "jar", "war", "ps1", "lnk", "swf",
+]);
+
+const ALLOWED_UPLOAD_EXTENSIONS = new Set([
+  "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "zip",
+  "png", "jpg", "jpeg", "webp", "gif", "mp4", "webm",
+]);
+
+const validateSelectedUploadFile = (file: File, accept?: string): string | null => {
+  const name = file.name || "";
+  if (!name || name.includes("\0") || name.includes("/") || name.includes("\\") || name.includes("..")) {
+    return "Invalid file name detected.";
+  }
+  if (file.size <= 0) {
+    return `File "${name}" is empty and cannot be uploaded.`;
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return `File "${name}" exceeds the 50 MB maximum size limit.`;
+  }
+
+  const parts = name.split(".").filter(Boolean);
+  if (parts.length < 2) {
+    return `File "${name}" must have a valid file extension.`;
+  }
+
+  const ext = parts[parts.length - 1].toLowerCase();
+  if (DANGEROUS_UPLOAD_EXTENSIONS.has(ext) || !ALLOWED_UPLOAD_EXTENSIONS.has(ext)) {
+    return `File type ".${ext}" is not permitted for security reasons.`;
+  }
+
+  for (let i = 1; i < parts.length - 1; i++) {
+    const innerExt = parts[i].toLowerCase();
+    if (DANGEROUS_UPLOAD_EXTENSIONS.has(innerExt)) {
+      return `Suspicious double file extension ".${innerExt}.${ext}" is not permitted.`;
+    }
+  }
+
+  if (accept) {
+    const acceptedExts = accept
+      .split(",")
+      .map((s) => s.trim().toLowerCase().replace(/^\./, ""))
+      .filter((s) => s && !s.includes("/"));
+    if (acceptedExts.length > 0 && !acceptedExts.includes(ext)) {
+      return `File type ".${ext}" is not accepted for this field.`;
+    }
+  }
+
+  return null;
+};
 
 interface SingleFileUploadFieldProps {
   label: string;
@@ -727,6 +979,7 @@ interface SingleFileUploadFieldProps {
   accept?: string;
   required?: boolean;
   helperText?: string;
+  error?: string;
 }
 
 export const SingleFileUploadField: React.FC<SingleFileUploadFieldProps> = ({
@@ -736,12 +989,22 @@ export const SingleFileUploadField: React.FC<SingleFileUploadFieldProps> = ({
   accept = ".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg",
   required = false,
   helperText,
+  error,
 }) => {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const displayError = localError || error;
 
   return (
-    <div className="rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-4">
+    <div
+      data-field-error={displayError ? "true" : undefined}
+      className={`rounded-lg border ${
+        displayError
+          ? "border-red-500 dark:border-red-500"
+          : "border-slate-200 dark:border-white/15"
+      } bg-white dark:bg-[#0B1120] p-4`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
           {label}
@@ -760,6 +1023,16 @@ export const SingleFileUploadField: React.FC<SingleFileUploadFieldProps> = ({
         accept={accept}
         onChange={(e) => {
           const picked = e.target.files?.[0] || null;
+          if (picked) {
+            const validationError = validateSelectedUploadFile(picked, accept);
+            if (validationError) {
+              setLocalError(validationError);
+              onChange(null);
+              if (inputRef.current) inputRef.current.value = "";
+              return;
+            }
+          }
+          setLocalError(null);
           onChange(picked);
         }}
         className="block w-full text-sm text-slate-600 dark:text-slate-300 file:mr-4 file:py-1.5 file:px-3.5 file:rounded-md file:border file:border-slate-300 dark:file:border-white/20 file:text-xs file:font-semibold file:bg-slate-100 dark:file:bg-white/10 file:text-slate-800 dark:file:text-white hover:file:bg-slate-200 cursor-pointer"
@@ -773,6 +1046,7 @@ export const SingleFileUploadField: React.FC<SingleFileUploadFieldProps> = ({
           <button
             type="button"
             onClick={() => {
+              setLocalError(null);
               onChange(null);
               if (inputRef.current) inputRef.current.value = "";
             }}
@@ -783,8 +1057,14 @@ export const SingleFileUploadField: React.FC<SingleFileUploadFieldProps> = ({
         </div>
       )}
 
-      {helperText && (
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">{helperText}</p>
+      {displayError ? (
+        <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400 mt-1.5">
+          {displayError}
+        </p>
+      ) : (
+        helperText && (
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">{helperText}</p>
+        )
       )}
     </div>
   );
@@ -802,14 +1082,22 @@ export const MultiFileUploadField: React.FC<MultiFileUploadFieldProps> = ({
   label,
   files,
   onChange,
-  accept = ".pdf,.png,.jpg,.jpeg,.mp4,.mov,.doc,.docx",
+  accept = ".pdf,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.doc,.docx",
   helperText,
 }) => {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
 
   return (
-    <div className="rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0D050A] p-4">
+    <div
+      data-field-error={localError ? "true" : undefined}
+      className={`rounded-lg border ${
+        localError
+          ? "border-red-500 dark:border-red-500"
+          : "border-slate-200 dark:border-white/15"
+      } bg-white dark:bg-[#0B1120] p-4`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
           {label}
@@ -829,7 +1117,20 @@ export const MultiFileUploadField: React.FC<MultiFileUploadFieldProps> = ({
         onChange={(e) => {
           const picked = e.target.files ? Array.from(e.target.files) : [];
           if (picked.length > 0) {
-            onChange([...files, ...picked]);
+            const accepted: File[] = [];
+            const rejectedErrors: string[] = [];
+            for (const f of picked) {
+              const err = validateSelectedUploadFile(f, accept);
+              if (err) {
+                rejectedErrors.push(err);
+              } else {
+                accepted.push(f);
+              }
+            }
+            setLocalError(rejectedErrors.length > 0 ? rejectedErrors.join(" ") : null);
+            if (accepted.length > 0) {
+              onChange([...files, ...accepted]);
+            }
             if (inputRef.current) inputRef.current.value = "";
           }
         }}
@@ -858,8 +1159,14 @@ export const MultiFileUploadField: React.FC<MultiFileUploadFieldProps> = ({
         </ul>
       )}
 
-      {helperText && (
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">{helperText}</p>
+      {localError ? (
+        <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400 mt-1.5">
+          {localError}
+        </p>
+      ) : (
+        helperText && (
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">{helperText}</p>
+        )
       )}
     </div>
   );

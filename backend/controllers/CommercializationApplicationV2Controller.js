@@ -107,7 +107,7 @@ const saveCommercializationApplication = async (req, res) => {
         return res.status(500).json({
             status: false,
             message: 'Error creating Commercialization Application',
-            error: error.message
+            ...(process.env.NODE_ENV === 'development' ? { error: error.message } : {})
         });
     }
 };
@@ -140,7 +140,7 @@ const getGuidelinesStatus = async (req, res) => {
         return res.status(500).json({
             status: false,
             message: 'Failed to fetch guidelines status.',
-            error: error.message
+            ...(process.env.NODE_ENV === 'development' ? { error: error.message } : {})
         });
     }
 };
@@ -183,7 +183,7 @@ const updateGuidelinesStatus = async (req, res) => {
         return res.status(500).json({
             status: false,
             message: 'Failed to update guidelines status.',
-            error: error.message
+            ...(process.env.NODE_ENV === 'development' ? { error: error.message } : {})
         });
     }
 };
@@ -197,5 +197,6 @@ module.exports = {
     getCommercializationApplicationsByUser: handlers.getByUser,
     getCommercializationApplicationsCount: handlers.getCount,
     updateApplicationStatus: handlers.updateStatus,
-    getApplicationsByStatus: handlers.getByStatus
+    getApplicationsByStatus: handlers.getByStatus,
+    deleteCommercializationApplication: handlers.remove
 };

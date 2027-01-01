@@ -38,6 +38,7 @@ module.exports = {
     getRndApplicationsByUser: handlers.getByUser,
     getRndApplicationsCount: handlers.getCount,
     updateApplicationStatus: handlers.updateStatus,
-    getApplicationsByStatus: handlers.getByStatus
+    getApplicationsByStatus: handlers.getByStatus,
+    deleteRndApplication: handlers.remove
 };
 

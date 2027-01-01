@@ -36,9 +36,10 @@ const ReviewerTrainingVideo: React.FC<Props> = ({ completed, onComplete }) => {
             if (response.data && response.data.trainingVideoUrl) {
                 setVideoUrl(response.data.trainingVideoUrl);
             }
-        } catch (error) {
-            console.error("Error fetching video config", error);
-            // It's okay if it fails, maybe not configured yet
+        } catch (error: any) {
+            if (error?.response?.status !== 404) {
+                console.error("Error fetching video config", error);
+            }
         } finally {
             setIsLoading(false);
         }
@@ -129,19 +130,19 @@ const ReviewerTrainingVideo: React.FC<Props> = ({ completed, onComplete }) => {
     };
 
     if (isLoading) {
-        return <div className="flex justify-center p-8"><CircularProgress sx={{ color: '#ec4899' }} /></div>;
+        return <div className="flex justify-center p-8"><CircularProgress sx={{ color: '#7B1E4A' }} /></div>;
     }
 
     if (!videoUrl) {
         return (
-            <div className="flex flex-col items-center justify-center p-8 text-white/70">
-                <p className="mb-4 text-center">{t('reviewerRegistration.video.unavailable')}</p>
-                <button 
+            <div className="flex flex-col items-center justify-center p-8 bg-[#F8FAFC] border border-[#E5E7EB] rounded-[4px] text-[#475569]">
+                <p className="mb-4 text-center text-sm">{t('reviewerRegistration.video.unavailable')}</p>
+                <button
                     onClick={handleComplete}
                     disabled={isSubmitting}
-                    className="px-6 py-2.5 bg-gradient-to-r from-[#8C2963] to-[#6B1D4A] hover:from-[#9d2e6f] hover:to-[#7c2256] text-white rounded-xl shadow-[0_4px_20px_rgba(140,41,99,0.4)] flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="px-6 py-2.5 bg-[#7B1E4A] hover:bg-[#63173B] text-white rounded-[4px] text-sm font-semibold flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
                 >
-                    {isSubmitting && <CircularProgress size={18} color="inherit" />}
+                    {isSubmitting && <CircularProgress size={16} color="inherit" />}
                     {t('reviewerRegistration.video.proceedBtn')}
                 </button>
             </div>
@@ -149,16 +150,24 @@ const ReviewerTrainingVideo: React.FC<Props> = ({ completed, onComplete }) => {
     }
 
     return (
-        <div className="space-y-6 py-2">
-            <div 
-                className="bg-black/80 rounded-2xl overflow-hidden shadow-2xl relative aspect-video flex items-center justify-center cursor-pointer group border border-white/15 backdrop-blur-md"
+        <div className="space-y-5 py-2">
+            <div
+                role="button"
+                tabIndex={0}
+                className="bg-[#0F172A] rounded-[4px] overflow-hidden relative aspect-video flex items-center justify-center cursor-pointer group border border-[#E5E7EB]"
                 onClick={togglePlay}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        togglePlay();
+                    }
+                }}
                 onMouseMove={handleMouseMove}
                 onMouseLeave={handleMouseLeave}
             >
-                <video 
+                <video
                     ref={videoRef}
-                    src={videoUrl} 
+                    src={videoUrl}
                     className="w-full h-full object-cover"
                     onEnded={handleVideoEnd}
                     onPlay={() => setIsPlaying(true)}
@@ -167,56 +176,58 @@ const ReviewerTrainingVideo: React.FC<Props> = ({ completed, onComplete }) => {
                     disablePictureInPicture
                     controlsList="nodownload nofullscreen noremoteplayback"
                 />
-                
-                {/* Big play button in center when paused */}
+
+                {/* Center play button when paused */}
                 {!isPlaying && (
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center pointer-events-none">
-                        <div className="w-16 h-16 bg-[#8C2963]/90 rounded-full flex items-center justify-center text-white transform group-hover:scale-110 transition-transform shadow-[0_0_25px_rgba(236,72,153,0.5)] border border-white/20">
-                            <PlayCircle size={32} className="ml-1" />
+                    <div className="absolute inset-0 bg-[#0F172A]/45 flex items-center justify-center pointer-events-none">
+                        <div className="w-16 h-16 bg-[#7B1E4A] rounded-full flex items-center justify-center text-white transform group-hover:scale-105 transition-transform border border-white/25">
+                            <PlayCircle size={32} className="ml-0.5" />
                         </div>
                     </div>
                 )}
-                
+
                 {/* Custom Control Bar */}
-                <div 
-                    className={`absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-center justify-between gap-4 transition-opacity duration-300 ${showControls || !isPlaying ? 'opacity-100' : 'opacity-0'}`}
+                <div
+                    role="presentation"
+                    className={`absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-[#0F172A]/90 via-[#0F172A]/50 to-transparent flex items-center justify-between gap-4 transition-opacity duration-300 ${showControls || !isPlaying ? 'opacity-100' : 'opacity-0'}`}
                     onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
                 >
                     <div className="flex items-center gap-4 text-white">
-                        <button onClick={togglePlay} className="hover:text-pink-300 transition-colors">
-                            {isPlaying ? <Pause size={24} /> : <Play size={24} />}
+                        <button onClick={togglePlay} className="hover:text-[#F3D6E4] transition-colors cursor-pointer">
+                            {isPlaying ? <Pause size={22} /> : <Play size={22} />}
                         </button>
-                        
+
                         <div className="flex items-center gap-2 group/volume">
-                            <button onClick={toggleMute} className="hover:text-pink-300 transition-colors">
-                                {isMuted || volume === 0 ? <VolumeX size={24} /> : <Volume2 size={24} />}
+                            <button onClick={toggleMute} className="hover:text-[#F3D6E4] transition-colors cursor-pointer">
+                                {isMuted || volume === 0 ? <VolumeX size={22} /> : <Volume2 size={22} />}
                             </button>
-                            <input 
-                                type="range" 
-                                min="0" 
-                                max="1" 
-                                step="0.05" 
-                                value={volume} 
-                                onChange={handleVolumeChange} 
-                                className="w-0 overflow-hidden group-hover/volume:w-24 transition-all duration-300 accent-[#ec4899]"
+                            <input
+                                type="range"
+                                min="0"
+                                max="1"
+                                step="0.05"
+                                value={volume}
+                                onChange={handleVolumeChange}
+                                className="w-0 overflow-hidden group-hover/volume:w-24 transition-all duration-300 accent-[#7B1E4A]"
                             />
                         </div>
                     </div>
 
                     <div className="flex items-center gap-4 text-white">
-                        <select 
-                            value={playbackRate} 
+                        <select
+                            value={playbackRate}
                             onChange={changePlaybackRate}
-                            className="bg-black/60 border border-white/20 rounded-lg px-2.5 py-1 text-sm text-white outline-none cursor-pointer hover:bg-black/80 transition-colors backdrop-blur-md"
+                            className="bg-[#0F172A]/85 border border-white/25 rounded-[4px] px-2.5 py-1 text-xs font-semibold text-white outline-none cursor-pointer"
                         >
-                            <option value={0.5} className="bg-[#1b0817] text-white">0.5x</option>
-                            <option value={1} className="bg-[#1b0817] text-white">1x</option>
-                            <option value={1.25} className="bg-[#1b0817] text-white">1.25x</option>
-                            <option value={1.5} className="bg-[#1b0817] text-white">1.5x</option>
-                            <option value={2} className="bg-[#1b0817] text-white">2x</option>
+                            <option value={0.5} className="bg-[#0F172A] text-white">0.5x</option>
+                            <option value={1} className="bg-[#0F172A] text-white">1x</option>
+                            <option value={1.25} className="bg-[#0F172A] text-white">1.25x</option>
+                            <option value={1.5} className="bg-[#0F172A] text-white">1.5x</option>
+                            <option value={2} className="bg-[#0F172A] text-white">2x</option>
                         </select>
-                        <button onClick={toggleFullscreen} className="hover:text-pink-300 transition-colors">
-                            <Maximize size={24} />
+                        <button onClick={toggleFullscreen} className="hover:text-[#F3D6E4] transition-colors cursor-pointer">
+                            <Maximize size={20} />
                         </button>
                     </div>
                 </div>
@@ -225,25 +236,25 @@ const ReviewerTrainingVideo: React.FC<Props> = ({ completed, onComplete }) => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
                 <p className="text-sm font-medium">
                     {isVideoEnded ? (
-                        <span className="text-emerald-400 flex items-center gap-1.5 font-semibold">
-                            <CheckCircle size={16}/> {t('reviewerRegistration.video.completed')}
+                        <span className="text-emerald-700 flex items-center gap-1.5 font-semibold">
+                            <CheckCircle size={16} /> {t('reviewerRegistration.video.completed')}
                         </span>
                     ) : (
-                        <span className="text-white/70">
+                        <span className="text-[#64748B]">
                             {t('reviewerRegistration.video.required')}
                         </span>
                     )}
                 </p>
-                <button 
-                    onClick={handleComplete} 
+                <button
+                    onClick={handleComplete}
                     disabled={!isVideoEnded || isSubmitting}
-                    className={`px-8 py-2.5 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 ${
-                        isVideoEnded 
-                        ? "bg-gradient-to-r from-[#8C2963] to-[#6B1D4A] hover:from-[#9d2e6f] hover:to-[#7c2256] text-white shadow-[0_4px_20px_rgba(140,41,99,0.4)] cursor-pointer" 
-                        : "bg-white/10 text-white/40 border border-white/10 cursor-not-allowed"
+                    className={`px-7 py-2.5 rounded-[4px] text-sm font-semibold transition-colors flex items-center justify-center gap-2 ${
+                        isVideoEnded
+                            ? "bg-[#7B1E4A] hover:bg-[#63173B] text-white cursor-pointer"
+                            : "bg-[#F1F5F9] text-[#94A3B8] border border-[#E5E7EB] cursor-not-allowed"
                     }`}
                 >
-                    {isSubmitting && <CircularProgress size={18} color="inherit" />}
+                    {isSubmitting && <CircularProgress size={16} color="inherit" />}
                     {t('reviewerRegistration.video.proceedBtn')}
                 </button>
             </div>

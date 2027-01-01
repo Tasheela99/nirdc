@@ -4,78 +4,59 @@ import {TextField, CircularProgress, InputAdornment} from "@mui/material";
 import {useAlert} from "../../components/common/AlertContextScreen.tsx";
 import authApi from "../../api/AuthApi";
 import {ApiResponse} from "../../utils/ApiResponse.ts";
-import AuthLayout from "../../components/layout/AuthLayout.tsx";
+import PublicAuthLayout from "../../components/public/PublicAuthLayout.tsx";
+import authVerifyOtpImg from "../../assets/auth/auth-verify-otp.jpg";
 import {Mail, Send, ArrowLeft} from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { authInputSx } from "./authStyles.ts";
 
 const ResendOtpPage = () => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
-    const [email, setEmail] = useState<string>("");
+    const [email, setEmail] = useState("");
+    const [emailError, setEmailError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    const navigate = useNavigate();
     const {showAlert} = useAlert();
 
     const handleResendOtp = async () => {
-        if (!email) {
-            showAlert(t('messages.enterEmail'), "error");
+        setEmailError("");
+        const trimmedEmail = email.trim();
+        if (!trimmedEmail) {
+            setEmailError("Email address is required");
+            return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+            setEmailError("Please enter a valid email address");
             return;
         }
 
         setIsLoading(true);
         try {
-            const response = (await authApi.resendOtp({email})) as ApiResponse;
-            if (response?.status) {
+            const response = (await authApi.resendOtp({ email: trimmedEmail })) as ApiResponse;
+            if (response.status) {
                 showAlert(t('messages.otpSent'), "success");
-                setTimeout(() => navigate(`/security/verify-account/${email}`), 3000);
             } else {
-                showAlert(response?.message || t('messages.resendFailed'), "error");
+                const msg = response.message || t('messages.genericError');
+                setEmailError(msg);
+                showAlert(msg, "error");
             }
-        } catch {
-            showAlert(t('messages.resendError'), "error");
+        } catch (err: any) {
+            const msg = err?.response?.data?.message || t('messages.genericError');
+            setEmailError(msg);
+            showAlert(msg, "error");
         } finally {
             setIsLoading(false);
         }
     };
 
-    const glassInputSx = {
-        "& .MuiOutlinedInput-root": {
-            backgroundColor: "rgba(255, 255, 255, 0.08)",
-            backdropFilter: "blur(8px)",
-            borderRadius: "14px",
-            color: "#ffffff",
-            transition: "all 0.2s ease-in-out",
-            "& fieldset": {
-                borderColor: "rgba(255, 255, 255, 0.22)",
-            },
-            "&:hover fieldset": {
-                borderColor: "rgba(235, 120, 180, 0.6)",
-            },
-            "&.Mui-focused": {
-                backgroundColor: "rgba(255, 255, 255, 0.12)",
-                "& fieldset": {
-                    borderColor: "#e279b5",
-                    borderWidth: "1.5px",
-                },
-            },
-        },
-        "& .MuiInputLabel-root": {
-            color: "rgba(255, 255, 255, 0.75)",
-            "&.Mui-focused": {
-                color: "#f8a5d3",
-                fontWeight: 600,
-            },
-        },
-        "& .MuiInputBase-input": {
-            color: "#ffffff",
-        },
-    };
-
     return (
-        <AuthLayout
+        <PublicAuthLayout
             title={t('auth.resend.title')}
             subtitle={t('auth.resend.subtitle')}
             brandingHeading={t('auth.resend.needNewCode')}
             brandingText={t('auth.resend.needNewText')}
+            heroImage={authVerifyOtpImg}
+            badgeText="VERIFICATION CODE"
         >
             <div className="space-y-5">
                 <TextField
@@ -83,14 +64,19 @@ const ResendOtpPage = () => {
                     type="email"
                     fullWidth
                     value={email}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                        setEmail(e.target.value);
+                        if (emailError) setEmailError("");
+                    }}
                     required
-                    sx={glassInputSx}
+                    error={!!emailError}
+                    helperText={emailError}
+                    sx={authInputSx}
                     onKeyDown={(e) => { if (e.key === " ") e.preventDefault(); }}
                     InputProps={{
                         endAdornment: (
                             <InputAdornment position="end">
-                                <Mail size={18} className="text-white/60" />
+                                <Mail size={17} className="text-[#94A3B8]" />
                             </InputAdornment>
                         ),
                     }}
@@ -99,19 +85,20 @@ const ResendOtpPage = () => {
                 <button
                     onClick={handleResendOtp}
                     disabled={isLoading}
-                    className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#8C2963] via-[#a03273] to-[#6B1D4A] hover:from-[#9C3872] hover:to-[#8C2963] text-white font-semibold py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[#8C2963]/30 hover:shadow-xl hover:shadow-[#8C2963]/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full flex items-center justify-center gap-2 bg-[#7B1E4A] hover:bg-[#63173B] text-white font-semibold py-3.5 rounded-[4px] transition-colors duration-150 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer text-sm"
                 >
-                    {isLoading ? <CircularProgress size={22} color="inherit" /> : <><Send size={18} /> {t('auth.resend.resendButton')}</>}
+                    {isLoading ? <CircularProgress size={20} color="inherit" /> : <><Send size={17} /> {t('auth.resend.resendButton')}</>}
                 </button>
 
                 <button
+                    type="button"
                     onClick={() => navigate("/login")}
-                    className="w-full flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/20 hover:border-pink-400/50 text-white font-medium py-3 rounded-xl transition-all duration-200 text-sm backdrop-blur-sm"
+                    className="w-full flex items-center justify-center gap-2 bg-white hover:bg-[#F8FAFC] border border-[#D1D5DB] hover:border-[#7B1E4A] text-[#0F172A] font-semibold py-3 rounded-[4px] transition-colors text-sm cursor-pointer"
                 >
-                    <ArrowLeft size={16} /> {t('auth.backToLogin')}
+                    <ArrowLeft size={15} /> {t('auth.backToLogin')}
                 </button>
             </div>
-        </AuthLayout>
+        </PublicAuthLayout>
     );
 };
 

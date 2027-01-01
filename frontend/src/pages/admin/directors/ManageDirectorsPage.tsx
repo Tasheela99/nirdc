@@ -116,10 +116,10 @@ const ManageDirectorsScreen = () => {
     const canManage = userInfo?.role === 'SUPER_ADMIN' || userInfo?.role === 'ADMIN';
 
     return (
-        <Box sx={{ padding: 4 }}>
+        <Box className="admin-page" sx={{ padding: 4 }}>
             {/* Header — matches News/Blog/Announcements pages */}
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-                <Typography variant="h4" sx={{ color: '#003893' }} fontWeight="bold">
+            <Box className="admin-page-heading" display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+                <Typography component="h1" className="admin-page-title" variant="h4" sx={{ color: '#003893' }} fontWeight="bold">
                     Manage Directors
                 </Typography>
                 {canManage && (

@@ -1,7 +1,23 @@
+const mongoose = require('mongoose');
 const DownloadSchema = require('../schemas/DownloadSchema');
 const { handleFileUploads, deleteFileFromAws, extractFileNameFromUrl, awsFolderNames } = require("../utils/FileUploadAwsUtil");
 const cacheService = require("../services/CacheService");
 const logger = require("../utils/LoggerUtil");
+const { escapeRegex } = require("../utils/SecuritySanitizerUtil");
+
+const devErrorField = (error) => (
+    process.env.NODE_ENV === 'development' ? { error: error.message } : {}
+);
+
+const isValidHttpsUrl = (url) => {
+    if (typeof url !== 'string' || !url.trim()) return false;
+    try {
+        const parsed = new URL(url.trim());
+        return parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+};
 
 const CATEGORY_PRESETS = {
     CIRCULAR: {
@@ -120,7 +136,7 @@ const createDownload = async (req, res) => {
 
         const userId = req.user?.id || 'admin';
 
-        let fileUrl = directFileUrl || null;
+        let fileUrl = typeof directFileUrl === 'string' ? directFileUrl.trim() : null;
         let fileSize = '0 MB';
         let fileType = 'PDF';
         let fileName = '';
@@ -133,6 +149,19 @@ const createDownload = async (req, res) => {
 
             const urls = await handleFileUploads(uploadedFile, awsFolderNames.downloads, userId, 'file');
             fileUrl = urls && urls.length > 0 ? urls[0] : null;
+        } else if (directFileUrl !== undefined && directFileUrl !== null) {
+            if (typeof directFileUrl !== 'string' || !fileUrl) {
+                return res.status(400).json({
+                    status: false,
+                    message: 'A file attachment or valid https:// fileUrl is required.'
+                });
+            }
+            if (!isValidHttpsUrl(fileUrl)) {
+                return res.status(400).json({
+                    status: false,
+                    message: 'fileUrl must be a valid https:// URL.'
+                });
+            }
         }
 
         if (!fileUrl) {
@@ -176,9 +205,13 @@ const createDownload = async (req, res) => {
         });
     } catch (error) {
         logger.error('Error creating download:', { error: error.message });
+        if (error.status) {
+            return res.status(error.status).json({ status: false, message: error.message });
+        }
         return res.status(500).json({
             status: false,
-            message: error.message || 'Failed to create download'
+            message: 'Failed to create download',
+            ...devErrorField(error)
         });
     }
 };
@@ -197,7 +230,8 @@ const getAllDownloads = async (req, res) => {
         }
 
         if (search && String(search).trim()) {
-            const regex = new RegExp(String(search).trim(), 'i');
+            const bounded = String(search).trim().slice(0, 100);
+            const regex = new RegExp(escapeRegex(bounded), 'i');
             filter.$or = [
                 { 'title.en': regex },
                 { 'title.si': regex },
@@ -226,7 +260,7 @@ const getAllDownloads = async (req, res) => {
         return res.status(500).json({
             status: false,
             message: 'Failed to fetch downloads',
-            error: error.message
+            ...devErrorField(error)
         });
     }
 };
@@ -263,7 +297,7 @@ const getAllDownloadsAdmin = async (req, res) => {
         return res.status(500).json({
             status: false,
             message: 'Failed to fetch all downloads',
-            error: error.message
+            ...devErrorField(error)
         });
     }
 };
@@ -275,6 +309,9 @@ const getAllDownloadsAdmin = async (req, res) => {
 const getDownloadById = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ status: false, message: 'Invalid download ID' });
+        }
         const item = await DownloadSchema.findById(id).lean();
 
         if (!item) {
@@ -294,7 +331,7 @@ const getDownloadById = async (req, res) => {
         return res.status(500).json({
             status: false,
             message: 'Failed to fetch download',
-            error: error.message
+            ...devErrorField(error)
         });
     }
 };
@@ -307,6 +344,9 @@ const getDownloadById = async (req, res) => {
 const updateDownload = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ status: false, message: 'Invalid download ID' });
+        }
         const download = await DownloadSchema.findById(id);
 
         if (!download) {
@@ -365,7 +405,14 @@ const updateDownload = async (req, res) => {
         }
 
         if (fileUrl !== undefined) {
-            download.fileUrl = String(fileUrl).trim();
+            const trimmedUrl = String(fileUrl).trim();
+            if (!isValidHttpsUrl(trimmedUrl)) {
+                return res.status(400).json({
+                    status: false,
+                    message: 'fileUrl must be a valid https:// URL.'
+                });
+            }
+            download.fileUrl = trimmedUrl;
         }
 
         // If new file attached, replace old file
@@ -401,9 +448,13 @@ const updateDownload = async (req, res) => {
         });
     } catch (error) {
         logger.error('Error updating download:', { error: error.message });
+        if (error.status) {
+            return res.status(error.status).json({ status: false, message: error.message });
+        }
         return res.status(500).json({
             status: false,
-            message: error.message || 'Failed to update download'
+            message: 'Failed to update download',
+            ...devErrorField(error)
         });
     }
 };
@@ -416,6 +467,9 @@ const updateDownload = async (req, res) => {
 const incrementDownloadCount = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ status: false, message: 'Invalid download ID' });
+        }
         const updated = await DownloadSchema.findByIdAndUpdate(
             id,
             { $inc: { downloadCount: 1 } },
@@ -431,7 +485,12 @@ const incrementDownloadCount = async (req, res) => {
             downloadCount: updated.downloadCount
         });
     } catch (error) {
-        return res.status(500).json({ status: false, message: error.message });
+        logger.error('Error incrementing download count:', { error: error.message });
+        return res.status(500).json({
+            status: false,
+            message: 'Failed to update download count',
+            ...devErrorField(error)
+        });
     }
 };
 
@@ -443,6 +502,9 @@ const incrementDownloadCount = async (req, res) => {
 const deleteDownload = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ status: false, message: 'Invalid download ID' });
+        }
         const download = await DownloadSchema.findById(id);
 
         if (!download) {

@@ -13,8 +13,7 @@ function Home() {
 
             {/* Prominently displayed Vision & Mission Section */}
             <Suspense fallback={<div className="min-h-[400px] bg-surface dark:bg-dark-bg animate-pulse" />}>
-                <VisionMissionSection />
-                
+                <VisionMissionSection overlapHero />
             </Suspense>
 
 

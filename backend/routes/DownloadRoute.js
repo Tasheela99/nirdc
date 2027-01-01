@@ -3,6 +3,7 @@ const DownloadController = require('../controllers/DownloadController');
 const router = express.Router();
 const authorized = require('../middleware/AuthMiddleware.js');
 const cacheMiddleware = require('../middleware/CacheMiddleware');
+const { downloadTrackLimiter } = require('../utils/RateLimiterUtil');
 
 const adminRoles = ['SUPER_ADMIN', 'ADMIN', 'DIRECTOR'];
 
@@ -16,7 +17,7 @@ router.get('/admin/all', authorized(adminRoles), DownloadController.getAllDownlo
 router.get('/all', authorized(adminRoles), DownloadController.getAllDownloadsAdmin);
 
 // Public single & action endpoints
-router.patch('/:id/download', DownloadController.incrementDownloadCount);
+router.patch('/:id/download', downloadTrackLimiter, DownloadController.incrementDownloadCount);
 router.get('/:id', DownloadController.getDownloadById);
 
 // Admin-only mutations

@@ -23,9 +23,13 @@ const UserSchema = new mongoose.Schema({
     mobileOtp: { type: Number },
     emailOtpExpiry: { type: Date },
     mobileOtpExpiry: { type: Date },
+    emailOtpAttempts: { type: Number, default: 0 },
+    emailOtpLockedUntil: { type: Date, default: null },
     isPhoneVerified: { type: Boolean, default: true },
     isEmailVerified: { type: Boolean, default: false },
     mustChangePassword: { type: Boolean, default: false },
+    passwordChangedAt: { type: Date, default: null },
+    tokenVersion: { type: Number, default: 0 },
     lastLoginTime: { type: Date },
 
     // Reviewer Specific Fields

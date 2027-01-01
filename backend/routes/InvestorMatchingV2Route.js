@@ -12,6 +12,7 @@ router.get('/get-by-user/user', authorized(['USER']), InvestorMatchingV2Controll
 router.get('/count', authorized(ADMIN_ROLES), InvestorMatchingV2Controller.getInvestorMatchingApplicationsCount);
 router.put('/update-status/:id', authorized(ADMIN_ROLES), InvestorMatchingV2Controller.updateApplicationStatus);
 router.get('/status', authorized(ADMIN_ROLES), InvestorMatchingV2Controller.getApplicationsByStatus);
+router.delete('/admin/delete/:id', authorized(ADMIN_ROLES), InvestorMatchingV2Controller.deleteInvestorMatchingApplication);
 
 module.exports = router;
 

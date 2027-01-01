@@ -1,25 +1,24 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Globe } from 'lucide-react';
-
-const languages = [
-  { code: 'en', label: 'EN', nativeName: 'English' },
-  { code: 'si', label: 'සිං', nativeName: 'සිංහල' },
-  { code: 'ta', label: 'த', nativeName: 'தமிழ்' },
-];
+import { useLanguage } from '../store/LanguageContext';
 
 interface LanguageSwitcherProps {
   isMobile?: boolean;
   transparentTheme?: boolean;
+  onOpen?: () => void;
 }
 
-const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ isMobile = false, transparentTheme = false }) => {
-  const { i18n } = useTranslation();
+const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
+  isMobile = false,
+  transparentTheme = false,
+  onOpen,
+}) => {
+  const { languageOptions: languages, currentLanguageOption: currentLang, setLanguage } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  const currentLang = languages.find((l) => l.code === i18n.language) || languages[0];
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -27,78 +26,114 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ isMobile = false, t
         setIsOpen(false);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isOpen) {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
 
   const handleLanguageChange = (langCode: string) => {
-    i18n.changeLanguage(langCode);
-    document.documentElement.lang = langCode;
+    setLanguage(langCode);
     setIsOpen(false);
   };
 
-  // Mobile: inline horizontal buttons
+  const handleToggle = () => {
+    setIsOpen((prev) => {
+      const next = !prev;
+      if (next) onOpen?.();
+      return next;
+    });
+  };
+
+  // Inline horizontal pills for inside the mobile glass dropdown panel (>= 44px touch height)
   if (isMobile) {
     return (
-      <div className="flex items-center gap-2 px-4 py-2">
-        <Globe size={16} className={`${transparentTheme ? 'text-white' : 'text-gray-500 dark:text-gray-400'} shrink-0`} />
-        <div className="flex gap-1.5">
-          {languages.map((lang) => (
-            <button
-              key={lang.code}
-              onClick={() => handleLanguageChange(lang.code)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 active:scale-95 ${
-                currentLang.code === lang.code
-                  ? (transparentTheme ? 'bg-white text-primary shadow-sm' : 'bg-primary text-white shadow-sm')
-                  : (transparentTheme ? 'bg-white/20 text-white hover:bg-white/30' : 'bg-gray-100 dark:bg-dark-surface text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-dark-border')
-              }`}
-              aria-label={`Switch to ${lang.nativeName}`}
-            >
-              {lang.label}
-            </button>
-          ))}
+      <div className="flex items-center gap-2 shrink-0">
+        <Globe
+          size={16}
+          className={`${transparentTheme ? 'text-white/90' : 'text-[#3A2C33]'} shrink-0`}
+          aria-hidden="true"
+        />
+        <div className="flex items-center gap-1.5" role="group" aria-label="Language">
+          {languages.map((lang) => {
+            const isSelected = currentLang.code === lang.code;
+            return (
+              <button
+                key={lang.code}
+                type="button"
+                onClick={() => handleLanguageChange(lang.code)}
+                className={`min-h-[44px] min-w-[44px] px-3 rounded-full text-xs font-semibold whitespace-nowrap transition-colors duration-150 ${
+                  isSelected
+                    ? transparentTheme
+                      ? 'bg-[#FAF7F2] text-[#7B1E3A] shadow-sm'
+                      : 'bg-[#7B1E3A] text-white shadow-sm'
+                    : transparentTheme
+                    ? 'bg-white/15 text-white hover:bg-white/25 border border-white/25'
+                    : 'bg-white/75 text-[#3A2C33] hover:bg-white border border-white/80'
+                }`}
+                aria-label={`Switch to ${lang.nativeName}`}
+                aria-pressed={isSelected}
+              >
+                {lang.label}
+              </button>
+            );
+          })}
         </div>
       </div>
     );
   }
 
-  // Desktop: compact dropdown
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative shrink-0" ref={dropdownRef}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${transparentTheme ? 'text-white hover:bg-white/20' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-dark-surface'} transition-all duration-150 active:scale-95`}
+        ref={triggerRef}
+        type="button"
+        onClick={handleToggle}
+        className={`lg-lang-btn ${transparentTheme ? 'lg-lang-btn--hero' : 'lg-lang-btn--light'}`}
         aria-expanded={isOpen}
-        aria-haspopup="true"
-        aria-label="Change language"
+        aria-haspopup="menu"
+        aria-label={`Change language (current: ${currentLang.nativeName})`}
       >
-        <Globe size={16} />
-        <span className="text-xs font-semibold">{currentLang.label}</span>
+        <Globe size={15} className="shrink-0" aria-hidden="true" />
+        <span className="shrink-0">{currentLang.label}</span>
       </button>
 
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -6, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.95 }}
-            transition={{ duration: 0.12 }}
-            className="absolute right-0 mt-2 w-40 bg-white dark:bg-dark-surface rounded-xl shadow-lg border border-gray-100 dark:border-dark-border z-50 overflow-hidden"
+            role="menu"
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: 'easeOut' }}
+            className="lg-dropdown-panel w-44"
           >
-            {languages.map((lang) => (
-              <button
-                key={lang.code}
-                onClick={() => handleLanguageChange(lang.code)}
-                className={`flex items-center justify-between w-full px-4 py-2.5 text-sm transition-colors ${
-                  currentLang.code === lang.code
-                    ? 'bg-primary/10 text-primary font-semibold dark:bg-primary/20 dark:text-primary-light'
-                    : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-dark-bg'
-                }`}
-              >
-                <span>{lang.nativeName}</span>
-                <span className="text-xs font-mono opacity-60">{lang.label}</span>
-              </button>
-            ))}
+            <div className="space-y-0.5">
+              {languages.map((lang) => {
+                const isSelected = currentLang.code === lang.code;
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    role="menuitem"
+                    data-active={isSelected ? 'true' : undefined}
+                    onClick={() => handleLanguageChange(lang.code)}
+                    className="lg-dropdown-item"
+                  >
+                    <span>{lang.nativeName}</span>
+                    <span className="text-xs font-mono opacity-75">{lang.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

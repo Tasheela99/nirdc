@@ -10,10 +10,11 @@ interface FormStepIndicatorProps {
     steps: StepInfo[];
     currentStep: number;
     completedSteps?: number[];
+    maxUnlockedStep?: number;
     onStepClick?: (stepIndex: number) => void;
 }
 
-const FormStepIndicator: React.FC<FormStepIndicatorProps> = ({ steps, currentStep, completedSteps = [], onStepClick }) => {
+const FormStepIndicator: React.FC<FormStepIndicatorProps> = ({ steps, currentStep, completedSteps = [], maxUnlockedStep = 0, onStepClick }) => {
     return (
         <div className="w-full px-4 py-6">
             <div className="flex items-center justify-between relative">
@@ -31,16 +32,27 @@ const FormStepIndicator: React.FC<FormStepIndicatorProps> = ({ steps, currentSte
                 />
 
                 {steps.map((step, index) => {
-                    const isCompleted = completedSteps.includes(index) || index < currentStep;
+                    const isCompleted = completedSteps.includes(index) || index < currentStep || index < maxUnlockedStep;
                     const isActive = index === currentStep;
                     const isUpcoming = index > currentStep && !isCompleted;
+                    const isClickable = onStepClick && (index <= maxUnlockedStep || index < currentStep);
 
                     return (
                         <div
                             key={index}
-                            className={`flex flex-col items-center relative z-10 ${onStepClick ? 'cursor-pointer' : ''}`}
+                            role={isClickable ? "button" : "presentation"}
+                            tabIndex={isClickable ? 0 : -1}
+                            className={`flex flex-col items-center relative z-10 ${isClickable ? 'cursor-pointer' : 'cursor-not-allowed opacity-75'}`}
                             style={{ flex: 1 }}
-                            onClick={() => onStepClick?.(index)}
+                            onClick={() => {
+                                if (isClickable) onStepClick?.(index);
+                            }}
+                            onKeyDown={(e) => {
+                                if (isClickable && (e.key === 'Enter' || e.key === ' ')) {
+                                    e.preventDefault();
+                                    onStepClick?.(index);
+                                }
+                            }}
                         >
                             {/* Circle */}
                             <div

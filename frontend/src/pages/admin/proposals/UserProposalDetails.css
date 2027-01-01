@@ -1,0 +1,164 @@
+.vmp-detail .vmp-detail-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    padding: .55rem .85rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--vmp-border);
+    border-radius: .55rem;
+    background: var(--vmp-surface);
+    color: var(--vmp-accent);
+    font-size: .875rem;
+    font-weight: 700;
+}
+
+.vmp-detail .vmp-detail-back:hover {
+    background: var(--vmp-accent-soft);
+}
+
+.vmp-detail .vmp-detail-header {
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    overflow-wrap: anywhere;
+}
+
+.vmp-detail .vmp-detail-header h1 {
+    max-width: 34ch;
+}
+
+.vmp-detail .vmp-detail-header .vmp-status {
+    flex: none;
+    max-width: 100%;
+}
+
+.vmp-detail [data-status="SUBMITTED"] {
+    color: var(--vmp-review);
+    background: var(--vmp-review-bg);
+}
+
+.vmp-detail :is(.vmp-detail-summary, .vmp-detail-section, .vmp-detail-state) {
+    margin: 0 0 1rem;
+    border: 1px solid var(--vmp-border);
+    border-radius: .85rem;
+    background: var(--vmp-surface);
+    color: var(--vmp-text);
+}
+
+.vmp-detail :is(.vmp-detail-summary, .vmp-detail-section-content, .vmp-detail-state) {
+    padding: clamp(1rem, 2.4vw, 1.5rem);
+}
+
+.vmp-detail .vmp-detail-section-content:last-child {
+    padding-bottom: clamp(1rem, 2.4vw, 1.5rem);
+}
+
+.vmp-detail :is(.vmp-detail-summary h2, .vmp-detail-section-title, .vmp-detail-state h1) {
+    margin: 0 0 .85rem;
+    color: var(--vmp-text);
+    font-family: inherit;
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+    font-weight: 750;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.vmp-detail .vmp-detail-section .MuiDivider-root {
+    border-color: var(--vmp-border);
+}
+
+.vmp-detail .vmp-detail-summary-fields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .75rem;
+}
+
+.vmp-detail :is(.vmp-detail-field, .vmp-detail-group, .vmp-detail-check, .vmp-detail-file) {
+    min-width: 0;
+    border-color: var(--vmp-border);
+    overflow-wrap: anywhere;
+}
+
+.vmp-detail :is(.vmp-detail-field, .vmp-detail-group) {
+    background: var(--vmp-subtle);
+}
+
+.vmp-detail :is(.vmp-detail-check, .vmp-detail-file) {
+    background: var(--vmp-surface);
+}
+
+.vmp-detail .vmp-detail-field dt {
+    color: var(--vmp-muted);
+    font-size: .8125rem;
+    font-weight: 650;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.vmp-detail .vmp-detail-field dd {
+    color: var(--vmp-text);
+    white-space: pre-line;
+}
+
+.vmp-detail :is(.vmp-detail-subheading, .vmp-detail-file-icon) {
+    color: var(--vmp-accent);
+}
+
+.vmp-detail .vmp-detail-subheading {
+    font-size: .875rem;
+    text-transform: none;
+}
+
+.vmp-detail :is(.vmp-detail-muted, .vmp-detail-check > span:first-child, .vmp-detail-file-name + p) {
+    color: var(--vmp-muted);
+}
+
+.vmp-detail .vmp-detail-yes {
+    background: var(--vmp-approved-bg);
+    color: var(--vmp-approved);
+}
+
+.vmp-detail .vmp-detail-no {
+    background: var(--vmp-subtle);
+    color: var(--vmp-muted);
+}
+
+.vmp-detail .vmp-detail-file-name {
+    color: var(--vmp-text);
+    white-space: normal;
+}
+
+.vmp-detail .vmp-detail-file-link {
+    min-height: 36px;
+    background: var(--vmp-accent-soft);
+    color: var(--vmp-accent);
+}
+
+.vmp-detail .vmp-detail-file-link:hover {
+    background: var(--vmp-subtle);
+}
+
+.vmp-detail .vmp-detail-file-link:focus-visible {
+    outline: 2px solid var(--vmp-accent);
+    outline-offset: 2px;
+}
+
+.vmp-detail .vmp-detail-state[role="status"] {
+    display: grid;
+    justify-items: center;
+    gap: .75rem;
+    padding-block: 3rem;
+    color: var(--vmp-accent);
+}
+
+@media (max-width: 768px) {
+    .vmp-detail .vmp-detail-summary-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 420px) {
+    .vmp-detail .vmp-detail-summary-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

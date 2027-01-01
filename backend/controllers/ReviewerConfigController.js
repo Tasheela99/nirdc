@@ -48,7 +48,7 @@ const getTrainingVideo = async (req, res) => {
     try {
         const config = await ReviewerConfig.findOne({ singletonKey: 'CONFIG' });
         if (!config || !config.trainingVideoUrl) {
-            return res.status(404).json({ message: 'Training video not found' });
+            return res.status(200).json({ status: true, data: { trainingVideoUrl: null } });
         }
         return res.status(200).json({ data: { trainingVideoUrl: config.trainingVideoUrl } });
     } catch (error) {

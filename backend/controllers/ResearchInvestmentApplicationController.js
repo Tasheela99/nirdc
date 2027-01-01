@@ -216,6 +216,17 @@ const getResearchApplicationById = async (req, res) => {
                 message: 'Research proposal not found'
             });
         }
+
+        // IDOR Protection: regular USER can only view their own proposals
+        if (req.user && req.user.role === 'USER') {
+            const ownerId = proposal.userId?._id || proposal.userId;
+            if (String(ownerId) !== String(req.user.id)) {
+                return res.status(403).json({
+                    status: false,
+                    message: 'PERMISSION DENIED: You do not have permission to view this application.'
+                });
+            }
+        }
         return res.status(200).json({
             status: true,
             message: 'Research proposal retrieved successfully',
@@ -268,7 +279,7 @@ const getResearchApplicationsByUser = async (req, res) => {
 
 const getResearchInvestmentApplicationsCount = async (req, res) => {
     try {
-        const count = ResearchInvestmentApplicationSchema.countDocuments();
+        const count = await ResearchInvestmentApplicationSchema.countDocuments();
         return res.status(200).json({
             status: true,
             message: 'Research Investment  retrieved successfully',

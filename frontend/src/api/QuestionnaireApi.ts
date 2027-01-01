@@ -16,6 +16,8 @@ const questionnaireEndpoints = {
     InvestorApplicationCount: "/investment-questionnaire/count",
     ResearchInvestmentApplicationCount: "/research-investment-questionnaire/count",
     ResearchProposalApplicationCount: "/research-proposal-questionnaire/count",
+    CommercializationApplicationCreate: "/commercialization-questionnaire/create",
+    CommercializationApplicationCount: "/commercialization-questionnaire/count",
 };
 
 const questionnaireApi = {
@@ -25,6 +27,8 @@ const questionnaireApi = {
         await callAPI("POST", questionnaireEndpoints.ResearchInvestmentApplicationCreate, params),
     ResearchProposalApplicationCreate: async (params: any) =>
         await callAPI("POST", questionnaireEndpoints.ResearchProposalApplicationCreate, params),
+    CommercializationApplicationCreate: async (params: any) =>
+        await callAPI("POST", questionnaireEndpoints.CommercializationApplicationCreate, params),
 
     InvestorApplicationCount: async () =>
         await callAPI("GET", questionnaireEndpoints.InvestorApplicationCount),
@@ -32,6 +36,8 @@ const questionnaireApi = {
         await callAPI("GET", questionnaireEndpoints.ResearchInvestmentApplicationCount),
     ResearchProposalApplicationCount: async () =>
         await callAPI("GET", questionnaireEndpoints.ResearchProposalApplicationCount),
+    CommercializationApplicationCount: async () =>
+        await callAPI("GET", questionnaireEndpoints.CommercializationApplicationCount),
 };
 
 export default questionnaireApi;

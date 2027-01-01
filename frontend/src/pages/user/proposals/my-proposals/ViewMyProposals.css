@@ -1,169 +1,464 @@
-/* ── ViewMyProposals — 2026 Modern Dashboard ── */
+@import "../../../../theme/workspace.css";
+
 .vmp {
     min-height: 100vh;
-    background: linear-gradient(160deg, #f0f4f8 0%, #e2e8f0 100%);
+    background: var(--vmp-bg);
+    color: var(--vmp-text);
 }
 
-.dark .vmp {
-    background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+.vmp .vmp-container {
+    width: min(100%, 82rem);
+    margin-inline: auto;
+    padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 4vw, 2.5rem) 4rem;
 }
 
-/* Hero banner */
-.vmp-hero {
-    background: linear-gradient(135deg, #003893 0%, #1B4F72 60%, #2E86C1 100%);
-    color: white;
-    padding: 2.5rem 0 3.5rem;
+.vmp .vmp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+    border-inline-start: 4px solid var(--vmp-accent);
+    padding-inline-start: clamp(.875rem, 2vw, 1.5rem);
+}
+
+.vmp .vmp-header h1 {
+    font-size: clamp(1.875rem, 3.8vw, 2.75rem);
+    font-weight: 750;
+    letter-spacing: -.04em;
+    line-height: 1.12;
+}
+
+.vmp .vmp-header p {
+    color: var(--vmp-muted);
+    margin-top: .45rem;
+}
+
+.vmp .vmp-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    border-radius: .55rem;
+    background: #73194e;
+    color: #fff;
+    min-height: 44px;
+    padding: .65rem 1rem;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.vmp .vmp-primary:hover {
+    background: #561037;
+}
+
+.vmp .vmp-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 1.75rem 0;
+    border: 1px solid var(--vmp-border);
+    border-radius: .85rem;
+    background: var(--vmp-surface);
+}
+
+.vmp .vmp-stat {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    padding: 1rem clamp(.75rem, 2vw, 1.3rem);
+}
+
+.vmp .vmp-stat + .vmp-stat {
+    border-inline-start: 1px solid var(--vmp-border);
+}
+
+.vmp .vmp-stat-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: .65rem;
+    color: var(--vmp-accent);
+    background: var(--vmp-accent-soft);
+}
+
+.vmp .vmp-stat dt,
+.vmp .vmp-card-dates dt,
+.vmp .vmp-count {
+    color: var(--vmp-muted);
+    font-size: .85rem;
+}
+
+.vmp .vmp-stat dd {
+    font-size: 1.55rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.vmp .vmp-results {
+    min-width: 0;
+    background: var(--vmp-surface);
+    border: 1px solid var(--vmp-border);
+    border-radius: .85rem;
+    padding: clamp(.875rem, 2.4vw, 1.5rem);
+}
+
+.vmp .vmp-results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .85rem;
+    margin-bottom: 1.1rem;
+}
+
+.vmp .vmp-results-header h2 {
+    font-size: 1.25rem;
+    font-weight: 750;
+    line-height: 1.25;
+}
+
+.vmp .vmp-count {
+    margin-top: .25rem;
+}
+
+.vmp .vmp-view-switch {
+    display: inline-flex;
+    gap: .2rem;
+    padding: .22rem;
+    border: 1px solid var(--vmp-border);
+    border-radius: .65rem;
+    background: var(--vmp-subtle);
+}
+
+.vmp .vmp-view-switch button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    min-height: 36px;
+    padding-inline: .75rem;
+    border-radius: .4rem;
+    color: var(--vmp-muted);
+    font-size: .85rem;
+    font-weight: 650;
+}
+
+.vmp .vmp-view-switch button:hover,
+.vmp .vmp-view-switch button[aria-pressed="true"] {
+    color: var(--vmp-accent);
+}
+
+.vmp .vmp-view-switch button[aria-pressed="true"] {
+    background: var(--vmp-accent-soft);
+}
+
+.vmp .vmp-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(9.25rem, auto));
+    gap: .75rem;
+    margin-bottom: 1.15rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--vmp-border);
+}
+
+.vmp .vmp-field {
+    display: grid;
+    gap: .35rem;
+    min-width: 0;
+    font-size: .85rem;
+    font-weight: 650;
+}
+
+.vmp .vmp-field input,
+.vmp .vmp-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    border: 1px solid var(--vmp-border);
+    border-radius: .5rem;
+    background-color: var(--vmp-surface);
+    color: var(--vmp-text);
+    font-family: inherit;
+    font-size: .875rem;
+    font-weight: 400;
+}
+
+.vmp .vmp-field select {
+    appearance: auto;
+    background-image: none;
+    padding: .55rem .75rem;
+}
+
+.dark .vmp .vmp-field select {
+    color-scheme: dark;
+}
+
+.vmp .vmp-search-input {
     position: relative;
-    overflow: hidden;
 }
 
-.vmp-hero::after {
-    content: '';
+.vmp .vmp-search-input svg {
     position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 80% 20%, rgba(46, 134, 193, 0.25) 0%, transparent 60%);
+    inset-inline-start: .75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--vmp-muted);
     pointer-events: none;
 }
 
-/* Stat cards */
-.vmp-stat {
-    background: white;
-    border-radius: 14px;
-    padding: 1.25rem 1.5rem;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-    border: 1px solid #e5e7eb;
-    transition: transform 0.2s, box-shadow 0.2s;
+.vmp .vmp-search-input input {
+    padding: .55rem .75rem .55rem 2.25rem;
+}
+
+.vmp .vmp-search-input input::placeholder {
+    color: var(--vmp-muted);
+}
+
+.vmp .vmp-field input:focus,
+.vmp .vmp-field select:focus {
+    border-color: var(--vmp-accent);
+    box-shadow: none;
+}
+
+.vmp :is(button, input, select, .vmp-table-scroll):focus-visible {
+    outline: 2px solid var(--vmp-accent);
+    outline-offset: 2px;
+}
+
+.vmp .vmp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: .9rem;
+}
+
+.vmp .vmp-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--vmp-border);
+    border-radius: .65rem;
+    padding: 1rem;
+}
+
+.vmp .vmp-card-top {
     display: flex;
     align-items: center;
-    gap: 1rem;
-}
-
-.vmp-stat:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 56, 147, 0.1);
-}
-
-.dark .vmp-stat {
-    background: #1e293b;
-    border-color: #334155;
-}
-
-.vmp-stat-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-/* Toolbar */
-.vmp-toolbar {
-    background: white;
-    border-radius: 14px;
-    padding: 1rem 1.25rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-    border: 1px solid #e5e7eb;
-    display: flex;
+    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: .4rem;
+    margin-bottom: .65rem;
+}
+
+.vmp .vmp-status {
+    display: inline-flex;
     align-items: center;
+    gap: .4rem;
+    border-radius: 2rem;
+    padding: .24rem .6rem;
+    background: var(--vmp-subtle);
+    color: var(--vmp-muted);
+    font-size: .78rem;
+    font-weight: 700;
 }
 
-.dark .vmp-toolbar {
-    background: #1e293b;
-    border-color: #334155;
-}
-
-/* Proposal card */
-.vmp-card {
-    background: white;
-    border-radius: 14px;
-    border: 1px solid #e5e7eb;
-    overflow: hidden;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    animation: vmpFadeIn 0.5s ease-out both;
-}
-
-.vmp-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px rgba(0, 56, 147, 0.1);
-    border-color: #003893;
-}
-
-.dark .vmp-card {
-    background: #1e293b;
-    border-color: #334155;
-}
-
-.dark .vmp-card:hover {
-    border-color: #2E86C1;
-    box-shadow: 0 12px 28px rgba(46, 134, 193, 0.15);
-}
-
-/* Card accent stripe */
-.vmp-card-stripe {
-    height: 4px;
-    background: linear-gradient(90deg, #003893 0%, #2E86C1 100%);
-}
-
-.vmp-card-stripe.pending {
-    background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
-}
-
-.vmp-card-stripe.approved {
-    background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
-}
-
-.vmp-card-stripe.rejected {
-    background: linear-gradient(90deg, #ef4444 0%, #f87171 100%);
-}
-
-/* Empty state */
-.vmp-empty {
-    text-align: center;
-    padding: 4rem 2rem;
-}
-
-.vmp-empty-icon {
-    width: 80px;
-    height: 80px;
-    margin: 0 auto 1.5rem;
+.vmp .vmp-status::before {
+    content: '';
+    flex: none;
+    width: .4rem;
+    height: .4rem;
     border-radius: 50%;
-    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    background: currentColor;
+}
+
+.vmp [data-status="PENDING"],
+.vmp [data-tone="pending"] {
+    color: var(--vmp-pending);
+    background: var(--vmp-pending-bg);
+}
+
+.vmp [data-status="APPROVED"],
+.vmp [data-tone="approved"] {
+    color: var(--vmp-approved);
+    background: var(--vmp-approved-bg);
+}
+
+.vmp [data-status="REJECTED"],
+.vmp [data-tone="rejected"] {
+    color: var(--vmp-danger);
+    background: var(--vmp-rejected-bg);
+}
+
+.vmp [data-status="UNDER_REVIEW"] {
+    color: var(--vmp-review);
+    background: var(--vmp-review-bg);
+}
+
+.vmp .vmp-proposal-title {
+    display: block;
+    font-weight: 750;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.vmp .vmp-proposal-id {
+    display: block;
+    color: var(--vmp-muted);
+    font-family: ui-monospace, monospace;
+    font-size: .77rem;
+    font-weight: 400;
+    margin-top: .25rem;
+    overflow-wrap: anywhere;
+}
+
+.vmp .vmp-category {
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: .5rem;
+    color: var(--vmp-muted);
+    font-size: .875rem;
+    margin: .8rem 0;
+    overflow-wrap: anywhere;
 }
 
-.dark .vmp-empty-icon {
-    background: linear-gradient(135deg, #1e3a5f 0%, #1B4F72 100%);
+.vmp .vmp-category svg {
+    flex: none;
+    color: var(--vmp-accent);
 }
 
-@keyframes vmpFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(16px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.vmp .vmp-card-dates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+    margin-top: auto;
+    padding-top: .75rem;
+    border-top: 1px solid var(--vmp-border);
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .vmp-hero {
-        padding: 1.5rem 0 2.5rem;
-    }
+.vmp .vmp-proposal-id + .vmp-card-dates {
+    margin-top: .8rem;
+}
 
-    .vmp-stat {
-        padding: 1rem;
-    }
+.vmp .vmp-card-dates dd {
+    font-size: .84rem;
+    font-weight: 650;
+}
 
-    .vmp-toolbar {
+.vmp .vmp-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+.vmp .vmp-actions .vmp-action {
+    width: 36px;
+    height: 36px;
+    color: var(--vmp-accent);
+    border-radius: .45rem;
+}
+
+.vmp .vmp-actions .vmp-action:hover {
+    background: var(--vmp-accent-soft);
+}
+
+.vmp .vmp-actions .vmp-action-delete {
+    color: var(--vmp-danger);
+}
+
+.vmp .vmp-actions .vmp-action-delete:hover {
+    background: var(--vmp-rejected-bg);
+}
+
+.vmp .vmp-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--vmp-border);
+    border-radius: .65rem;
+}
+
+.vmp .vmp-table {
+    width: 100%;
+    min-width: 47rem;
+    text-align: start;
+    font-size: .875rem;
+}
+
+.vmp .vmp-table :is(th, td) {
+    padding: .75rem .9rem;
+    text-align: start;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.vmp .vmp-table thead {
+    background: var(--vmp-subtle);
+    color: var(--vmp-muted);
+}
+
+.vmp .vmp-table thead th {
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.vmp .vmp-table tbody tr {
+    border-top: 1px solid var(--vmp-border);
+}
+
+.vmp .vmp-table tbody tr:hover,
+.vmp .vmp-table tbody tr:focus-within {
+    background: var(--vmp-subtle);
+}
+
+.vmp .vmp-table tbody th {
+    width: 28%;
+}
+
+.vmp .vmp-table-date {
+    white-space: nowrap;
+}
+
+.vmp .vmp-empty {
+    display: grid;
+    justify-items: center;
+    gap: .6rem;
+    padding: 2.25rem .75rem;
+    text-align: center;
+}
+
+.vmp .vmp-empty h3 {
+    font-size: 1.125rem;
+    font-weight: 750;
+}
+
+.vmp .vmp-empty p {
+    color: var(--vmp-muted);
+}
+
+@media (max-width: 640px) {
+    .vmp .vmp-header {
+        align-items: flex-start;
         flex-direction: column;
+    }
+
+    .vmp .vmp-summary,
+    .vmp .vmp-toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .vmp .vmp-stat:nth-child(3) {
+        border-inline-start: 0;
+    }
+
+    .vmp .vmp-stat:nth-child(n + 3) {
+        border-top: 1px solid var(--vmp-border);
+    }
+
+    .vmp .vmp-search {
+        grid-column: 1 / -1;
+    }
+
+    .vmp .vmp-results-header {
+        flex-wrap: wrap;
     }
 }

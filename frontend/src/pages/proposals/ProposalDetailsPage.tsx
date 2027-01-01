@@ -13,11 +13,12 @@ import ResearchInvestmentView from "./view/ResearchInvestmentView";
 import ResearchProposalView from "./view/ResearchProposalView";
 import CommentsPanel from "./component/CommentsPanel";
 import AdminProposalReviewersPanel from "./component/AdminProposalReviewersPanel";
+import { REVIEWER_FEATURES_ENABLED } from "../../constants/AppConstants";
 import UserContext from "../../store/UserContext";
 import { USER_ROLE } from "../../constants/AppConstants";
 // Removed unused getCurrentConfig import
 
-const ProposalDetails: React.FC = () => {
+const ProposalDetails: React.FC<{ isAdminWorkspace?: boolean }> = ({ isAdminWorkspace = false }) => {
     const { id } = useParams<{ id: string }>();
     const location = useLocation() as { state: LocationState | null };
     const { proposalType = "research-proposal" } = location.state || {};
@@ -159,11 +160,16 @@ const ProposalDetails: React.FC = () => {
 
 
     return (
-        <Box p={3}>
+        <Box p={isAdminWorkspace ? 0 : 3}>
+            {isAdminWorkspace && (
+                <header className="admin-page-heading admin-detail-heading no-print">
+                    <h1 className="admin-page-title">Proposal details</h1>
+                </header>
+            )}
             <style>{`
                 .proposal-details-html-view .MuiCard-root { background-color: #ffffff !important; }
             `}</style>
-            <Paper elevation={3} sx={{ p: 3, bgcolor: '#ffffff', color: '#111827' }}>
+            <Paper className={isAdminWorkspace ? "admin-panel" : undefined} elevation={3} sx={{ p: isAdminWorkspace ? { xs: 1.5, sm: 3 } : 3, bgcolor: '#ffffff', color: '#111827' }}>
                 {/* Download PDF Buttons */}
                 <Box display="flex" flexDirection={{ xs: 'column', sm: 'row' }} justifyContent="flex-end" gap={2} mb={2}>
                   {/* Export all proposals as react-pdf PDF */}
@@ -210,7 +216,7 @@ const ProposalDetails: React.FC = () => {
                                 </Box>
                                 <InvestmentProposalView data={response.data} />
                                 <div className="no-print">
-                                    {isAdmin && (
+                                    {REVIEWER_FEATURES_ENABLED && isAdmin && (
                                         <AdminProposalReviewersPanel proposalId={id!} proposalType={proposalType} onSnackbar={showSnackbar} />
                                     )}
                                     <CommentsPanel proposalId={id!} proposalType={proposalType} onSnackbar={showSnackbar} />
@@ -238,7 +244,7 @@ const ProposalDetails: React.FC = () => {
                                 </Box>
                                 <ResearchInvestmentView data={response.data} />
                                 <div className="no-print">
-                                    {isAdmin && (
+                                    {REVIEWER_FEATURES_ENABLED && isAdmin && (
                                         <AdminProposalReviewersPanel proposalId={id!} proposalType={proposalType} onSnackbar={showSnackbar} />
                                     )}
                                     <CommentsPanel proposalId={id!} proposalType={proposalType} onSnackbar={showSnackbar} />
@@ -266,7 +272,7 @@ const ProposalDetails: React.FC = () => {
                                 </Box>
                                 <ResearchProposalView data={response.data} />
                                 <div className="no-print">
-                                    {isAdmin && (
+                                    {REVIEWER_FEATURES_ENABLED && isAdmin && (
                                         <AdminProposalReviewersPanel proposalId={id!} proposalType={proposalType} onSnackbar={showSnackbar} />
                                     )}
                                     <CommentsPanel proposalId={id!} proposalType={proposalType} onSnackbar={showSnackbar} />

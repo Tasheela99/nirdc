@@ -18,14 +18,14 @@ const bannerApi = {
         await callAPI("POST", bannerEndpoints.UploadBanner, formData),
 
     deleteBannerImage: async (encodedUrl: string): Promise<any> =>
-        await callAPI("GET", `${bannerEndpoints.DeleteBanner}/${encodedUrl}`),
+        await callAPI("DELETE", `${bannerEndpoints.DeleteBanner}/${encodedUrl}`),
 
     // About Us
     uploadAboutUsImages: async (formData: FormData): Promise<any> =>
         await callAPI("POST", bannerEndpoints.UploadAboutUs, formData),
 
     deleteAboutUsImage: async (encodedUrl: string): Promise<any> =>
-        await callAPI("GET", `${bannerEndpoints.DeleteAboutUs}/${encodedUrl}`),
+        await callAPI("DELETE", `${bannerEndpoints.DeleteAboutUs}/${encodedUrl}`),
 };
 
 export default bannerApi;

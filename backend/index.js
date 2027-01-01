@@ -6,7 +6,6 @@ const compression = require('compression');
 const helmet = require('helmet');
 const mongoSanitize = require('express-mongo-sanitize');
 require('dotenv').config();
-const path = require('path');
 const fileUpload = require('express-fileupload');
 
 
@@ -26,6 +25,7 @@ const UserController = require('./controllers/UserController');
 const { globalLimiter, authLimiter } = require('./utils/RateLimiterUtil');
 
 const app = express();
+app.set('trust proxy', 1);
 
 app.use(globalLimiter);
 app.use(helmet({
@@ -33,25 +33,68 @@ app.use(helmet({
     contentSecurityPolicy: {
         directives: {
             defaultSrc: ["'self'"],
-            scriptSrc: ["'self'", "'unsafe-inline'"],
+            baseUri: ["'self'"],
+            formAction: ["'self'"],
+            frameAncestors: ["'self'"],
+            scriptSrc: ["'self'", "https://www.googletagmanager.com"],
             styleSrc: ["'self'", "'unsafe-inline'"],
-            imgSrc: ["'self'", "data:", "blob:", "*"],
-            connectSrc: ["'self'", "*"],
-            fontSrc: ["'self'", "https:", "data:"],
+            imgSrc: [
+                "'self'",
+                "data:",
+                "blob:",
+                "https://*.amazonaws.com",
+                "https://www.google-analytics.com",
+                "https://*.google-analytics.com",
+                "https://*.googletagmanager.com",
+            ],
+            mediaSrc: ["'self'", "https://*.amazonaws.com", "blob:"],
+            connectSrc: [
+                "'self'",
+                "https://*.amazonaws.com",
+                "https://www.google-analytics.com",
+                "https://*.google-analytics.com",
+                "https://*.analytics.google.com",
+                "https://*.googletagmanager.com",
+            ],
+            fontSrc: ["'self'", "data:"],
             objectSrc: ["'none'"],
-            upgradeInsecureRequests: [],
+            upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null,
         },
     },
 }));
 app.use(compression());
-app.use(mongoSanitize()); // Prevent NoSQL injection
 const UnopenedProposalsRoute = require('./routes/UnopenedProposalsRoute');
-app.use(bodyParser.urlencoded({ extended: false, limit: '50mb' }));
-app.use(bodyParser.json({ limit: '50mb' }));
+app.use(bodyParser.urlencoded({ extended: false, limit: '2mb' }));
+app.use(bodyParser.json({ limit: '2mb' }));
+app.use(mongoSanitize()); // Prevent NoSQL injection on parsed request body
 
-// Enhanced CORS configuration
+// Safe CORS configuration with origin validation
+const isProduction = process.env.NODE_ENV === 'production';
+const allowedOrigins = [
+    process.env.FRONTEND_URL,
+    ...(isProduction ? [] : [
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'http://localhost:3000',
+        'http://127.0.0.1:3000',
+    ]),
+    ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim()) : [])
+].filter(Boolean);
+
 const corsOptions = {
-    origin: true,
+    origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        if (
+            allowedOrigins.includes(origin) ||
+            (!isProduction && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
+        ) {
+            return callback(null, true);
+        }
+        const err = new Error('CORS policy: This origin is not allowed.');
+        err.status = 403;
+        err.label = 'CORS_FORBIDDEN';
+        return callback(err);
+    },
     credentials: true,
     optionsSuccessStatus: 200,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
@@ -80,7 +123,10 @@ app.use(
     })
 );
 
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// Lightweight unauthenticated health check before DB connection middleware
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+});
 
 // Security headers (supplementary — helmet handles most)
 app.use((req, res, next) => {
@@ -133,6 +179,8 @@ app.use('/api/v1/users', UserRoute);
 app.use('/api/v1/investment-questionnaire', InvestmentQuestionnaireRoute);
 app.use('/api/v1/research-investment-questionnaire', ResearchInvestmentApplicationRoute);
 app.use('/api/v1/research-proposal-questionnaire', ResearchProposalApplicationRoute);
+const CommercializationApplicationRoutes = require('./routes/CommercializationApplicationRoutes');
+app.use('/api/v1/commercialization-questionnaire', CommercializationApplicationRoutes);
 app.use('/api/v1/news', NewsRoute);
 app.use('/api/v1/announcements', AnnouncementRoute);
 app.use('/api/v1/blogs', BlogRoute);
@@ -174,12 +222,20 @@ app.use('/api/v1/head-office-officers', HeadOfficeOfficerRoute);
 
 // API v2 - Application forms
 const CommercializationApplicationV2Route = require('./routes/CommercializationApplicationV2Route');
+const ResearchCommercializationApplicationV2Route = require('./routes/ResearchCommercializationApplicationV2Route');
 const InvestorMatchingV2Route = require('./routes/InvestorMatchingV2Route');
 const RndApplicationV2Route = require('./routes/RndApplicationV2Route');
+const ProblemSolvingV2Route = require('./routes/ProblemSolvingV2Route');
 
 app.use('/api/v2/commercialization-applications', CommercializationApplicationV2Route);
+app.use('/api/v2/research-commercialization-applications', ResearchCommercializationApplicationV2Route);
 app.use('/api/v2/investor-matching-applications', InvestorMatchingV2Route);
 app.use('/api/v2/rnd-applications', RndApplicationV2Route);
+app.use('/api/v2/problem-solving-applications', ProblemSolvingV2Route);
+
+app.use((req, res) => {
+    res.status(404).json({ status: false, message: 'Route not found' });
+});
 
 // Global Error Handler Middleware
 app.use(errorHandler);

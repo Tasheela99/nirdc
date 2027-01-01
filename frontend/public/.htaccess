@@ -1,0 +1,22 @@
+<IfModule mod_headers.c>
+    # Security Headers
+    Header set Content-Security-Policy "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.amazonaws.com https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' https://*.amazonaws.com blob:; font-src 'self' data:; connect-src 'self' https://*.amazonaws.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none';"
+    Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), browsing-topics=()"
+    Header set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# React Router SPA - Serve index.html for all routes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Don't rewrite files or directories
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Serve index.html for all other requests (React Router handles routing)
+    RewriteRule ^ index.html [QSA,L]
+</IfModule>

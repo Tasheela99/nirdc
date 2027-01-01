@@ -1,0 +1,760 @@
+/* ===== Apple Liquid Glass Header ===== */
+:root {
+  --lg-maroon: #7B1E3A;
+  --lg-maroon-dark: #63162E;
+  --lg-gold: #E3B85C;
+  --lg-ink: #2A1220;
+  --lg-ink-muted: #3A2C33;
+  --lg-ivory: #FAF7F2;
+
+  /* Default (en) language-scaled nav tokens */
+  --nav-gap: 8px;
+  --nav-link-px: 14px;
+  --nav-font-size: 14px;
+  --nav-line-height: 1.3;
+  --nav-font-family: 'Noto Sans', 'Noto Sans Sinhala', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+}
+
+/* Language-specific spacing, font-size, and glyph-safe line-height */
+html[data-lang="en"],
+.lg-header-root[data-lang="en"],
+.lg-about-panel[data-lang="en"] {
+  --nav-gap: 8px;
+  --nav-link-px: 14px;
+  --nav-font-size: 14px;
+  --nav-line-height: 1.3;
+  --nav-font-family: 'Noto Sans', 'Noto Sans Sinhala', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+}
+
+html[data-lang="si"],
+.lg-header-root[data-lang="si"],
+.lg-about-panel[data-lang="si"] {
+  --nav-gap: 2px;
+  --nav-link-px: 10px;
+  --nav-font-size: 13px;
+  --nav-line-height: 1.4;
+  --nav-font-family: 'Noto Sans Sinhala', 'Noto Sans', system-ui, -apple-system, sans-serif;
+}
+
+html[data-lang="ta"],
+.lg-header-root[data-lang="ta"],
+.lg-about-panel[data-lang="ta"] {
+  --nav-gap: 2px;
+  --nav-link-px: 9px;
+  --nav-font-size: 12.5px;
+  --nav-line-height: 1.4;
+  --nav-font-family: 'Noto Sans Tamil', 'Noto Sans', system-ui, -apple-system, sans-serif;
+}
+
+.lg-header-root {
+  position: fixed;
+  top: 16px;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--nav-font-family);
+}
+
+/* Visible 2px gold focus ring on every link and button inside the header & portaled menus */
+.lg-header-root a:focus-visible,
+.lg-header-root button:focus-visible,
+.lg-about-panel a:focus-visible,
+.lg-about-panel button:focus-visible {
+  outline: 2px solid var(--lg-gold) !important;
+  outline-offset: 2px !important;
+}
+
+/* Main floating pill — content-driven width, never overflows viewport, never clips dropdowns */
+.lg-pill {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  height: 74px;
+  border-radius: 999px;
+  padding: 0 14px 0 22px;
+  box-sizing: border-box;
+  overflow: visible;
+  transition:
+    height 250ms ease,
+    background-color 250ms ease,
+    border-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+/* Light glass (scrolled past 80px or on non-hero pages) */
+.lg-pill--light {
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 8px 32px rgba(42, 18, 32, 0.18);
+}
+
+/* Dark-hero translucent glass (over dark hero before 80px scroll) */
+.lg-pill--hero {
+  background: rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 32px rgba(42, 18, 32, 0.28);
+}
+
+/* Collapsed mode spans cleanly across the width instead of shrinking tightly around icons */
+.lg-pill--collapsed {
+  width: calc(100% - 32px);
+  max-width: 1200px;
+}
+
+/* Compact height after scrolling past 80px */
+.lg-pill--scrolled {
+  height: 64px;
+}
+
+/* Specular sheen overlay (clipped strictly to border-radius via inner layer / pseudo-element) */
+.lg-pill::before,
+.lg-mobile-panel::before,
+.lg-dropdown-panel::before,
+.lg-about-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0.10) 100%
+  );
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lg-pill > *,
+.lg-mobile-panel > *,
+.lg-dropdown-panel > *,
+.lg-about-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Chromium-only optional SVG refraction filter on backdrop (plain blur fallback for Safari/Firefox) */
+@supports (backdrop-filter: url(#glass)) and (overflow-anchor: auto) and (not (-moz-appearance: none)) {
+  .lg-pill--refract {
+    backdrop-filter: url(#glass) blur(24px) saturate(180%);
+  }
+}
+
+/* Fallback when backdrop-filter is not supported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lg-pill--light,
+  .lg-dropdown-panel,
+  .lg-about-panel,
+  .lg-mobile-panel--light {
+    background: rgba(255, 255, 255, 0.94);
+  }
+  .lg-pill--hero,
+  .lg-mobile-panel--hero {
+    background: rgba(42, 18, 32, 0.92);
+  }
+}
+
+/* Brand logo wrapper: completely transparent, no box/padding/border/shadow, >= 44px tap height */
+.lg-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  text-decoration: none;
+}
+
+.lg-brand-emblem {
+  display: block;
+  height: 42px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  transition: height 250ms ease;
+}
+
+.lg-brand-logo {
+  display: block;
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  transition: height 250ms ease;
+}
+
+.lg-pill--hero .lg-brand-logo {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.6));
+}
+
+.lg-pill--scrolled .lg-brand-emblem {
+  height: 36px;
+}
+
+.lg-pill--scrolled .lg-brand-logo {
+  height: 28px;
+}
+
+@media (max-width: 768px) {
+  .lg-brand-link {
+    gap: 12px;
+  }
+
+  .lg-brand-emblem,
+  .lg-pill--scrolled .lg-brand-emblem {
+    height: 44px;
+  }
+
+  .lg-brand-logo,
+  .lg-pill--scrolled .lg-brand-logo {
+    height: 36px;
+  }
+}
+
+/* Center nav container: flex 1 1 auto, min-width 0, centered */
+.lg-desktop-nav {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nav-gap);
+  overflow: visible;
+}
+
+/* Right-side actions container: never shrinks */
+.lg-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Hidden offscreen measurement clone (inherits data-lang and all CSS variables) */
+.lg-measure-row {
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+  visibility: hidden;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nav-gap);
+  white-space: nowrap;
+  width: max-content;
+}
+
+/* Sliding glass active/hover indicator pill — sized strictly from the trigger link's own box */
+.lg-sliding-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, width, height;
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    background-color 250ms ease;
+}
+
+.lg-sliding-pill--light {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 10px rgba(42, 18, 32, 0.08);
+}
+
+.lg-sliding-pill--hero {
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.50),
+    0 2px 10px rgba(42, 18, 32, 0.16);
+}
+
+/* Individual nav link: never shrinks, never wraps, never clips glyphs */
+.lg-nav-item-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.lg-nav-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-height: 42px;
+  padding: 6px var(--nav-link-px);
+  border-radius: 999px;
+  font-family: var(--nav-font-family);
+  font-size: var(--nav-font-size);
+  font-weight: 600;
+  line-height: var(--nav-line-height);
+  white-space: nowrap;
+  text-decoration: none;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.lg-nav-link--light {
+  color: var(--lg-ink-muted);
+}
+
+.lg-nav-link--light:hover,
+.lg-nav-link--light[data-active="true"] {
+  color: var(--lg-maroon);
+}
+
+.lg-nav-link--hero {
+  color: #FFFFFF;
+  text-shadow: 0 1px 3px rgba(42, 18, 32, 0.45);
+}
+
+.lg-nav-link--hero[data-active="true"] {
+  color: var(--lg-ivory);
+}
+
+/* Language switcher trigger: fixed width, short code + globe, never wraps */
+.lg-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 68px;
+  min-height: 40px;
+  padding: 0 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  border-radius: 999px;
+  font-family: var(--nav-font-family);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.lg-lang-btn--light {
+  color: var(--lg-ink-muted);
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.lg-lang-btn--light:hover {
+  color: var(--lg-maroon);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.lg-lang-btn--hero {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.lg-lang-btn--hero:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Login button pill: never shrinks, never wraps, min-height 44px */
+.lg-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--lg-maroon);
+  color: #FFFFFF;
+  font-family: var(--nav-font-family);
+  font-size: var(--nav-font-size);
+  font-weight: 600;
+  line-height: var(--nav-line-height);
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 4px 14px rgba(42, 18, 32, 0.24);
+  cursor: pointer;
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.lg-login-btn:hover {
+  transform: translateY(-1px);
+  background: var(--lg-maroon-dark);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 6px 18px rgba(42, 18, 32, 0.32);
+}
+
+.lg-login-btn:active {
+  transform: translateY(0);
+}
+
+.lg-pill--scrolled .lg-login-btn {
+  min-height: 44px;
+  padding: 0 16px;
+}
+
+/* Portaled About liquid glass dropdown panel — always sits cleanly below nav, never clipped */
+.lg-about-panel {
+  position: fixed;
+  z-index: 60;
+  min-width: 240px;
+  max-width: calc(100vw - 32px);
+  border-radius: 24px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 16px 40px rgba(42, 18, 32, 0.25);
+  font-family: var(--nav-font-family);
+  box-sizing: border-box;
+}
+
+.lg-about-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lg-about-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  font-family: var(--nav-font-family);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #3A2C33;
+  text-decoration: none;
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.lg-about-item:hover,
+.lg-about-item:focus-visible {
+  background: rgba(123, 30, 58, 0.08);
+  color: #7B1E3A;
+}
+
+.lg-about-item[data-active="true"] {
+  background: rgba(123, 30, 58, 0.10);
+  color: #7B1E3A;
+}
+
+/* Anchored glass dropdown panel (Language & User menu) — strictly position: absolute, never in-flow */
+.lg-dropdown-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 60;
+  border-radius: 24px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 16px 40px rgba(42, 18, 32, 0.25);
+  font-family: var(--nav-font-family);
+  box-sizing: border-box;
+}
+
+.lg-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-family: var(--nav-font-family);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #3A2C33;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.lg-dropdown-item:hover,
+.lg-dropdown-item:focus-visible {
+  background: rgba(123, 30, 58, 0.08);
+  color: #7B1E3A;
+}
+
+.lg-dropdown-item[data-active="true"] {
+  background: rgba(123, 30, 58, 0.10);
+  color: #7B1E3A;
+}
+
+.lg-dropdown-item--danger {
+  color: #991B1B;
+}
+
+.lg-dropdown-item--danger:hover,
+.lg-dropdown-item--danger:focus-visible {
+  background: rgba(153, 27, 27, 0.08);
+  color: #7F1D1D;
+}
+
+/* Hamburger button */
+.lg-hamburger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.lg-hamburger-btn--light {
+  color: var(--lg-ink);
+}
+
+.lg-hamburger-btn--light:hover {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.lg-hamburger-btn--hero {
+  color: #FFFFFF;
+}
+
+.lg-hamburger-btn--hero:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Collapsed glass dropdown panel below the pill */
+.lg-mobile-panel {
+  pointer-events: auto;
+  position: relative;
+  width: calc(100% - 32px);
+  max-width: 560px;
+  margin-top: 10px;
+  border-radius: 24px;
+  padding: 12px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  font-family: var(--nav-font-family);
+}
+
+.lg-mobile-panel--light {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 12px 36px rgba(42, 18, 32, 0.20);
+}
+
+.lg-mobile-panel--hero {
+  background: rgba(42, 18, 32, 0.86);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 12px 36px rgba(42, 18, 32, 0.40);
+}
+
+/* Stacked links inside collapsed dropdown: >= 44px height, full text visible, never truncated */
+.lg-mobile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 14px;
+  font-family: var(--nav-font-family);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: var(--nav-line-height);
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+  overflow: visible;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.lg-mobile-link--light {
+  color: var(--lg-ink-muted);
+}
+
+.lg-mobile-link--light:hover {
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--lg-maroon);
+}
+
+.lg-mobile-link--light[data-active="true"] {
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--lg-maroon);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.lg-mobile-link--hero {
+  color: #FFFFFF;
+}
+
+.lg-mobile-link--hero:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.lg-mobile-link--hero[data-active="true"] {
+  background: rgba(255, 255, 255, 0.24);
+  color: var(--lg-ivory);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+/* Mobile-only utility controls inside the glass dropdown panel (hidden on desktop/tablet > 768px) */
+.lg-mobile-drawer-actions {
+  display: none;
+}
+
+.lg-mobile-drawer-user {
+  display: none;
+}
+
+/* Mobile view (<= 768px): full-width pill with ONLY logo + hamburger; language & login live inside the dropdown */
+@media (max-width: 768px) {
+  .lg-pill,
+  .lg-pill--collapsed {
+    width: calc(100% - 16px);
+    max-width: calc(100% - 16px);
+    padding: 0 12px 0 16px;
+  }
+
+  .lg-actions-inline {
+    display: none !important;
+  }
+
+  .lg-mobile-panel {
+    width: calc(100% - 16px);
+    max-width: calc(100% - 16px);
+  }
+
+  .lg-mobile-drawer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .lg-mobile-drawer-user {
+    display: block;
+  }
+}
+
+@media (max-width: 400px) {
+  .lg-pill,
+  .lg-pill--collapsed {
+    padding: 0 10px 0 14px;
+  }
+
+  .lg-brand-link {
+    gap: 10px;
+  }
+
+  .lg-brand-emblem,
+  .lg-pill--scrolled .lg-brand-emblem {
+    height: 40px;
+  }
+
+  .lg-brand-logo,
+  .lg-pill--scrolled .lg-brand-logo {
+    height: 32px;
+  }
+}
+
+/* Respect prefers-reduced-motion: disable sliding, shrinking, and hover lift */
+@media (prefers-reduced-motion: reduce) {
+  .lg-pill,
+  .lg-pill--scrolled,
+  .lg-sliding-pill,
+  .lg-login-btn,
+  .lg-nav-link,
+  .lg-brand-link,
+  .lg-brand-emblem,
+  .lg-brand-logo,
+  .lg-lang-btn,
+  .lg-hamburger-btn,
+  .lg-mobile-link,
+  .lg-about-item,
+  .lg-dropdown-item {
+    transition: none !important;
+  }
+
+  .lg-pill--scrolled {
+    height: 74px !important;
+  }
+
+  .lg-login-btn:hover {
+    transform: none !important;
+  }
+}

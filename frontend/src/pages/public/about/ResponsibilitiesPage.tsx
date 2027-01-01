@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import PageHero from "@/components/common/PageHero";
+import PublicPageHero from "@/components/public/PublicPageHero";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ShieldCheck,
@@ -105,19 +105,19 @@ const ResponsibilitiesPage: React.FC = () => {
       : defaultDuties;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0c050b] text-gray-900 dark:text-gray-100">
-      <PageHero
+    <div className="min-h-screen bg-[#F5F6F8] text-[#0F172A]">
+      <PublicPageHero
         badge="What We Do"
         title="Our Responsibilities"
         subtitle="Upholding public trust through rigorous statutory oversight, ethical governance, and strategic facilitation."
         breadcrumbs={[
-          { label: "About Us", href: "/about-us" },
+          { label: "About", href: "/about-us" },
           { label: "Our Responsibilities" },
         ]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        <div className="space-y-4">
+      <div className="pub-container py-14 sm:py-20">
+        <div className="pub-card overflow-hidden divide-y divide-[#E5E7EB]">
           {items.map((item, index) => {
             const IconComponent = iconMap[item.icon] || ShieldCheck;
             const isOpen = openIndex === index;
@@ -125,59 +125,56 @@ const ResponsibilitiesPage: React.FC = () => {
             return (
               <div
                 key={index}
-                className="rounded-2xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 shadow-sm overflow-hidden transition-all duration-200"
+                className={isOpen ? "border-l-[3px] border-l-[#7B1E4A] bg-white" : "bg-white"}
               >
-                {/* Accordion Header */}
                 <button
                   type="button"
                   onClick={() => toggleAccordion(index)}
-                  className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left hover:bg-gray-50/80 dark:hover:bg-white/[0.03] transition-colors"
+                  className="w-full px-5 sm:px-7 py-5 flex items-center justify-between gap-4 text-left hover:bg-[#F8FAFC] transition-colors cursor-pointer"
                   aria-expanded={isOpen}
                 >
                   <div className="flex items-center gap-4 min-w-0">
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary dark:text-pink-400 flex items-center justify-center shrink-0">
-                      <IconComponent size={24} />
+                    <div className="w-10 h-10 rounded-[4px] bg-[#FDF2F7] border border-[#F3D6E4] text-[#7B1E4A] flex items-center justify-center shrink-0">
+                      <IconComponent size={18} strokeWidth={1.8} aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                      <span className="text-xs font-bold uppercase tracking-wider text-primary dark:text-pink-400 block mb-0.5">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#7B1E4A] block mb-0.5">
                         {item.section}
                       </span>
-                      <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white truncate sm:whitespace-normal">
+                      <h3 className="text-base sm:text-lg font-bold text-[#0F172A]">
                         {item.title}
                       </h3>
                     </div>
                   </div>
 
-                  <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
-                      isOpen
-                        ? "rotate-180 bg-primary text-white"
-                        : "bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400"
+                  <ChevronDown
+                    size={18}
+                    aria-hidden="true"
+                    className={`shrink-0 transition-transform duration-200 ${
+                      isOpen ? "rotate-180 text-[#7B1E4A]" : "text-[#64748B]"
                     }`}
-                  >
-                    <ChevronDown size={18} />
-                  </div>
+                  />
                 </button>
 
-                {/* Accordion Body */}
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: "easeInOut" }}
+                      transition={{ duration: 0.2, ease: "easeInOut" }}
                     >
-                      <div className="px-5 sm:px-6 pb-6 pt-2 border-t border-gray-100 dark:border-white/5">
-                        <ul className="space-y-3.5 mt-3">
+                      <div className="px-5 sm:px-7 pb-6 pt-1">
+                        <ul className="space-y-2.5 sm:ml-14 pt-2 border-t border-[#F1F5F9]">
                           {item.points.map((pt, pIdx) => (
                             <li
                               key={pIdx}
-                              className="flex items-start gap-3 text-sm sm:text-base text-gray-600 dark:text-gray-300"
+                              className="flex items-start gap-2.5 text-sm text-[#475569]"
                             >
                               <CheckCircle2
-                                size={18}
-                                className="text-primary dark:text-pink-400 shrink-0 mt-0.5"
+                                size={15}
+                                className="text-[#7B1E4A] shrink-0 mt-0.5"
+                                aria-hidden="true"
                               />
                               <span className="leading-relaxed">{pt}</span>
                             </li>

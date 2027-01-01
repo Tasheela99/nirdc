@@ -47,6 +47,8 @@ const InvestorMatchingV2Schema = new mongoose.Schema({
     businessRegistrationNumber: { type: String },
     keyContactPersonNameAndDesignation: InvMatchV2MultiLangStringSchema,
     officialAddress: InvMatchV2MultiLangStringSchema,
+    email: { type: String },
+    phone: { type: String },
     emailAndPhone: { type: String },
     keyFoundersTechLeadsProfile: [{
       name: InvMatchV2MultiLangStringSchema,
@@ -150,9 +152,14 @@ const InvestorMatchingV2Schema = new mongoose.Schema({
     loisOffTakeAgreements: InvMatchV2DocumentFieldSchema,
     companyRegistrationBoardResolution: InvMatchV2DocumentFieldSchema
   },
+  requiredDocuments: [{
+    documentType: InvMatchV2MultiLangStringSchema,
+    fileUrl: { type: String, required: true },
+    uploadedAt: { type: Date, default: Date.now }
+  }],
   declaration: {
     agreedToTerms: { type: Boolean, required: true, default: false },
-    authorizedSignatorySignatureUrl: { type: String },
+    authorizedSignatorySignatureUrl: { type: String, required: false, default: null },
     authorizedSignatoryName: InvMatchV2MultiLangStringSchema,
     authorizedSignatoryDesignation: InvMatchV2MultiLangStringSchema,
     signatureDate: { type: Date }

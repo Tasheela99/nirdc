@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import logo from "../../assets/NIRDC-logo-SVG.svg";
+import authRegisterReviewerImg from "../../assets/auth/auth-register-reviewer.jpg";
 import { Accordion, AccordionSummary, AccordionDetails, Typography } from "@mui/material";
 import { ExpandMore, CheckCircle, Lock } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
@@ -15,102 +16,90 @@ import ReviewerForm from "./reviewer-components/ReviewerForm";
 import ReviewerCVUpload from "./reviewer-components/ReviewerCVUpload";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../../components/LanguageSwitcher";
-import { motion } from "framer-motion";
-import VantaNetBackground from "../../components/common/VantaNetBackground.tsx";
 
 const ReviewerRegistrationScreen = () => {
     const navigate = useNavigate();
     const { showAlert } = useAlert();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const activeLang = (i18n.language || "en").split("-")[0].toLowerCase();
 
     const [expanded, setExpanded] = useState<string | false>("panel1");
     const [isLoading, setIsLoading] = useState(false);
 
     // Session state
     const [sessionId, setSessionId] = useState<string | null>(null);
+    const [sessionError, setSessionError] = useState<string | null>(null);
+    const [isInitializingSession, setIsInitializingSession] = useState<boolean>(true);
 
-    // Lock window scrolling on this screen and prevent white gaps at the bottom
-    useEffect(() => {
-        const originalOverflow = document.body.style.overflow;
-        const originalBg = document.body.style.backgroundColor;
-        const originalHtmlBg = document.documentElement.style.backgroundColor;
+    // Form data state
+    const [formData, setFormData] = useState<any>(null);
+    const [cvFile, setCvFile] = useState<File | null>(null);
 
-        document.body.style.overflow = 'hidden';
-        document.body.style.backgroundColor = '#020204';
-        document.documentElement.style.backgroundColor = '#020204';
-
-        return () => {
-            document.body.style.overflow = originalOverflow;
-            document.body.style.backgroundColor = originalBg;
-            document.documentElement.style.backgroundColor = originalHtmlBg;
-        };
-    }, []);
-
-    // States for each step
+    // Completion state for all steps
     const [steps, setSteps] = useState({
         whoIsReviewer: false,
         qualifications: false,
         conditions: false,
         trainingVideo: false,
         mcq: false,
-        nda: false
+        nda: false,
+        form: false,
     });
 
-    const [mcqScore, setMcqScore] = useState<number | null>(null);
-    const [formData, setFormData] = useState<any>(null);
-    const [cvFile, setCvFile] = useState<File | null>(null);
+    // Initialize or resume reviewer registration session
+    const initSession = async () => {
+        setIsInitializingSession(true);
+        setSessionError(null);
+        const savedSessionId = localStorage.getItem("reviewer_registration_session_id");
+        try {
+            let currentSessionId = savedSessionId;
+            if (savedSessionId && !savedSessionId.startsWith("local_")) {
+                const stateRes = await authApi.getReviewerSessionState(savedSessionId) as any;
+                if (stateRes?.success && stateRes?.stepsCompleted) {
+                    setSessionId(savedSessionId);
+                    setSteps((prev) => ({
+                        ...prev,
+                        ...stateRes.stepsCompleted,
+                    }));
+                    return;
+                } else {
+                    currentSessionId = null;
+                    localStorage.removeItem("reviewer_registration_session_id");
+                }
+            } else if (savedSessionId?.startsWith("local_")) {
+                currentSessionId = null;
+                localStorage.removeItem("reviewer_registration_session_id");
+            }
+
+            if (!currentSessionId) {
+                const startRes = await authApi.startReviewerSession() as any;
+                if (startRes?.success && startRes?.sessionId) {
+                    setSessionId(startRes.sessionId);
+                    localStorage.setItem("reviewer_registration_session_id", startRes.sessionId);
+                    if (startRes.stepsCompleted) {
+                        setSteps((prev) => ({
+                            ...prev,
+                            ...startRes.stepsCompleted,
+                        }));
+                    }
+                    return;
+                }
+            }
+
+            setSessionError("Unable to initialize registration session with the server. Please try again.");
+        } catch (err: any) {
+            const msg = err?.response?.data?.message || "Unable to connect to the server to start a registration session. Please retry.";
+            setSessionError(msg);
+        } finally {
+            setIsInitializingSession(false);
+        }
+    };
 
     useEffect(() => {
-        const initSession = async () => {
-            let storedSession = localStorage.getItem("reviewerSessionId");
-            if (storedSession) {
-                try {
-                    const res: any = await authApi.getReviewerSessionState(storedSession);
-                    if (res.success || res.status === 200) {
-                        setSessionId(storedSession);
-                        const state = res.stepsCompleted || res.data?.stepsCompleted;
-                        if (state) setSteps(state);
-                        return;
-                    }
-                } catch (e) {
-                    localStorage.removeItem("reviewerSessionId");
-                }
-            }
-
-            try {
-                const res: any = await authApi.startReviewerSession();
-                const newId = res.sessionId || res.data?.sessionId;
-                if (newId) {
-                    setSessionId(newId);
-                    localStorage.setItem("reviewerSessionId", newId);
-                    const state = res.stepsCompleted || res.data?.stepsCompleted;
-                    if (state) setSteps(state);
-                }
-            } catch (e) {
-                console.error("Failed to start session", e);
-            }
-        };
         initSession();
     }, []);
 
-    const markStepCompleted = async (stepKey: string) => {
-        if (!sessionId) return false;
-        try {
-            await authApi.completeReviewerSessionStep(sessionId, stepKey);
-            setSteps(prev => ({ ...prev, [stepKey]: true }));
-            return true;
-        } catch (e) {
-            showAlert("Failed to save progress. Please try again.", "error");
-            return false;
-        }
-    };
-
-    const handleAccordionChange = (panel: string, isUnlocked: boolean) => (_event: React.SyntheticEvent, isExpanded: boolean) => {
-        if (isUnlocked) {
-            setExpanded(isExpanded ? panel : false);
-        }
-    };
-
+    // Unlock logic: A step is unlocked if the previous one is completed
     const isStep2Unlocked = steps.whoIsReviewer;
     const isStep3Unlocked = isStep2Unlocked && steps.qualifications;
     const isStep4Unlocked = isStep3Unlocked && steps.conditions;
@@ -118,44 +107,75 @@ const ReviewerRegistrationScreen = () => {
     const isStep6Unlocked = isStep5Unlocked && steps.mcq;
     const isStep7Unlocked = isStep6Unlocked && steps.nda;
 
-    const submitFullRegistration = async (formDetails: any) => {
-        if (!sessionId || !isStep7Unlocked || !cvFile) {
-            showAlert("Please complete all steps and upload your CV before submitting.", "error");
+    const completedCount = [
+        steps.whoIsReviewer,
+        steps.qualifications,
+        steps.conditions,
+        steps.trainingVideo,
+        steps.mcq,
+        steps.nda,
+        Boolean(formData && cvFile),
+    ].filter(Boolean).length;
+
+    const handleAccordionChange = (panel: string, isUnlocked: boolean) => (
+        _event: React.SyntheticEvent,
+        isExpanded: boolean
+    ) => {
+        if (!isUnlocked) return;
+        setExpanded(isExpanded ? panel : false);
+    };
+
+    const markStepCompleted = async (stepKey: keyof typeof steps) => {
+        if (!sessionId) {
+            showAlert("Registration session is not active. Please retry connecting.", "error");
+            return false;
+        }
+
+        try {
+            const res = await authApi.completeReviewerSessionStep(sessionId, stepKey) as any;
+            if (res?.success) {
+                setSteps((prev) => ({ ...prev, [stepKey]: true }));
+                return true;
+            }
+            showAlert(res?.message || "Could not complete registration step.", "error");
+            return false;
+        } catch (error: any) {
+            const msg = error?.response?.data?.message || "Could not save registration step. Please try again.";
+            showAlert(msg, "error");
+            return false;
+        }
+    };
+
+    const submitFullRegistration = async (completeFormData: any) => {
+        if (!sessionId) {
+            showAlert("Registration session missing. Please refresh or retry.", "error");
             return;
         }
 
         setIsLoading(true);
         try {
-            const formDataToSend = new FormData();
-            Object.keys(formDetails).forEach(key => {
-                if (key === 'areasOfExpertise') {
-                    // Split the string by commas to create an array for the backend
-                    let expertiseArray = formDetails[key];
-                    if (typeof expertiseArray === 'string') {
-                        expertiseArray = expertiseArray.split(',').map((s: string) => s.trim()).filter(Boolean);
-                    } else if (!Array.isArray(expertiseArray)) {
-                        expertiseArray = [expertiseArray];
-                    }
-                    formDataToSend.append(key, JSON.stringify(expertiseArray));
-                } else if (key === 'customExpertise') {
-                    // Ignore customExpertise as it is already merged into areasOfExpertise
-                } else {
-                    formDataToSend.append(key, formDetails[key]);
+            const payload = new FormData();
+            Object.keys(completeFormData).forEach((key) => {
+                if (key !== "cv") {
+                    payload.append(key, completeFormData[key]);
                 }
             });
-            formDataToSend.append('sessionId', sessionId);
-            formDataToSend.append('mcqScore', mcqScore ? mcqScore.toString() : '0');
-            formDataToSend.append('videoCompleted', 'true');
-            formDataToSend.append('agreedToGuidelines', 'true');
-            formDataToSend.append('cv', cvFile);
 
-            const response = await authApi.registerReviewer(formDataToSend) as any;
-            if (response.status || response.success) {
-                showAlert(response.message || "Registration successful!", "success");
-                localStorage.removeItem("reviewerSessionId");
-                navigate(`/security/verify-account/${formDetails.email}`);
+            if (cvFile) {
+                payload.append("cv", cvFile);
+            }
+
+            payload.append("sessionId", sessionId);
+
+            const response = (await ((authApi as any).registerReviewer ? (authApi as any).registerReviewer(payload) : (authApi as any).reviewerRegistration(payload))) as any;
+            if (response?.status) {
+                showAlert("Reviewer registration submitted successfully! Awaiting approval.", "success");
+                localStorage.removeItem("reviewer_registration_session_id");
+                setTimeout(() => {
+                    navigate("/login/reviewer");
+                }, 2000);
             } else {
-                showAlert(response.message || "Registration failed.", "error");
+                showAlert(response?.message || "Registration failed.", "error");
             }
         } catch (error: any) {
             if (error.response) {
@@ -175,99 +195,146 @@ const ReviewerRegistrationScreen = () => {
         }
     };
 
-    const glassAccordionSx = {
-        backgroundColor: 'rgba(255, 255, 255, 0.06) !important',
-        borderRadius: '16px !important',
-        border: '1px solid rgba(255, 255, 255, 0.18) !important',
-        color: '#ffffff',
-        backdropFilter: 'blur(12px)',
-        transition: 'all 0.25s ease-in-out',
+    const accordionSx = {
+        backgroundColor: '#ffffff !important',
+        borderRadius: '4px !important',
+        border: '1px solid #E5E7EB !important',
+        color: '#0F172A',
+        transition: 'border-color 0.18s ease, box-shadow 0.18s ease',
+        boxShadow: 'none !important',
         '&:before': { display: 'none' },
         '&.Mui-expanded': {
-            backgroundColor: 'rgba(255, 255, 255, 0.12) !important',
-            borderColor: 'rgba(255, 255, 255, 0.55) !important',
-            boxShadow: '0 8px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important',
+            backgroundColor: '#ffffff !important',
+            borderColor: '#E5E7EB !important',
+            borderLeft: '3px solid #7B1E4A !important',
+            boxShadow: '0 2px 8px rgba(15, 23, 42, 0.05) !important',
+            margin: '0 !important',
         },
         '&.Mui-disabled': {
-            backgroundColor: 'rgba(255, 255, 255, 0.02) !important',
-            borderColor: 'rgba(255, 255, 255, 0.08) !important',
-            opacity: 0.5,
+            backgroundColor: '#F8FAFC !important',
+            borderColor: '#E5E7EB !important',
+            opacity: 0.72,
         }
     };
 
     return (
-        <div className="relative flex-1 h-[calc(100vh-80px)] min-h-[calc(100vh-80px)] w-full overflow-hidden px-4 sm:px-8 py-3 sm:py-5 flex items-center justify-center bg-gradient-to-b from-[#0b0c14] via-[#06070a] to-[#020204]">
-            {/* Ambient Background Glows */}
-            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-white/[0.08] rounded-full blur-[140px] pointer-events-none" />
-            <div className="absolute bottom-10 left-10 w-80 h-80 bg-white/[0.04] rounded-full blur-[110px] pointer-events-none" />
-            <div className="absolute top-10 right-10 w-80 h-80 bg-white/[0.04] rounded-full blur-[110px] pointer-events-none" />
-
-            {/* 3D Vanta Net Animated Background */}
-            <VantaNetBackground
-                color={0xFF0B132B}
-                backgroundColor={0x0b0208}
-                points={18.0}
-                maxDistance={42.0}
-                spacing={28.0}
-                showDots={true}
-            />
-
-            {/* Glassmorphic Container Card */}
-            <motion.div
-                initial={{ opacity: 0, y: 24, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-                className="relative z-10 w-full max-w-[1400px] h-full max-h-[calc(100vh-80px-2.5rem)] rounded-3xl overflow-hidden flex flex-col lg:flex-row border border-white/25 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.35)]"
-                style={{
-                    background: "linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%)",
-                }}
-            >
-                {/* Absolute Language Switcher at Top Right */}
-                <div className="absolute top-4 right-4 z-20 bg-white/10 border border-white/20 backdrop-blur-md rounded-xl p-1 shadow-md">
-                    <LanguageSwitcher />
-                </div>
-
-                {/* Left - Branding Panel */}
-                <div className="hidden lg:flex lg:w-[30%] xl:w-[28%] flex-col items-center justify-center p-8 lg:p-10 text-center relative overflow-hidden border-r border-white/15 bg-gradient-to-br from-white/[0.12] via-white/[0.05] to-black/30 backdrop-blur-xl shrink-0">
-                    <div className="absolute -top-24 -left-24 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-                    <img src={logo} alt="NIRDC Logo" className="w-44 h-auto mb-6 drop-shadow-[0_4px_16px_rgba(0,0,0,0.4)]" />
-                    <h2 className="text-2xl font-bold text-white mb-3 tracking-tight drop-shadow-sm">{t('reviewerRegistration.brandingTitle')}</h2>
-                    <p className="text-white/80 text-[0.95rem] max-w-xs leading-relaxed font-body font-light">
-                        {t('reviewerRegistration.brandingDesc')}
-                    </p>
-                </div>
-
-                {/* Right - Form Panel */}
+        <div
+            data-lang={activeLang}
+            className="nirdc-auth min-h-[calc(100vh-76px)] w-full flex flex-col lg:flex-row bg-[#F5F6F8]"
+        >
+            {/* Left - Institutional Navy Visual Panel */}
+            <div className="hidden lg:flex lg:w-[32%] xl:w-[29%] relative overflow-hidden bg-[#0F172A] select-none min-h-[calc(100vh-76px)] shrink-0 border-r border-slate-800">
+                <img
+                    src={authRegisterReviewerImg}
+                    alt="NIRDC Reviewer"
+                    className="absolute inset-0 w-full h-full object-cover opacity-35"
+                />
                 <div
-                    className="w-full lg:w-[70%] xl:w-[72%] flex flex-col p-6 sm:p-8 lg:p-10 relative overflow-y-auto h-full"
+                    aria-hidden="true"
+                    className="absolute inset-0"
                     style={{
-                        scrollbarWidth: 'thin',
-                        scrollbarColor: 'rgba(255, 255, 255, 0.2) transparent'
+                        background:
+                            "linear-gradient(155deg, rgba(15, 23, 42, 0.94) 0%, rgba(15, 23, 42, 0.80) 55%, rgba(123, 30, 74, 0.52) 100%)",
                     }}
-                >
-                    <div className="w-full h-full flex flex-col">
-                        <div className="text-center lg:text-left mb-6 shrink-0 pr-16">
-                            <img src={logo} alt="NIRDC Logo" className="w-32 h-auto mx-auto mb-6 lg:hidden drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]" />
-                            <h1 className="text-2xl lg:text-3xl font-extrabold text-white font-sans tracking-tight mb-2 drop-shadow-sm">
-                                {t('reviewerRegistration.title')}
-                            </h1>
-                            <p className="text-white/70 font-body text-sm font-light">
-                                {t('reviewerRegistration.subtitle')}
-                            </p>
-                        </div>
+                />
+                <div aria-hidden="true" className="absolute top-0 left-0 right-0 h-[3px] bg-[#7B1E4A]" />
 
-                        <div className="flex-1 flex flex-col justify-center gap-3">
+                <div className="relative z-10 flex flex-col justify-between h-full p-10 xl:p-12 text-white w-full">
+                    <div>
+                        <div className="inline-block bg-white px-4 py-2.5 rounded-[4px] shadow-sm">
+                            <img src={logo} alt="NIRDC Logo" className="h-9 w-auto object-contain" />
+                        </div>
+                    </div>
+
+                    <div className="my-auto py-8">
+                        <div className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-300 mb-4">
+                            <span className="inline-block w-6 h-[2px] bg-[#C85A91]" aria-hidden="true" />
+                            <span>REVIEWER PORTAL</span>
+                        </div>
+                        <h2 className="text-2xl xl:text-3xl font-extrabold tracking-tight leading-[1.18] mb-4 text-white">
+                            {t('reviewerRegistration.brandingTitle')}
+                        </h2>
+                        <p className="text-slate-300 text-sm xl:text-base leading-relaxed">
+                            {t('reviewerRegistration.brandingDesc')}
+                        </p>
+
+                        {/* Step Progress Summary */}
+                        <div className="mt-8 pt-6 border-t border-white/10">
+                            <div className="flex items-center justify-between text-xs text-slate-300 mb-2">
+                                <span className="uppercase tracking-[0.12em] font-semibold">Application Progress</span>
+                                <span className="font-bold text-white">{completedCount} / 7</span>
+                            </div>
+                            <div className="h-1.5 w-full bg-white/10 rounded-[2px] overflow-hidden">
+                                <div
+                                    className="h-full bg-[#C85A91] transition-all duration-300"
+                                    style={{ width: `${Math.round((completedCount / 7) * 100)}%` }}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="pt-5 border-t border-white/10 text-xs text-slate-400 tracking-wide">
+                        &copy; {new Date().getFullYear()} National Initiative for Research &amp; Development Commercialisation (NIRDC)
+                    </div>
+                </div>
+            </div>
+
+            {/* Right - Structured Step-by-Step Onboarding Workspace */}
+            <div className="w-full lg:w-[68%] xl:w-[71%] flex flex-col p-5 sm:p-8 lg:p-12 relative overflow-y-auto min-h-[calc(100vh-76px)]">
+                {/* Language Switcher at Top Right */}
+                <div className="flex items-center justify-between lg:justify-end mb-6">
+                    <img src={logo} alt="NIRDC Logo" className="h-9 w-auto object-contain lg:hidden" />
+                    <div className="bg-white border border-[#E5E7EB] rounded-[4px] p-1">
+                        <LanguageSwitcher />
+                    </div>
+                </div>
+
+                <div className="w-full max-w-4xl mx-auto flex flex-col flex-1">
+                    <div className="text-left mb-7 shrink-0">
+                        <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#7B1E4A] mb-2">
+                            <span className="w-5 h-[2px] bg-[#7B1E4A]" aria-hidden="true" />
+                            <span>EXPERT REVIEWER ONBOARDING</span>
+                        </div>
+                        <h1 className="text-2xl lg:text-3xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
+                            {t('reviewerRegistration.title')}
+                        </h1>
+                        <div className="h-[2.5px] w-9 bg-[#7B1E4A] mt-3" aria-hidden="true" />
+                        <p className="text-[#475569] text-sm mt-3 leading-relaxed">
+                            {t('reviewerRegistration.subtitle')}
+                        </p>
+                    </div>
+
+                    <div className="flex-1 flex flex-col gap-3">
+                        {isInitializingSession ? (
+                            <div className="p-8 rounded-[4px] bg-white border border-[#E5E7EB] text-center text-[#475569] text-sm font-medium">
+                                Initializing secure reviewer registration session...
+                            </div>
+                        ) : sessionError || !sessionId ? (
+                            <div className="p-8 rounded-[4px] bg-white border border-red-200 border-l-[3px] border-l-red-600 text-center space-y-4">
+                                <p className="text-sm text-red-700 font-medium">
+                                    {sessionError || "Could not start registration session."}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={initSession}
+                                    className="px-6 py-2.5 bg-[#7B1E4A] hover:bg-[#63173B] text-white rounded-[4px] font-semibold text-sm transition-colors cursor-pointer"
+                                >
+                                    Retry Session Setup
+                                </button>
+                            </div>
+                        ) : (
+                            <>
                             {/* Step 1: Who is a Reviewer */}
                             <Accordion
                                 expanded={expanded === "panel1"}
                                 onChange={handleAccordionChange("panel1", true)}
-                                className="!shadow-none !bg-transparent before:hidden"
-                                sx={glassAccordionSx}
+                                className="!shadow-none before:hidden"
+                                sx={accordionSx}
                             >
-                                <AccordionSummary expandIcon={<ExpandMore sx={{ color: 'rgba(255, 255, 255, 0.8)' }} />}>
+                                <AccordionSummary expandIcon={<ExpandMore sx={{ color: '#64748B' }} />}>
                                     <div className="flex items-center gap-3">
-                                        {steps.whoIsReviewer ? <CheckCircle className="text-emerald-400" /> : <div className="w-6 h-6 rounded-full border border-white/30 bg-white/10 flex items-center justify-center text-xs font-bold text-white">1</div>}
-                                        <Typography fontWeight="bold" sx={{ color: '#ffffff' }}>{t('reviewerRegistration.step1Title')}</Typography>
+                                        {steps.whoIsReviewer ? <CheckCircle className="text-emerald-600" /> : <div className="w-6 h-6 rounded-[4px] border border-[#F3D6E4] bg-[#FDF2F7] flex items-center justify-center text-xs font-bold text-[#7B1E4A]">1</div>}
+                                        <Typography fontWeight="700" sx={{ color: '#0F172A', fontSize: '0.95rem' }}>{t('reviewerRegistration.step1Title')}</Typography>
                                     </div>
                                 </AccordionSummary>
                                 <AccordionDetails>
@@ -282,13 +349,13 @@ const ReviewerRegistrationScreen = () => {
                                 expanded={expanded === "panel2"}
                                 onChange={handleAccordionChange("panel2", isStep2Unlocked)}
                                 disabled={!isStep2Unlocked}
-                                className="!shadow-none !bg-transparent before:hidden"
-                                sx={glassAccordionSx}
+                                className="!shadow-none before:hidden"
+                                sx={accordionSx}
                             >
-                                <AccordionSummary expandIcon={!isStep2Unlocked ? <Lock fontSize="small" sx={{ color: 'rgba(255, 255, 255, 0.4)' }} /> : <ExpandMore sx={{ color: 'rgba(255, 255, 255, 0.8)' }} />}>
+                                <AccordionSummary expandIcon={!isStep2Unlocked ? <Lock fontSize="small" sx={{ color: '#94A3B8' }} /> : <ExpandMore sx={{ color: '#64748B' }} />}>
                                     <div className="flex items-center gap-3">
-                                        {steps.qualifications ? <CheckCircle className="text-emerald-400" /> : <div className="w-6 h-6 rounded-full border border-white/30 bg-white/10 flex items-center justify-center text-xs font-bold text-white">2</div>}
-                                        <Typography fontWeight="bold" sx={{ color: !isStep2Unlocked ? 'rgba(255, 255, 255, 0.5)' : '#ffffff' }}>{t('reviewerRegistration.step2Title')}</Typography>
+                                        {steps.qualifications ? <CheckCircle className="text-emerald-600" /> : <div className="w-6 h-6 rounded-[4px] border border-[#F3D6E4] bg-[#FDF2F7] flex items-center justify-center text-xs font-bold text-[#7B1E4A]">2</div>}
+                                        <Typography fontWeight="700" sx={{ color: !isStep2Unlocked ? '#94A3B8' : '#0F172A', fontSize: '0.95rem' }}>{t('reviewerRegistration.step2Title')}</Typography>
                                     </div>
                                 </AccordionSummary>
                                 <AccordionDetails>
@@ -303,13 +370,13 @@ const ReviewerRegistrationScreen = () => {
                                 expanded={expanded === "panel3"}
                                 onChange={handleAccordionChange("panel3", isStep3Unlocked)}
                                 disabled={!isStep3Unlocked}
-                                className="!shadow-none !bg-transparent before:hidden"
-                                sx={glassAccordionSx}
+                                className="!shadow-none before:hidden"
+                                sx={accordionSx}
                             >
-                                <AccordionSummary expandIcon={!isStep3Unlocked ? <Lock fontSize="small" sx={{ color: 'rgba(255, 255, 255, 0.4)' }} /> : <ExpandMore sx={{ color: 'rgba(255, 255, 255, 0.8)' }} />}>
+                                <AccordionSummary expandIcon={!isStep3Unlocked ? <Lock fontSize="small" sx={{ color: '#94A3B8' }} /> : <ExpandMore sx={{ color: '#64748B' }} />}>
                                     <div className="flex items-center gap-3">
-                                        {steps.conditions ? <CheckCircle className="text-emerald-400" /> : <div className="w-6 h-6 rounded-full border border-white/30 bg-white/10 flex items-center justify-center text-xs font-bold text-white">3</div>}
-                                        <Typography fontWeight="bold" sx={{ color: !isStep3Unlocked ? 'rgba(255, 255, 255, 0.5)' : '#ffffff' }}>{t('reviewerRegistration.step3Title')}</Typography>
+                                        {steps.conditions ? <CheckCircle className="text-emerald-600" /> : <div className="w-6 h-6 rounded-[4px] border border-[#F3D6E4] bg-[#FDF2F7] flex items-center justify-center text-xs font-bold text-[#7B1E4A]">3</div>}
+                                        <Typography fontWeight="700" sx={{ color: !isStep3Unlocked ? '#94A3B8' : '#0F172A', fontSize: '0.95rem' }}>{t('reviewerRegistration.step3Title')}</Typography>
                                     </div>
                                 </AccordionSummary>
                                 <AccordionDetails>
@@ -324,13 +391,13 @@ const ReviewerRegistrationScreen = () => {
                                 expanded={expanded === "panel4"}
                                 onChange={handleAccordionChange("panel4", isStep4Unlocked)}
                                 disabled={!isStep4Unlocked}
-                                className="!shadow-none !bg-transparent before:hidden"
-                                sx={glassAccordionSx}
+                                className="!shadow-none before:hidden"
+                                sx={accordionSx}
                             >
-                                <AccordionSummary expandIcon={!isStep4Unlocked ? <Lock fontSize="small" sx={{ color: 'rgba(255, 255, 255, 0.4)' }} /> : <ExpandMore sx={{ color: 'rgba(255, 255, 255, 0.8)' }} />}>
+                                <AccordionSummary expandIcon={!isStep4Unlocked ? <Lock fontSize="small" sx={{ color: '#94A3B8' }} /> : <ExpandMore sx={{ color: '#64748B' }} />}>
                                     <div className="flex items-center gap-3">
-                                        {steps.trainingVideo ? <CheckCircle className="text-emerald-400" /> : <div className="w-6 h-6 rounded-full border border-white/30 bg-white/10 flex items-center justify-center text-xs font-bold text-white">4</div>}
-                                        <Typography fontWeight="bold" sx={{ color: !isStep4Unlocked ? 'rgba(255, 255, 255, 0.5)' : '#ffffff' }}>{t('reviewerRegistration.step4Title')}</Typography>
+                                        {steps.trainingVideo ? <CheckCircle className="text-emerald-600" /> : <div className="w-6 h-6 rounded-[4px] border border-[#F3D6E4] bg-[#FDF2F7] flex items-center justify-center text-xs font-bold text-[#7B1E4A]">4</div>}
+                                        <Typography fontWeight="700" sx={{ color: !isStep4Unlocked ? '#94A3B8' : '#0F172A', fontSize: '0.95rem' }}>{t('reviewerRegistration.step4Title')}</Typography>
                                     </div>
                                 </AccordionSummary>
                                 <AccordionDetails>
@@ -348,22 +415,22 @@ const ReviewerRegistrationScreen = () => {
                                 expanded={expanded === "panel5"}
                                 onChange={handleAccordionChange("panel5", isStep5Unlocked)}
                                 disabled={!isStep5Unlocked}
-                                className="!shadow-none !bg-transparent before:hidden"
-                                sx={glassAccordionSx}
+                                className="!shadow-none before:hidden"
+                                sx={accordionSx}
                             >
-                                <AccordionSummary expandIcon={!isStep5Unlocked ? <Lock fontSize="small" sx={{ color: 'rgba(255, 255, 255, 0.4)' }} /> : <ExpandMore sx={{ color: 'rgba(255, 255, 255, 0.8)' }} />}>
+                                <AccordionSummary expandIcon={!isStep5Unlocked ? <Lock fontSize="small" sx={{ color: '#94A3B8' }} /> : <ExpandMore sx={{ color: '#64748B' }} />}>
                                     <div className="flex items-center gap-3">
-                                        {steps.mcq ? <CheckCircle className="text-emerald-400" /> : <div className="w-6 h-6 rounded-full border border-white/30 bg-white/10 flex items-center justify-center text-xs font-bold text-white">5</div>}
-                                        <Typography fontWeight="bold" sx={{ color: !isStep5Unlocked ? 'rgba(255, 255, 255, 0.5)' : '#ffffff' }}>{t('reviewerRegistration.step5Title')}</Typography>
+                                        {steps.mcq ? <CheckCircle className="text-emerald-600" /> : <div className="w-6 h-6 rounded-[4px] border border-[#F3D6E4] bg-[#FDF2F7] flex items-center justify-center text-xs font-bold text-[#7B1E4A]">5</div>}
+                                        <Typography fontWeight="700" sx={{ color: !isStep5Unlocked ? '#94A3B8' : '#0F172A', fontSize: '0.95rem' }}>{t('reviewerRegistration.step5Title')}</Typography>
                                     </div>
                                 </AccordionSummary>
                                 <AccordionDetails>
                                     <ReviewerMCQ
                                         sessionId={sessionId}
                                         onComplete={async (score) => {
-                                            setMcqScore(score);
                                             if (score >= 8) {
-                                                if (await markStepCompleted("mcq")) setExpanded("panel6");
+                                                setSteps((prev) => ({ ...prev, mcq: true }));
+                                                setExpanded("panel6");
                                             } else {
                                                 showAlert("You must score at least 8/10 to proceed. You may try again.", "warning");
                                             }
@@ -377,13 +444,13 @@ const ReviewerRegistrationScreen = () => {
                                 expanded={expanded === "panel6"}
                                 onChange={handleAccordionChange("panel6", isStep6Unlocked)}
                                 disabled={!isStep6Unlocked}
-                                className="!shadow-none !bg-transparent before:hidden"
-                                sx={glassAccordionSx}
+                                className="!shadow-none before:hidden"
+                                sx={accordionSx}
                             >
-                                <AccordionSummary expandIcon={!isStep6Unlocked ? <Lock fontSize="small" sx={{ color: 'rgba(255, 255, 255, 0.4)' }} /> : <ExpandMore sx={{ color: 'rgba(255, 255, 255, 0.8)' }} />}>
+                                <AccordionSummary expandIcon={!isStep6Unlocked ? <Lock fontSize="small" sx={{ color: '#94A3B8' }} /> : <ExpandMore sx={{ color: '#64748B' }} />}>
                                     <div className="flex items-center gap-3">
-                                        {steps.nda ? <CheckCircle className="text-emerald-400" /> : <div className="w-6 h-6 rounded-full border border-white/30 bg-white/10 flex items-center justify-center text-xs font-bold text-white">6</div>}
-                                        <Typography fontWeight="bold" sx={{ color: !isStep6Unlocked ? 'rgba(255, 255, 255, 0.5)' : '#ffffff' }}>{t('reviewerRegistration.step6Title')}</Typography>
+                                        {steps.nda ? <CheckCircle className="text-emerald-600" /> : <div className="w-6 h-6 rounded-[4px] border border-[#F3D6E4] bg-[#FDF2F7] flex items-center justify-center text-xs font-bold text-[#7B1E4A]">6</div>}
+                                        <Typography fontWeight="700" sx={{ color: !isStep6Unlocked ? '#94A3B8' : '#0F172A', fontSize: '0.95rem' }}>{t('reviewerRegistration.step6Title')}</Typography>
                                     </div>
                                 </AccordionSummary>
                                 <AccordionDetails>
@@ -401,18 +468,18 @@ const ReviewerRegistrationScreen = () => {
                                 expanded={expanded === "panel7"}
                                 onChange={handleAccordionChange("panel7", isStep7Unlocked)}
                                 disabled={!isStep7Unlocked}
-                                className="!shadow-none !bg-transparent before:hidden"
-                                sx={glassAccordionSx}
+                                className="!shadow-none before:hidden"
+                                sx={accordionSx}
                             >
-                                <AccordionSummary expandIcon={!isStep7Unlocked ? <Lock fontSize="small" sx={{ color: 'rgba(255, 255, 255, 0.4)' }} /> : <ExpandMore sx={{ color: 'rgba(255, 255, 255, 0.8)' }} />}>
+                                <AccordionSummary expandIcon={!isStep7Unlocked ? <Lock fontSize="small" sx={{ color: '#94A3B8' }} /> : <ExpandMore sx={{ color: '#64748B' }} />}>
                                     <div className="flex items-center gap-3">
-                                        {(formData && cvFile) ? <CheckCircle className="text-emerald-400" /> : <div className="w-6 h-6 rounded-full border border-white/30 bg-white/10 flex items-center justify-center text-xs font-bold text-white">7</div>}
-                                        <Typography fontWeight="bold" sx={{ color: !isStep7Unlocked ? 'rgba(255, 255, 255, 0.5)' : '#ffffff' }}>{t('reviewerRegistration.step7Title')}</Typography>
+                                        {(formData && cvFile) ? <CheckCircle className="text-emerald-600" /> : <div className="w-6 h-6 rounded-[4px] border border-[#F3D6E4] bg-[#FDF2F7] flex items-center justify-center text-xs font-bold text-[#7B1E4A]">7</div>}
+                                        <Typography fontWeight="700" sx={{ color: !isStep7Unlocked ? '#94A3B8' : '#0F172A', fontSize: '0.95rem' }}>{t('reviewerRegistration.step7Title')}</Typography>
                                     </div>
                                 </AccordionSummary>
                                 <AccordionDetails>
                                     <div className="mb-4">
-                                        <h3 className="font-semibold text-lg text-pink-300 mb-4">{t('reviewerRegistration.personalDetails.heading')}</h3>
+                                        <h3 className="font-bold text-base text-[#7B1E4A] mb-4">{t('reviewerRegistration.personalDetails.heading')}</h3>
                                         <ReviewerForm
                                             initialData={formData}
                                             isLoading={isLoading}
@@ -421,8 +488,8 @@ const ReviewerRegistrationScreen = () => {
                                                 submitFullRegistration(data);
                                             }}
                                             cvUploadComponent={
-                                                <div className="mt-8 border-t border-white/15 pt-6">
-                                                    <h3 className="font-semibold text-lg text-pink-300 mb-4">{t('reviewerRegistration.personalDetails.cvHeading')}</h3>
+                                                <div className="mt-8 border-t border-[#E5E7EB] pt-6">
+                                                    <h3 className="font-bold text-base text-[#7B1E4A] mb-4">{t('reviewerRegistration.personalDetails.cvHeading')}</h3>
                                                     <ReviewerCVUpload
                                                         file={cvFile}
                                                         onFileChange={(file) => setCvFile(file)}
@@ -433,21 +500,29 @@ const ReviewerRegistrationScreen = () => {
                                     </div>
                                 </AccordionDetails>
                             </Accordion>
+                            </>
+                        )}
+                    </div>
 
-                        </div>
-
-                        <div className="mt-auto pt-6 text-center shrink-0 pb-12 lg:pb-0">
-                            <button
-                                type="button"
-                                onClick={() => navigate("/login")}
-                                className="text-white/80 hover:text-white font-medium text-[0.85rem] transition-colors"
-                            >
-                                {t('reviewerRegistration.alreadyHaveAccount')}
-                            </button>
-                        </div>
+                    <div className="mt-8 pt-6 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-center gap-4 shrink-0 pb-8 lg:pb-0">
+                        <button
+                            type="button"
+                            onClick={() => navigate("/register")}
+                            className="text-[#475569] hover:text-[#7B1E4A] font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                        >
+                            &larr; {t('auth.backToRegisterOptions', 'Back to registration options')}
+                        </button>
+                        <span className="hidden sm:inline text-[#CBD5E1]">|</span>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/login/reviewer")}
+                            className="text-[#0F172A] hover:text-[#7B1E4A] font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                        >
+                            {t('reviewerRegistration.alreadyHaveAccount')}
+                        </button>
                     </div>
                 </div>
-            </motion.div>
+            </div>
         </div>
     );
 };

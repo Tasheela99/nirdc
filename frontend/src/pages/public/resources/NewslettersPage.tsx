@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import PageHero from "@/components/common/PageHero";
+import PublicPageHero from "@/components/public/PublicPageHero";
+import { PublicSectionHeader } from "@/components/public/PublicPrimitives";
 import { Mail, Calendar, ArrowRight, Download, CheckCircle2 } from "lucide-react";
 
 const newsletterIssues = [
@@ -60,8 +61,8 @@ const NewslettersPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0c050b] text-gray-900 dark:text-gray-100">
-      <PageHero
+    <div className="min-h-screen bg-[#F5F6F8] text-[#0F172A]">
+      <PublicPageHero
         badge="Resources"
         title="Newsletters"
         subtitle="Curated monthly roundups of high-impact research, commercialisation milestones, and venture opportunities."
@@ -71,23 +72,24 @@ const NewslettersPage: React.FC = () => {
         ]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-16">
+      <div className="pub-container py-14 sm:py-20 space-y-14">
         {/* Subscription Banner */}
-        <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-primary/15 via-white dark:via-white/5 to-white dark:to-[#1A0D15] border border-primary/20 dark:border-pink-500/30 shadow-xl max-w-3xl mx-auto text-center space-y-6">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-primary/10 text-primary dark:text-pink-400 flex items-center justify-center">
-            <Mail size={28} />
+        <div className="pub-card border-l-[3px] border-l-[#7B1E4A] p-7 sm:p-10 max-w-3xl mx-auto text-center space-y-5">
+          <div className="w-11 h-11 mx-auto rounded-[4px] bg-[#FDF2F7] border border-[#F3D6E4] text-[#7B1E4A] flex items-center justify-center">
+            <Mail size={20} aria-hidden="true" />
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A]">
             Subscribe to NIRDC Innovation Digest
           </h2>
-          <p className="text-gray-600 dark:text-gray-300 text-sm max-w-xl mx-auto">
-            Receive exclusive monthly updates on new grant openings, investment roadshows, patent disclosures, and breakthrough technologies directly to your inbox.
+          <p className="text-[#475569] text-sm max-w-xl mx-auto leading-relaxed">
+            Receive exclusive monthly updates on new grant openings, investment roadshows, patent
+            disclosures, and breakthrough technologies directly to your inbox.
           </p>
 
           {subscribed ? (
-            <div className="inline-flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-sm font-semibold">
-              <CheckCircle2 size={18} />
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[4px] bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">
+              <CheckCircle2 size={16} aria-hidden="true" />
               <span>Thank you! You are now subscribed to our newsletter.</span>
             </div>
           ) : (
@@ -98,63 +100,52 @@ const NewslettersPage: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="flex-1 px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                className="pub-input flex-1"
               />
-              <button
-                type="submit"
-                className="px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2"
-              >
+              <button type="submit" className="pub-btn-primary shrink-0">
                 <span>Subscribe</span>
-                <ArrowRight size={16} />
+                <ArrowRight size={15} aria-hidden="true" />
               </button>
             </form>
           )}
         </div>
 
         {/* Newsletter Archive */}
-        <div>
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="text-3xl font-extrabold mb-3">Newsletter Archive</h2>
-            <p className="text-gray-600 dark:text-gray-400 text-sm">
-              Catch up on past issues, stories of innovation triumphs, and strategic sector roundups.
-            </p>
-          </div>
+        <div className="space-y-10">
+          <PublicSectionHeader
+            title="Newsletter Archive"
+            subtitle="Catch up on past issues, stories of innovation triumphs, and strategic sector roundups."
+          />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="pub-editorial-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {newsletterIssues.map((item, index) => (
-              <div
-                key={index}
-                className="p-8 rounded-3xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between"
-              >
+              <div key={index} className="pub-editorial-cell flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
-                    <span className="font-bold text-primary dark:text-pink-400 uppercase tracking-wider">
+                  <div className="flex items-center justify-between text-xs text-[#64748B] mb-3.5">
+                    <span className="text-[11px] font-bold text-[#7B1E4A] uppercase tracking-[0.1em]">
                       {item.issue}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Calendar size={13} />
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar size={12} aria-hidden="true" />
                       {item.date}
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-lg mb-3 leading-snug">
+                  <h3 className="font-bold text-base sm:text-lg text-[#0F172A] mb-2.5 leading-snug">
                     {item.title}
                   </h3>
 
-                  <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
-                    {item.highlight}
-                  </p>
+                  <p className="text-sm text-[#475569] leading-relaxed mb-6">{item.highlight}</p>
                 </div>
 
-                <div className="pt-4 border-t border-gray-100 dark:border-white/5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-gray-400">
-                    PDF Edition
-                  </span>
+                <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between">
+                  <span className="text-xs font-medium text-[#64748B]">PDF Edition</span>
                   <button
+                    type="button"
                     onClick={() => alert(`Reading ${item.title}...`)}
-                    className="text-xs font-semibold text-primary dark:text-pink-400 hover:underline flex items-center gap-1"
+                    className="text-xs font-semibold text-[#7B1E4A] hover:underline inline-flex items-center gap-1 cursor-pointer"
                   >
-                    <Download size={13} />
+                    <Download size={13} aria-hidden="true" />
                     <span>Download Edition</span>
                   </button>
                 </div>

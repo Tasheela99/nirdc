@@ -113,10 +113,10 @@ const PendingReviewersPage = () => {
 
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-bold text-[#1E293B]">Reviewers Management</h1>
-                <p className="text-[#64748B]">Manage all pending and approved reviewers in the system.</p>
-            </div>
+            <header className="admin-page-heading">
+                <h1 className="admin-page-title text-2xl font-bold text-[#1E293B]">Reviewers Management</h1>
+                <p className="admin-page-subtitle text-[#64748B]">Manage all pending and approved reviewers in the system.</p>
+            </header>
 
             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                 <Tabs value={filter} onChange={(_, v) => handleFilterChange(v)} sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 600 } }} textColor="primary" indicatorColor="primary">

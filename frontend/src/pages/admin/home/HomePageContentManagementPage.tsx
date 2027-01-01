@@ -552,12 +552,12 @@ export default function HomePageContentManagementPage() {
   return (
     <Box className="space-y-6 pb-12">
       {/* ─── Header ─── */}
-      <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box className="admin-page-heading" display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={2}>
         <div>
-          <Typography variant="h5" fontWeight={800} sx={{ color: "#111827" }}>
+          <Typography component="h1" className="admin-page-title" variant="h5" fontWeight={800} sx={{ color: "#111827" }}>
             Home Page Content Management
           </Typography>
-          <Typography variant="body2" sx={{ color: "#6B7280" }}>
+          <Typography className="admin-page-subtitle" variant="body2" sx={{ color: "#6B7280" }}>
             Manage Hero Section, Vision & Mission, Partner Cards, and Contact Details in all 3 languages (EN, SI, TA).
           </Typography>
         </div>

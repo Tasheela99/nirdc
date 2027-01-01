@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import UserContext from "../../../store/UserContext";
-import { motion } from "framer-motion";
-import { FileUp, FileCheck } from "lucide-react";
+import { FileUp, FileCheck, Compass } from "lucide-react";
+import { REVIEWER_FEATURES_ENABLED } from "../../../constants/AppConstants";
 import { useTranslation } from "react-i18next";
 import bannerApi from "../../../api/BannerApi";
 import homePageContentApi, { HeroSectionData, MultiLangString } from "@/api/HomePageContentApi";
@@ -61,10 +61,12 @@ const MainBannerPage: React.FC = () => {
         console.warn("Could not fetch hero section from homePageContentApi", err);
       }
 
-      // Fallback to legacy banner API if no hero images in HeroSection
       try {
-        const legacyRes = (await bannerApi.getAllHomepageImages()) as any;
-        if (legacyRes?.status === true && legacyRes.data?.bannerImages?.length > 0 && isMounted) {
+        const legacyRes = (await bannerApi.getAllHomepageImages()) as {
+          status?: boolean;
+          data?: { bannerImages?: string[] };
+        };
+        if (legacyRes?.status === true && legacyRes.data?.bannerImages && legacyRes.data.bannerImages.length > 0 && isMounted) {
           setBanners(legacyRes.data.bannerImages);
         }
       } catch {
@@ -114,7 +116,7 @@ const MainBannerPage: React.FC = () => {
         <>
           {t("banner.titleLine1", "Transforming Research")}
           <br />
-          <span style={{ color: "#8c2963" }}>{t("banner.titleLine2", "Into National Impact")}</span>
+          <span className="text-[#C85A91]">{t("banner.titleLine2", "Into National Impact")}</span>
         </>
       );
     }
@@ -125,7 +127,7 @@ const MainBannerPage: React.FC = () => {
         <>
           {first}
           <br />
-          <span style={{ color: "#8c2963" }}>{rest.join(" ")}</span>
+          <span className="text-[#C85A91]">{rest.join(" ")}</span>
         </>
       );
     }
@@ -135,7 +137,7 @@ const MainBannerPage: React.FC = () => {
       return (
         <>
           {words[0]}{" "}
-          {words[1] && <span style={{ color: "#8c2963" }}>{words[1]}</span>}
+          {words[1] && <span className="text-[#C85A91]">{words[1]}</span>}
         </>
       );
     }
@@ -147,7 +149,7 @@ const MainBannerPage: React.FC = () => {
       <>
         {line1}
         <br />
-        <span style={{ color: "#8c2963" }}>{line2}</span>
+        <span className="text-[#C85A91]">{line2}</span>
       </>
     );
   };
@@ -173,15 +175,103 @@ const MainBannerPage: React.FC = () => {
           navigate(url.pathname + url.search + url.hash);
           return;
         }
-      } catch {}
+      } catch {
+        // invalid URL fallback
+      }
       window.open(cleanLink, "_blank", "noopener,noreferrer");
       return;
     }
     navigate(`/${cleanLink}`);
   };
 
+  const isReviewerButton = (link?: string, label?: string) => {
+    const linkLower = (link || "").toLowerCase();
+    const labelLower = (label || "").toLowerCase();
+    return linkLower.includes("reviewer") || labelLower.includes("reviewer");
+  };
+
+  const rawCtaItems =
+    heroData?.buttons && heroData.buttons.length > 0
+      ? heroData.buttons.map((btn, idx) => {
+          const isPrimary = idx % 2 === 0;
+          return {
+            key: btn._id || `hero-btn-${idx}`,
+            isPrimary,
+            iconUrl: btn.iconUrl,
+            link: btn.link,
+            enLabel: btn.label?.en || "",
+            label: getLocalized(btn.label, isPrimary ? "USER LOGIN" : "REVIEWER REGISTRATION"),
+            subLabel: getLocalized(
+              btn.subLabel,
+              isPrimary ? "I Want To Submit Proposal" : "I Want To Review Proposal"
+            ),
+            onClick: () =>
+              handleButtonClick(btn.link, isPrimary ? "/login" : "/reviewer-registration"),
+          };
+        })
+      : [
+          {
+            key: "default-login",
+            isPrimary: true,
+            iconUrl: undefined as string | undefined,
+            link: "/login",
+            enLabel: "USER LOGIN",
+            label: t("banner.userLogin", "USER LOGIN"),
+            subLabel: t("banner.submitProposal", "I WANT TO SUBMIT PROPOSAL"),
+            onClick: () => navigate("/login"),
+          },
+          ...(REVIEWER_FEATURES_ENABLED
+            ? [
+                {
+                  key: "default-reviewer",
+                  isPrimary: false,
+                  iconUrl: undefined as string | undefined,
+                  link: "/reviewer-registration",
+                  enLabel: "REVIEWER REGISTRATION",
+                  label: t("banner.reviewerRegistration", "REVIEWER REGISTRATION"),
+                  subLabel: t("banner.reviewProposal", "I WANT TO REVIEW PROPOSAL"),
+                  onClick: () => navigate("/reviewer-registration"),
+                },
+              ]
+            : []),
+        ];
+
+  const filteredCtaItems = REVIEWER_FEATURES_ENABLED
+    ? rawCtaItems
+    : rawCtaItems.filter((item) => !isReviewerButton(item.link, item.enLabel || item.label));
+
+  const secondaryExploreCta = {
+    key: "explore-proposals",
+    isPrimary: false,
+    iconUrl: undefined as string | undefined,
+    link: "/proposal",
+    enLabel: "PROJECT PROPOSALS",
+    label:
+      langKey === "si"
+        ? "ව්‍යාපෘති යෝජනා"
+        : langKey === "ta"
+        ? "திட்ட முன்மொழிவுகள்"
+        : t("banner.exploreProposals", "PROJECT PROPOSALS"),
+    subLabel:
+      langKey === "si"
+        ? "මාර්ගෝපදේශ සහ අවස්ථා බලන්න"
+        : langKey === "ta"
+        ? "வழிகாட்டுதல்கள் & வாய்ப்புகளைப் பார்க்க"
+        : t("banner.exploreProposalsSub", "EXPLORE GUIDELINES & AVENUES"),
+    onClick: () => navigate("/proposal"),
+  };
+
+  const ctaItems =
+    filteredCtaItems.length === 1
+      ? [...filteredCtaItems, secondaryExploreCta]
+      : filteredCtaItems;
+
   return (
-    <section className="relative w-full h-[85vh] sm:h-screen min-h-[500px] overflow-hidden" aria-label="Hero banner">
+    <section
+      className="relative w-full min-h-[500px] sm:min-h-[540px] lg:min-h-[600px] bg-[#0B1221] overflow-hidden flex items-center"
+      aria-label="Hero banner"
+    >
+      {/* Background photographic slides */}
       {banners.map((banner, index) => {
         const bgImage =
           isMobile && (!heroData?.images || heroData.images.length === 0)
@@ -190,7 +280,7 @@ const MainBannerPage: React.FC = () => {
         return (
           <div
             key={index}
-            className={`absolute inset-0 w-full h-full bg-cover bg-center transition-opacity duration-1000 ease-in-out ${
+            className={`absolute inset-0 w-full h-full bg-cover bg-center sm:bg-right transition-opacity duration-700 ease-in-out ${
               index === currentIndex ? "opacity-100" : "opacity-0"
             }`}
             style={{ backgroundImage: `url(${bgImage})` }}
@@ -200,273 +290,116 @@ const MainBannerPage: React.FC = () => {
         );
       })}
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20 sm:from-black/70 sm:via-black/30 sm:to-transparent" />
-      <div className="absolute inset-0 bg-primary/20" />
+      {/* Editorial deep navy directional scrim */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(90deg, #0B1221 0%, rgba(11, 18, 33, 0.94) 44%, rgba(11, 18, 33, 0.62) 74%, rgba(11, 18, 33, 0.42) 100%)",
+        }}
+      />
 
-      <div className="relative h-full flex flex-col items-start justify-center text-left px-4 sm:px-12 pt-16 sm:pt-0 max-w-screen-xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-          className="max-w-2xl w-full"
-        >
-          <div className="mb-3 sm:mb-5">
-            <span className="text-white/90 text-[10px] sm:text-sm font-semibold tracking-wide uppercase">
-              {badgeText}
-            </span>
+      <div className="relative z-10 pub-container w-full pt-16 pb-24 sm:pt-20 sm:pb-28 lg:pt-24 lg:pb-32">
+        <div className="max-w-2xl">
+          {/* Eyebrow */}
+          <div className="pub-eyebrow text-slate-300 mb-4">
+            <span className="pub-eyebrow-dash" aria-hidden="true" />
+            <span>{badgeText}</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold text-white mb-3 sm:mb-6 leading-[1.15] sm:leading-[1.1] tracking-tight font-sans">
+          {/* Display Title */}
+          <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-white tracking-tight leading-[1.12] mb-5">
             {renderMainTitle()}
           </h1>
 
-          <p className="text-sm sm:text-lg text-white/90 sm:text-white/80 mb-5 sm:mb-8 max-w-2xl leading-relaxed font-body whitespace-pre-line">
+          {/* Subtitle */}
+          <p className="text-sm sm:text-base lg:text-[17px] text-slate-300 max-w-xl leading-relaxed whitespace-pre-line mb-8">
             {descriptionText}
           </p>
 
-          {!isLoggedIn && (
-            <div className="flex flex-col sm:flex-row items-stretch gap-3 sm:gap-4 mt-2 sm:mt-8 w-full max-w-md sm:max-w-none">
-              {heroData?.buttons && heroData.buttons.length > 0 ? (
-                heroData.buttons.map((btn, btnIdx) => {
-                  const isPrimary = btnIdx % 2 === 0;
-                  const defaultLabel = isPrimary ? "USER LOGIN" : "REVIEWER REGISTRATION";
-                  const defaultSubLabel = isPrimary
-                    ? "I Want To Submit Proposal"
-                    : "I Want To Review Proposal";
-                  const defaultRoute = isPrimary ? "/login" : "/reviewer-registration";
-
-                  const labelText = getLocalized(btn.label, defaultLabel);
-                  const subLabelText = getLocalized(btn.subLabel, defaultSubLabel);
-
-                  return (
-                    <button
-                      key={btn._id || btnIdx}
-                      onClick={() => handleButtonClick(btn.link, defaultRoute)}
-                      className="group relative flex flex-col items-center justify-center gap-3 sm:gap-5 flex-1 py-4 sm:py-0 sm:h-[190px] px-4 rounded-xl sm:rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1 text-center"
-                      style={
-                        isPrimary
-                          ? {
-                              background:
-                                "linear-gradient(145deg, rgba(140, 41, 99, 0.50) 0%, rgba(100, 20, 65, 0.28) 100%)",
-                              border: "1px solid rgba(200, 80, 140, 0.40)",
-                              backdropFilter: "blur(16px)",
-                              WebkitBackdropFilter: "blur(16px)",
-                              boxShadow:
-                                "0 8px 32px rgba(140, 41, 99, 0.35), inset 0 1px 0 rgba(255,255,255,0.15)",
-                            }
-                          : {
-                              background:
-                                "linear-gradient(145deg, rgba(255,255,255,0.18) 0%, rgba(140,41,99,0.15) 100%)",
-                              border: "1px solid rgba(255,255,255,0.30)",
-                              backdropFilter: "blur(16px)",
-                              WebkitBackdropFilter: "blur(16px)",
-                              boxShadow:
-                                "0 8px 32px rgba(140,41,99,0.20), inset 0 1px 0 rgba(255,255,255,0.25)",
-                            }
-                      }
-                    >
-                      {/* Inner gloss sheen */}
-                      <div
-                        className="absolute inset-0 pointer-events-none"
-                        style={{
-                          background: isPrimary
-                            ? "linear-gradient(160deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 50%, transparent 100%)"
-                            : "linear-gradient(160deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.04) 50%, transparent 100%)",
-                        }}
+          {/* Architectural CTA Buttons */}
+          {!isLoggedIn && ctaItems.length > 0 && (
+            <div
+              className={`grid gap-3.5 ${
+                ctaItems.length === 1
+                  ? "grid-cols-1 max-w-[290px]"
+                  : "grid-cols-1 sm:grid-cols-2 max-w-[540px]"
+              }`}
+            >
+              {ctaItems.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={item.onClick}
+                  className={`group flex items-center gap-3.5 px-5 py-4 rounded-[4px] text-left transition-all duration-150 cursor-pointer min-h-[74px] ${
+                    item.isPrimary
+                      ? "bg-[#7B1E4A] hover:bg-[#63163B] border border-[#96295D] text-white shadow-sm"
+                      : "bg-[#0F172A]/70 hover:bg-[#1E293B]/90 border border-white/25 hover:border-white/45 text-white backdrop-blur-xs"
+                  }`}
+                >
+                  <div
+                    className={`w-9 h-9 rounded-[4px] flex items-center justify-center shrink-0 ${
+                      item.isPrimary
+                        ? "bg-white/12 text-pink-100"
+                        : "bg-white/10 text-slate-200"
+                    }`}
+                  >
+                    {item.iconUrl ? (
+                      <img
+                        src={item.iconUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className="w-5 h-5 object-contain"
                       />
-                      {/* Hover glow */}
-                      <div
-                        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                        style={{
-                          background: isPrimary
-                            ? "linear-gradient(145deg, rgba(200,80,140,0.25) 0%, rgba(140,41,99,0.12) 100%)"
-                            : "rgba(255,255,255,0.08)",
-                        }}
-                      />
+                    ) : item.isPrimary ? (
+                      <FileUp size={18} strokeWidth={1.8} aria-hidden="true" />
+                    ) : item.key === "explore-proposals" ? (
+                      <Compass size={18} strokeWidth={1.8} aria-hidden="true" />
+                    ) : (
+                      <FileCheck size={18} strokeWidth={1.8} aria-hidden="true" />
+                    )}
+                  </div>
 
-                      {/* Icon */}
-                      {btn.iconUrl ? (
-                        <img
-                          src={btn.iconUrl}
-                          alt={labelText}
-                          className="w-8 h-8 sm:w-11 sm:h-11 object-contain drop-shadow group-hover:scale-110 transition-transform duration-300"
-                        />
-                      ) : isPrimary ? (
-                        <FileUp
-                          className="w-8 h-8 sm:w-11 sm:h-11 text-pink-100 group-hover:scale-110 transition-transform duration-300 drop-shadow"
-                          strokeWidth={1.4}
-                        />
-                      ) : (
-                        <FileCheck
-                          className="w-8 h-8 sm:w-11 sm:h-11 text-white group-hover:scale-110 transition-transform duration-300 drop-shadow"
-                          strokeWidth={1.4}
-                        />
-                      )}
-
-                      {/* Action text */}
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-white leading-tight">
+                      {item.label}
+                    </div>
+                    {item.subLabel && (
                       <div
-                        style={{
-                          fontSize: "11px",
-                          fontWeight: 700,
-                          letterSpacing: "0.18em",
-                          color: isPrimary ? "rgba(255,210,235,0.95)" : "rgba(255,255,255,0.95)",
-                          textTransform: "uppercase" as const,
-                        }}
+                        className={`text-[10px] font-medium uppercase tracking-[0.06em] mt-1 leading-snug ${
+                          item.isPrimary ? "text-pink-100/80" : "text-slate-300/85"
+                        }`}
                       >
-                        {labelText}
+                        {item.subLabel}
                       </div>
-
-                      {/* Sub-label */}
-                      {subLabelText && (
-                        <span
-                          style={{
-                            fontSize: "11px",
-                            fontWeight: 500,
-                            color: isPrimary ? "rgba(255,190,225,0.70)" : "rgba(255,255,255,0.65)",
-                            letterSpacing: "0.06em",
-                            textTransform: "uppercase" as const,
-                            transition: "color 0.2s",
-                          }}
-                          className={isPrimary ? "group-hover:!text-pink-100" : "group-hover:!text-white"}
-                        >
-                          {subLabelText}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })
-              ) : (
-                <>
-                  {/* Default fallback button 1 */}
-                  <button
-                    onClick={() => navigate("/login")}
-                    className="group relative flex flex-col items-center justify-center gap-3 sm:gap-5 flex-1 py-3 sm:py-0 sm:h-[190px] rounded-xl sm:rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1"
-                    style={{
-                      background:
-                        "linear-gradient(145deg, rgba(140, 41, 99, 0.50) 0%, rgba(100, 20, 65, 0.28) 100%)",
-                      border: "1px solid rgba(200, 80, 140, 0.40)",
-                      backdropFilter: "blur(16px)",
-                      WebkitBackdropFilter: "blur(16px)",
-                      boxShadow:
-                        "0 8px 32px rgba(140, 41, 99, 0.35), inset 0 1px 0 rgba(255,255,255,0.15)",
-                    }}
-                  >
-                    <div
-                      className="absolute inset-0 pointer-events-none"
-                      style={{
-                        background:
-                          "linear-gradient(160deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 50%, transparent 100%)",
-                      }}
-                    />
-                    <div
-                      className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                      style={{
-                        background:
-                          "linear-gradient(145deg, rgba(200,80,140,0.25) 0%, rgba(140,41,99,0.12) 100%)",
-                      }}
-                    />
-                    <FileUp
-                      className="w-8 h-8 sm:w-11 sm:h-11 text-pink-100 group-hover:scale-110 transition-transform duration-300 drop-shadow"
-                      strokeWidth={1.4}
-                    />
-                    <div
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: 700,
-                        letterSpacing: "0.18em",
-                        color: "rgba(255,210,235,0.95)",
-                        textTransform: "uppercase" as const,
-                      }}
-                    >
-                      USER LOGIN
-                    </div>
-                    <span
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: 500,
-                        color: "rgba(255,190,225,0.70)",
-                        letterSpacing: "0.06em",
-                        textTransform: "uppercase" as const,
-                        transition: "color 0.2s",
-                      }}
-                      className="group-hover:!text-pink-100"
-                    >
-                      I Want To Submit Proposal
-                    </span>
-                  </button>
-
-                  {/* Default fallback button 2 */}
-                  <button
-                    onClick={() => navigate("/reviewer-registration")}
-                    className="group relative flex flex-col items-center justify-center gap-3 sm:gap-5 flex-1 py-3 sm:py-0 sm:h-[190px] rounded-xl sm:rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1"
-                    style={{
-                      background:
-                        "linear-gradient(145deg, rgba(255,255,255,0.18) 0%, rgba(140,41,99,0.15) 100%)",
-                      border: "1px solid rgba(255,255,255,0.30)",
-                      backdropFilter: "blur(16px)",
-                      WebkitBackdropFilter: "blur(16px)",
-                      boxShadow:
-                        "0 8px 32px rgba(140,41,99,0.20), inset 0 1px 0 rgba(255,255,255,0.25)",
-                    }}
-                  >
-                    <div
-                      className="absolute inset-0 pointer-events-none"
-                      style={{
-                        background:
-                          "linear-gradient(160deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.04) 50%, transparent 100%)",
-                      }}
-                    />
-                    <div
-                      className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                      style={{ background: "rgba(255,255,255,0.08)" }}
-                    />
-                    <FileCheck
-                      className="w-8 h-8 sm:w-11 sm:h-11 text-white group-hover:scale-110 transition-transform duration-300 drop-shadow"
-                      strokeWidth={1.4}
-                    />
-                    <div
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: 700,
-                        letterSpacing: "0.18em",
-                        color: "rgba(255,255,255,0.95)",
-                        textTransform: "uppercase" as const,
-                      }}
-                    >
-                      REVIEWER REGISTRATION
-                    </div>
-                    <span
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: 500,
-                        color: "rgba(255,255,255,0.65)",
-                        letterSpacing: "0.06em",
-                        textTransform: "uppercase" as const,
-                        transition: "color 0.2s",
-                      }}
-                      className="group-hover:!text-white"
-                    >
-                      I Want To Review Proposal
-                    </span>
-                  </button>
-                </>
-              )}
+                    )}
+                  </div>
+                </button>
+              ))}
             </div>
           )}
-        </motion.div>
 
-        {/* Slide indicators */}
-        <div className="absolute bottom-8 flex gap-2">
-          {banners.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentIndex(index)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                index === currentIndex ? "w-8 bg-white" : "w-2 bg-white/40 hover:bg-white/60"
-              }`}
-              aria-label={`Go to slide ${index + 1}`}
-            />
-          ))}
+          {/* Minimal Bar Slide Indicators */}
+          {banners.length > 1 && (
+            <div className="flex items-center gap-2 mt-10" role="tablist" aria-label="Banner slides">
+              {banners.map((_, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === currentIndex}
+                  aria-label={`Go to slide ${index + 1}`}
+                  onClick={() => setCurrentIndex(index)}
+                  className={`h-[3px] transition-all duration-200 cursor-pointer ${
+                    index === currentIndex
+                      ? "w-7 bg-white"
+                      : "w-4 bg-white/30 hover:bg-white/55"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>

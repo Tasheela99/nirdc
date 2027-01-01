@@ -30,6 +30,7 @@ const FormWizard: React.FC<FormWizardProps> = ({
     const [completedSteps, setCompletedSteps] = useState<number[]>([]);
     const [validationWarnings, setValidationWarnings] = useState<string[]>([]);
     const [visitedSteps, setVisitedSteps] = useState<number[]>([0]);
+    const [maxUnlockedStep, setMaxUnlockedStep] = useState<number>(0);
     const [showExpirationAlert, setShowExpirationAlert] = useState(true);
 
     const isLastStep = currentStep === steps.length - 1;
@@ -59,21 +60,25 @@ const FormWizard: React.FC<FormWizardProps> = ({
     };
 
     const navigateToStep = (targetStep: number) => {
-        // Check current step and show warnings (but don't block)
-        const step = steps[currentStep];
-        if (step.validate) {
-            const errors = step.validate();
-            if (errors.length > 0) {
-                setValidationWarnings(errors);
+        if (targetStep > currentStep) {
+            // Forward navigation: validate current step and mark completion
+            const step = steps[currentStep];
+            if (step.validate) {
+                const errors = step.validate();
+                if (errors.length > 0) {
+                    setValidationWarnings(errors);
+                } else {
+                    setValidationWarnings([]);
+                }
             } else {
                 setValidationWarnings([]);
             }
+            checkAndMarkComplete(currentStep);
+            setMaxUnlockedStep((prev) => Math.max(prev, targetStep));
         } else {
+            // Backward navigation: clear warnings so previous steps are clean
             setValidationWarnings([]);
         }
-
-        // Mark current step completion status
-        checkAndMarkComplete(currentStep);
 
         // Navigate
         setCurrentStep(targetStep);
@@ -94,7 +99,7 @@ const FormWizard: React.FC<FormWizardProps> = ({
     };
 
     const handleStepClick = (stepIndex: number) => {
-        if (stepIndex !== currentStep) {
+        if (stepIndex !== currentStep && (stepIndex <= maxUnlockedStep || stepIndex < currentStep)) {
             navigateToStep(stepIndex);
         }
     };
@@ -157,6 +162,7 @@ const FormWizard: React.FC<FormWizardProps> = ({
                             steps={steps}
                             currentStep={currentStep}
                             completedSteps={completedSteps}
+                            maxUnlockedStep={maxUnlockedStep}
                             onStepClick={handleStepClick}
                         />
                     </div>

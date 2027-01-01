@@ -62,8 +62,8 @@ const ReviewedProposalsPage = () => {
             } else {
                 showAlert(response.message || "Failed to fetch assignments", "error");
             }
-        } catch (error) {
-            showAlert("An error occurred while fetching assignments", "error");
+        } catch (error: any) {
+            showAlert(error?.response?.data?.message || "An error occurred while fetching assignments", "error");
         } finally {
             setLoading(false);
         }
@@ -84,6 +84,9 @@ const ReviewedProposalsPage = () => {
     };
 
     const handleSubmitReview = async () => {
+        if (!selectedAssignment || selectedAssignment.status === 'COMPLETED') {
+            return;
+        }
         if (marks === '' || Number(marks) < 0 || Number(marks) > 100) {
             showAlert("Please enter valid marks between 0 and 100", "error");
             return;
@@ -103,8 +106,8 @@ const ReviewedProposalsPage = () => {
             } else {
                 showAlert(response.message || "Failed to submit review", "error");
             }
-        } catch (error) {
-            showAlert("An error occurred while submitting review", "error");
+        } catch (error: any) {
+            showAlert(error?.response?.data?.message || "An error occurred while submitting review", "error");
         } finally {
             setSubmitting(false);
         }
@@ -210,11 +213,13 @@ const ReviewedProposalsPage = () => {
                                                 </Button>
                                                 <Button 
                                                     size="small" 
-                                                    variant="contained" 
+                                                    variant={assignment.status === 'COMPLETED' ? "outlined" : "contained"} 
                                                     onClick={() => handleOpenReviewDialog(assignment)}
-                                                    sx={{ bgcolor: '#111827', '&:hover': { bgcolor: '#374151' }, textTransform: 'none' }}
+                                                    sx={assignment.status === 'COMPLETED'
+                                                        ? { borderColor: '#cbd5e1', color: '#334155', textTransform: 'none' }
+                                                        : { bgcolor: '#111827', '&:hover': { bgcolor: '#374151' }, textTransform: 'none' }}
                                                 >
-                                                    {assignment.status === 'COMPLETED' ? 'Edit Review' : 'Submit Review'}
+                                                    {assignment.status === 'COMPLETED' ? 'View Review' : 'Submit Review'}
                                                 </Button>
                                             </Box>
                                         </TableCell>
@@ -236,7 +241,7 @@ const ReviewedProposalsPage = () => {
                 />
             </Card>
 
-            {/* Submit Review Dialog */}
+            {/* Submit / View Review Dialog */}
             <Dialog 
                 open={reviewDialogOpen} 
                 onClose={handleCloseReviewDialog} 
@@ -245,7 +250,7 @@ const ReviewedProposalsPage = () => {
                 PaperProps={{ sx: { bgcolor: '#ffffff', color: '#111827' } }}
             >
                 <DialogTitle sx={{ fontWeight: 700, color: '#111827' }}>
-                    {selectedAssignment?.status === 'COMPLETED' ? 'Edit Review' : 'Submit Review'}
+                    {selectedAssignment?.status === 'COMPLETED' ? 'View Submitted Review' : 'Submit Review'}
                 </DialogTitle>
                 <DialogContent dividers sx={{ borderColor: '#e2e8f0' }}>
                     <Box display="flex" flexDirection="column" gap={3} py={1}>
@@ -256,6 +261,7 @@ const ReviewedProposalsPage = () => {
                             onChange={(e) => setMarks(e.target.value === '' ? '' : Number(e.target.value))}
                             fullWidth
                             required
+                            InputProps={{ readOnly: selectedAssignment?.status === 'COMPLETED' }}
                             sx={{ '& .MuiInputBase-root': { color: '#111827' }, '& .MuiInputLabel-root': { color: '#475569' }, '& .MuiOutlinedInput-notchedOutline': { borderColor: '#94a3b8' } }}
                         />
                         <TextField
@@ -266,22 +272,25 @@ const ReviewedProposalsPage = () => {
                             onChange={(e) => setComment(e.target.value)}
                             fullWidth
                             required
+                            InputProps={{ readOnly: selectedAssignment?.status === 'COMPLETED' }}
                             sx={{ '& .MuiInputBase-root': { color: '#111827' }, '& .MuiInputLabel-root': { color: '#475569' }, '& .MuiOutlinedInput-notchedOutline': { borderColor: '#94a3b8' } }}
                         />
                     </Box>
                 </DialogContent>
                 <DialogActions sx={{ p: 2, bgcolor: '#f8fafc' }}>
                     <Button onClick={handleCloseReviewDialog} sx={{ color: '#475569' }} disabled={submitting}>
-                        Cancel
+                        {selectedAssignment?.status === 'COMPLETED' ? 'Close' : 'Cancel'}
                     </Button>
-                    <Button 
-                        onClick={handleSubmitReview} 
-                        variant="contained" 
-                        disabled={submitting || !marks || !comment.trim()}
-                        sx={{ bgcolor: '#111827', '&:hover': { bgcolor: '#374151' } }}
-                    >
-                        {submitting ? <CircularProgress size={24} color="inherit" /> : 'Submit Review'}
-                    </Button>
+                    {selectedAssignment?.status !== 'COMPLETED' && (
+                        <Button 
+                            onClick={handleSubmitReview} 
+                            variant="contained" 
+                            disabled={submitting || marks === '' || !comment.trim()}
+                            sx={{ bgcolor: '#111827', '&:hover': { bgcolor: '#374151' } }}
+                        >
+                            {submitting ? <CircularProgress size={24} color="inherit" /> : 'Submit Review'}
+                        </Button>
+                    )}
                 </DialogActions>
             </Dialog>
         </Container>

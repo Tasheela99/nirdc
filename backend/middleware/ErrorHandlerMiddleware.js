@@ -50,14 +50,25 @@ const errorHandler = (err, req, res, next) => {
         });
     }
 
-    // Default Internal Server Error
-    const statusCode = res.statusCode && res.statusCode !== 200 ? res.statusCode : 500;
+    // Honor explicit HTTP status on error (e.g. CORS 403)
+    const statusCode = err.status || err.statusCode || (res.statusCode && res.statusCode !== 200 ? res.statusCode : 500);
+
+    if (statusCode === 403) {
+        return res.status(403).json({
+            status: false,
+            label: err.label || 'CORS_FORBIDDEN',
+            message: err.message || 'Access forbidden.',
+        });
+    }
+
+    const isDevelopment = process.env.NODE_ENV === 'development';
+    const message = statusCode >= 500 && !isDevelopment
+        ? 'An internal server error occurred. Please try again later.'
+        : (err.message || 'Internal server error.');
     return res.status(statusCode).json({
         status: false,
-        label: 'SERVER_ERROR',
-        message: process.env.NODE_ENV === 'production'
-            ? 'An internal server error occurred. Please try again later.'
-            : err.message || 'Internal server error.',
+        label: err.label || (statusCode >= 500 ? 'SERVER_ERROR' : 'REQUEST_ERROR'),
+        message,
     });
 };
 

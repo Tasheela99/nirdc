@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import PageHero from "@/components/common/PageHero";
+import PublicPageHero from "@/components/public/PublicPageHero";
 import {
   Target,
   TrendingUp,
@@ -105,46 +105,43 @@ const ObjectivesPage: React.FC = () => {
       : defaultObjectivesList;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0c050b] text-gray-900 dark:text-gray-100">
-      <PageHero
+    <div className="min-h-screen bg-[#F5F6F8] text-[#0F172A]">
+      <PublicPageHero
         badge="What We Do"
         title="Our Objectives"
         subtitle="Transforming national potential into tangible economic outcomes through defined, time-bound strategic targets."
         breadcrumbs={[
-          { label: "About Us", href: "/about-us" },
+          { label: "About", href: "/about-us" },
           { label: "Our Objectives" },
         ]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-16">
-        <div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {items.map((item, index) => {
-              const IconComponent = iconMap[item.icon] || Target;
+      <div className="pub-container py-14 sm:py-20">
+        <div className="pub-editorial-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+          {items.map((item, index) => {
+            const IconComponent = iconMap[item.icon] || Target;
 
-              return (
-                <div
-                  key={index}
-                  className="p-8 rounded-3xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 shadow-sm hover:shadow-xl transition-all duration-300 space-y-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="p-3 rounded-2xl bg-primary/10 text-primary dark:text-pink-400">
-                      <IconComponent size={24} />
-                    </div>
-                    {item.badge && (
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300">
-                        {item.badge}
-                      </span>
-                    )}
+            return (
+              <div key={index} className="pub-editorial-cell space-y-3.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="w-10 h-10 rounded-[4px] bg-[#FDF2F7] border border-[#F3D6E4] text-[#7B1E4A] flex items-center justify-center shrink-0">
+                    <IconComponent size={18} strokeWidth={1.8} aria-hidden="true" />
                   </div>
-                  <h3 className="text-xl font-bold">{item.title}</h3>
-                  <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
-                    {item.description}
-                  </p>
+                  {item.badge && (
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#7B1E4A]">
+                      {item.badge}
+                    </span>
+                  )}
                 </div>
-              );
-            })}
-          </div>
+                <h3 className="text-base sm:text-lg font-bold text-[#0F172A] leading-snug">
+                  {item.title}
+                </h3>
+                <p className="text-[#475569] text-sm leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

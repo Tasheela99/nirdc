@@ -6,9 +6,9 @@ export const getMuiTheme = (mode: 'light' | 'dark' = 'light') => {
 
   const themeColors = {
     primary: {
-      main: isDark ? '#9C3872' : '#6B1D4A',        // Eye-friendly medium plum in dark mode, deep plum in light
-      light: isDark ? '#B84B8E' : '#8C2963',
-      dark: isDark ? '#6B1D4A' : '#4C1333',
+      main: isDark ? '#B84B82' : '#7B1E4A',
+      light: isDark ? '#E082B2' : '#9C3872',
+      dark: isDark ? '#8C2963' : '#561037',
       contrastText: '#ffffff',
     },
     secondary: {
@@ -18,7 +18,7 @@ export const getMuiTheme = (mode: 'light' | 'dark' = 'light') => {
       contrastText: '#ffffff',
     },
     error: {
-      main: '#D32F2F',
+      main: isDark ? '#F87171' : '#DC2626',
       light: '#f44336',
       dark: '#c62828',
       contrastText: '#ffffff',
@@ -30,26 +30,26 @@ export const getMuiTheme = (mode: 'light' | 'dark' = 'light') => {
       contrastText: '#ffffff',
     },
     info: {
-      main: isDark ? '#4A97EC' : '#1976D2',
+      main: isDark ? '#60A5FA' : '#1976D2',
       light: '#2196f3',
       dark: '#1565c0',
       contrastText: '#ffffff',
     },
     success: {
-      main: isDark ? '#4CAF50' : '#2E7D32',
+      main: isDark ? '#34D399' : '#2E7D32',
       light: '#4caf50',
       dark: '#1b5e20',
       contrastText: '#ffffff',
     },
     background: {
-      default: isDark ? '#0D050A' : '#FAFAFA',
-      paper: isDark ? '#1A0D15' : '#FFFFFF',
+      default: isDark ? '#0B1120' : '#F5F6F8',
+      paper: isDark ? '#111827' : '#FFFFFF',
     },
     text: {
-      primary: isDark ? '#F8FAFC' : '#1A1A2E',
-      secondary: isDark ? '#D4A5BC' : '#4A5568',
+      primary: isDark ? '#F1F5F9' : '#0F172A',
+      secondary: isDark ? '#94A3B8' : '#475569',
     },
-    divider: isDark ? '#3D1E31' : '#EBEBEB',
+    divider: isDark ? '#334155' : '#E5E7EB',
   };
 
   const themeOptions: ThemeOptions = {
@@ -58,7 +58,8 @@ export const getMuiTheme = (mode: 'light' | 'dark' = 'light') => {
       ...themeColors,
     },
     typography: {
-      fontFamily: '"Plus Jakarta Sans", "Outfit", "Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+      // Follows the active language font (English / Sinhala / Tamil) — see --font-app in index.css
+      fontFamily: 'var(--font-app)',
       h1: {
         fontSize: '2.5rem',
         fontWeight: 700,
@@ -138,6 +139,21 @@ export const theme = getMuiTheme('light');
 export const themeColorValues = {
   primary: { main: '#6B1D4A', light: '#8C2963', dark: '#4C1333' },
   secondary: { main: '#E66127', light: '#FA8046', dark: '#B83A00' },
+};
+
+export const statusColors: Record<string, { backgroundColor: string; color: string }> = {
+  approved: { backgroundColor: '#e8f5e9', color: '#2e7d32' },
+  rejected: { backgroundColor: '#ffebee', color: '#d32f2f' },
+  pending: { backgroundColor: '#fff3e0', color: '#ed6c02' },
+  draft: { backgroundColor: '#f5f5f5', color: '#757575' },
+  submitted: { backgroundColor: '#e3f2fd', color: '#1976d2' },
+  under_review: { backgroundColor: '#f3e5f5', color: '#9c27b0' },
+  APPROVED: { backgroundColor: '#e8f5e9', color: '#2e7d32' },
+  REJECTED: { backgroundColor: '#ffebee', color: '#d32f2f' },
+  PENDING: { backgroundColor: '#fff3e0', color: '#ed6c02' },
+  DRAFT: { backgroundColor: '#f5f5f5', color: '#757575' },
+  SUBMITTED: { backgroundColor: '#e3f2fd', color: '#1976d2' },
+  UNDER_REVIEW: { backgroundColor: '#f3e5f5', color: '#9c27b0' },
 };
 
 export default theme;

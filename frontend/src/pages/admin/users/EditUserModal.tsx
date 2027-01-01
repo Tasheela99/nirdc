@@ -18,6 +18,7 @@ import adminApi from '../../../api/AdminApi';
 import { useAlert } from '../../../components/common/AlertContextScreen';
 import UserContext from '../../../store/UserContext';
 import RoleChangePasswordDialog from '../../../components/admin/RoleChangePasswordDialog';
+import { REVIEWER_FEATURES_ENABLED } from '../../../constants/AppConstants';
 
 interface EditUserModalProps {
     open: boolean;
@@ -234,7 +235,9 @@ const EditUserModal: React.FC<EditUserModalProps> = ({ open, onClose, onSuccess,
                                 label="User Role"
                             >
                                 <MenuItem value="USER">General User</MenuItem>
-                                <MenuItem value="REVIEWER">Reviewer</MenuItem>
+                                {(REVIEWER_FEATURES_ENABLED || formData.role === 'REVIEWER') && (
+                                    <MenuItem value="REVIEWER">Reviewer</MenuItem>
+                                )}
                                 <MenuItem value="DIRECTOR">Director</MenuItem>
                                 <MenuItem value="ADMIN">Admin</MenuItem>
                             </Select>

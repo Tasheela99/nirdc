@@ -372,16 +372,16 @@ const ManageContactContentPage: React.FC<ManageContactContentPageProps> = ({ def
   return (
     <Box className="space-y-6 pb-12">
       {/* ─── Header ─── */}
-      <Box display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box className="admin-page-heading" display="flex" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={2}>
         <div>
-          <Typography variant="h5" fontWeight={800} sx={{ color: "#111827" }}>
+          <Typography component="h1" className="admin-page-title" variant="h5" fontWeight={800} sx={{ color: "#111827" }}>
             {activeTab === "inquiries"
               ? "Citizen Contact Inquiries"
               : activeTab === "officers"
               ? "Head Office Officers Directory"
               : "Contact & Inquiry Information Management"}
           </Typography>
-          <Typography variant="body2" sx={{ color: "#6B7280" }}>
+          <Typography className="admin-page-subtitle" variant="body2" sx={{ color: "#6B7280" }}>
             Manage official inquiry details, head office staff directory, and review citizen inquiries from one unified place.
           </Typography>
         </div>

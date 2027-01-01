@@ -2,8 +2,10 @@ import { FC, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Lightbulb, Rocket, Package, Briefcase, BookOpen, Heart } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import PublicPageHero from "../../../components/public/PublicPageHero.tsx";
+import { PublicSectionHeader } from "../../../components/public/PublicPrimitives.tsx";
 
-const TypewriterText = ({ text, delay = 50 }: { text: string, delay?: number }) => {
+const TypewriterText = ({ text, delay = 50 }: { text: string; delay?: number }) => {
   const [displayedText, setDisplayedText] = useState("");
   const [index, setIndex] = useState(0);
 
@@ -31,7 +33,7 @@ const TypewriterText = ({ text, delay = 50 }: { text: string, delay?: number }) 
         <motion.span
           animate={{ opacity: [0, 1, 0] }}
           transition={{ repeat: Infinity, duration: 0.8 }}
-          className="inline-block ml-1 w-[2px] h-[1em] bg-white/70 align-middle -mt-1"
+          className="inline-block ml-1 w-[2px] h-[1em] bg-[#C85A91] align-middle -mt-1"
         />
       )}
     </span>
@@ -41,293 +43,218 @@ const TypewriterText = ({ text, delay = 50 }: { text: string, delay?: number }) 
 const StrategicObjectivesScreen: FC = () => {
   const { t } = useTranslation();
 
-  const sections = [
+  const valuesItems = (t("strategic.values.items", { returnObjects: true }) as {
+    key: string;
+    value: string;
+  }[]) || [];
+  const portfolioItems = (t("strategic.gapFilling.portfolioItems", { returnObjects: true }) as string[]) || [];
+  const riskItems = (t("strategic.gapFilling.riskItems", { returnObjects: true }) as string[]) || [];
+  const investorMatchingItems =
+    (t("strategic.investorMatching.items", { returnObjects: true }) as string[]) || [];
+  const knowledgeItems = (t("strategic.knowledge.items", { returnObjects: true }) as string[]) || [];
+
+  const identityCards = [
     {
-      title: t('strategic.vision.title'),
-      icon: Lightbulb,
-      gradient: "from-blue-500 to-blue-600",
-      borderColor: "border-blue-200",
-      summary: t('strategic.vision.summary'),
-      content: (
-        <p className="text-gray-600 leading-relaxed">
-          {t('strategic.vision.content')}
-        </p>
-      ),
-    },
-    {
-      title: t('strategic.mission.title'),
+      title: t("strategic.mission.title"),
+      eyebrow: "01",
       icon: Rocket,
-      gradient: "from-indigo-500 to-indigo-600",
-      borderColor: "border-indigo-200",
-      summary: t('strategic.mission.summary'),
-      content: (
-        <p className="text-gray-600 leading-relaxed">
-          {t('strategic.mission.content')}
-        </p>
-      ),
+      accent: "#6D28D9",
+      tint: "#F5F3FF",
+      body: <p className="text-sm text-[#475569] leading-relaxed">{t("strategic.mission.content")}</p>,
     },
     {
-      title: t('strategic.gapFilling.title'),
-      icon: Package,
-      gradient: "from-emerald-500 to-emerald-600",
-      borderColor: "border-emerald-200",
-      summary: t('strategic.gapFilling.summary'),
-      content: (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <h4 className="font-semibold text-gray-800 mb-2">{t('strategic.gapFilling.portfolioDev')}</h4>
-            <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600">
-              {(t('strategic.gapFilling.portfolioItems', { returnObjects: true }) as string[]).map((item: string, idx: number) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-gray-800 mb-2">{t('strategic.gapFilling.riskProcess')}</h4>
-            <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600">
-              {(t('strategic.gapFilling.riskItems', { returnObjects: true }) as string[]).map((item: string, idx: number) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: t('strategic.investorMatching.title'),
-      icon: Briefcase,
-      gradient: "from-amber-500 to-amber-600",
-      borderColor: "border-amber-200",
-      summary: t('strategic.investorMatching.summary'),
-      content: (
-        <div>
-          <h4 className="font-semibold text-gray-800 mb-2">{t('strategic.investorMatching.heading')}</h4>
-          <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600">
-            {(t('strategic.investorMatching.items', { returnObjects: true }) as string[]).map((item: string, idx: number) => (
-              <li key={idx}>{item}</li>
-            ))}
-          </ul>
-        </div>
-      ),
-    },
-    {
-      title: t('strategic.knowledge.title'),
-      icon: BookOpen,
-      gradient: "from-violet-500 to-violet-600",
-      borderColor: "border-violet-200",
-      summary: t('strategic.knowledge.summary'),
-      content: (
-        <div>
-          <h4 className="font-semibold text-gray-800 mb-2">{t('strategic.knowledge.heading')}</h4>
-          <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600">
-            {(t('strategic.knowledge.items', { returnObjects: true }) as string[]).map((item: string, idx: number) => (
-              <li key={idx}>{item}</li>
-            ))}
-          </ul>
-        </div>
-      ),
-    },
-    {
-      title: t('strategic.values.title'),
-      icon: Heart,
-      gradient: "from-rose-500 to-rose-600",
-      borderColor: "border-rose-200",
-      summary: t('strategic.values.summary'),
-      content: (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-          {(t('strategic.values.items', { returnObjects: true }) as { key: string; value: string }[]).map((item, idx) => (
-            <div key={idx} className="text-center p-3 bg-gray-50 rounded-xl">
-              <span className="block font-semibold text-gray-800 text-sm mb-1">{item.key}</span>
-              <span className="text-xs text-gray-500">{item.value}</span>
-            </div>
-          ))}
-        </div>
-      ),
+      title: t("strategic.vision.title"),
+      eyebrow: "02",
+      icon: Lightbulb,
+      accent: "#7B1E4A",
+      tint: "#FDF2F7",
+      body: <p className="text-sm text-[#475569] leading-relaxed">{t("strategic.vision.content")}</p>,
     },
   ];
 
+  return (
+    <div id="strategic-objectives" className="min-h-screen bg-[#F5F6F8]">
+      <PublicPageHero
+        badge={t("strategic.eyebrow", "STRATEGIC DIRECTION")}
+        title={t("strategic.sectionTitle")}
+        subtitle={t("strategic.sectionSubtitle")}
+        breadcrumbs={[
+          { label: t("strategic.sectionTitle") },
+        ]}
+      />
 
-  // Apply dark mode styling overrides to sections
-  const redesignedSections = sections.map((sec) => {
-    if (sec.title === t('strategic.values.title')) {
-      return {
-        ...sec,
-        content: (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
-            {(t('strategic.values.items', { returnObjects: true }) as { key: string; value: string }[]).map((item, valIdx) => (
-              <div key={valIdx} className="flex items-start gap-3 group/item">
-                <div className="w-1.5 h-1.5 rounded-full bg-rose-500/60 group-hover/item:bg-rose-500 mt-2 shrink-0 transition-colors"></div>
+      {/* Core Identity: Mission, Vision & Values */}
+      <section className="py-12 sm:py-16">
+        <div className="pub-container space-y-8">
+          <PublicSectionHeader
+            title={t("strategic.sectionTitle")}
+            subtitle={t("strategic.sectionSubtitle")}
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {identityCards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.title}
+                  className="bg-white border border-[#E5E7EB] rounded-[4px] p-7 sm:p-8 flex flex-col"
+                >
+                  <div className="flex items-center justify-between mb-5">
+                    <div
+                      className="w-10 h-10 rounded-[4px] flex items-center justify-center"
+                      style={{ backgroundColor: card.tint, color: card.accent }}
+                    >
+                      <Icon size={20} strokeWidth={1.75} />
+                    </div>
+                    <span className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#94A3B8]">
+                      {card.eyebrow}
+                    </span>
+                  </div>
+                  <h3 className="text-xl font-bold text-[#0F172A] mb-3">{card.title}</h3>
+                  <div
+                    className="w-8 h-[2px] mb-4"
+                    style={{ backgroundColor: card.accent }}
+                    aria-hidden="true"
+                  />
+                  {card.body}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Values Card */}
+          <div className="bg-white border border-[#E5E7EB] rounded-[4px] p-7 sm:p-8">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-10 h-10 rounded-[4px] bg-[#FDF2F7] text-[#7B1E4A] flex items-center justify-center">
+                <Heart size={20} strokeWidth={1.75} />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-[#0F172A]">{t("strategic.values.title")}</h3>
+                <p className="text-xs text-[#64748B]">{t("strategic.values.summary")}</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              {valuesItems.map((item, valIdx) => (
+                <div
+                  key={valIdx}
+                  className="bg-[#F8FAFC] border border-[#E5E7EB] rounded-[4px] p-4"
+                >
+                  <span className="font-bold text-[#7B1E4A] text-xs uppercase tracking-wider block mb-1.5">
+                    {item.key}
+                  </span>
+                  <span className="text-sm text-[#475569] block leading-relaxed">
+                    {item.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Institutional Quote Banner */}
+          <div className="relative bg-[#0F172A] border border-slate-800 rounded-[4px] overflow-hidden">
+            <div className="h-[3px] w-full bg-[#7B1E4A]" aria-hidden="true" />
+            <div className="py-10 sm:py-12 px-6 sm:px-10 text-center">
+              <blockquote className="text-lg sm:text-2xl text-white italic font-medium max-w-3xl mx-auto leading-relaxed min-h-[72px] flex items-center justify-center">
+                <TypewriterText text={t("strategic.quote")} delay={40} />
+              </blockquote>
+            </div>
+          </div>
+
+          {/* Core Strategy Cards */}
+          <div className="space-y-6">
+            {/* Gap Filling */}
+            <div className="bg-white border border-[#E5E7EB] border-l-[3px] border-l-[#7B1E4A] rounded-[4px] p-7 sm:p-8">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-10 h-10 rounded-[4px] bg-[#FDF2F7] text-[#7B1E4A] flex items-center justify-center">
+                  <Package size={20} strokeWidth={1.75} />
+                </div>
                 <div>
-                  <span className="block font-semibold text-gray-800 dark:text-gray-100 text-sm mb-0.5">{item.key}</span>
-                  <span className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{item.value}</span>
+                  <h3 className="text-xl font-bold text-[#0F172A]">
+                    {t("strategic.gapFilling.title")}
+                  </h3>
+                  <p className="text-xs text-[#64748B]">{t("strategic.gapFilling.summary")}</p>
                 </div>
               </div>
-            ))}
-          </div>
-        )
-      };
-    }
-    if (sec.title === t('strategic.vision.title') || sec.title === t('strategic.mission.title')) {
-      return {
-        ...sec,
-        content: (
-          <p className="text-gray-600 dark:text-gray-300 leading-relaxed font-body">
-            {sec.title === t('strategic.vision.title')
-              ? t('strategic.vision.content')
-              : t('strategic.mission.content')}
-          </p>
-        )
-      };
-    }
-    if (sec.title === t('strategic.gapFilling.title')) {
-      return {
-        ...sec,
-        content: (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-body">
-            <div>
-              <h4 className="font-semibold text-gray-800 dark:text-gray-100 mb-2">{t('strategic.gapFilling.portfolioDev')}</h4>
-              <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600 dark:text-gray-300">
-                {(t('strategic.gapFilling.portfolioItems', { returnObjects: true }) as string[]).map((item: string, idx: number) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-[#F8FAFC] border border-[#E5E7EB] rounded-[4px] p-5">
+                  <h4 className="font-bold text-[#0F172A] text-sm mb-3">
+                    {t("strategic.gapFilling.portfolioDev")}
+                  </h4>
+                  <ul className="space-y-2 text-sm text-[#475569]">
+                    {portfolioItems.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#7B1E4A] shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="bg-[#F8FAFC] border border-[#E5E7EB] rounded-[4px] p-5">
+                  <h4 className="font-bold text-[#0F172A] text-sm mb-3">
+                    {t("strategic.gapFilling.riskProcess")}
+                  </h4>
+                  <ul className="space-y-2 text-sm text-[#475569]">
+                    {riskItems.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#7B1E4A] shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </div>
-            <div>
-              <h4 className="font-semibold text-gray-800 dark:text-gray-100 mb-2">{t('strategic.gapFilling.riskProcess')}</h4>
-              <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600 dark:text-gray-300">
-                {(t('strategic.gapFilling.riskItems', { returnObjects: true }) as string[]).map((item: string, idx: number) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )
-      };
-    }
-    if (sec.title === t('strategic.investorMatching.title')) {
-      return {
-        ...sec,
-        content: (
-          <div className="font-body">
-            <h4 className="font-semibold text-gray-800 dark:text-gray-100 mb-2">{t('strategic.investorMatching.heading')}</h4>
-            <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600 dark:text-gray-300">
-              {(t('strategic.investorMatching.items', { returnObjects: true }) as string[]).map((item: string, idx: number) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        )
-      };
-    }
-    if (sec.title === t('strategic.knowledge.title')) {
-      return {
-        ...sec,
-        content: (
-          <div className="font-body">
-            <h4 className="font-semibold text-gray-800 dark:text-gray-100 mb-2">{t('strategic.knowledge.heading')}</h4>
-            <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600 dark:text-gray-300">
-              {(t('strategic.knowledge.items', { returnObjects: true }) as string[]).map((item: string, idx: number) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        )
-      };
-    }
-    return sec;
-  });
 
-  const renderCoreCard = (section: any) => {
-    const Icon = section.icon;
-    return (
-      <div className="relative mt-8 group h-full">
-        <div className="bg-[#fafafa] dark:bg-dark-surface border-[1.5px] border-gray-200 dark:border-gray-700 pt-14 pb-10 px-8 text-center h-full transition-all duration-300 hover:shadow-xl hover:border-gray-300 dark:hover:border-gray-600 rounded-sm">
-          {/* Overlapping Icon */}
-          <div className="absolute -top-9 left-1/2 -translate-x-1/2 w-[72px] h-[72px] bg-primary dark:bg-primary-dark rounded-full flex items-center justify-center z-10 transition-transform duration-300 group-hover:scale-110 shadow-md">
-            <Icon size={32} className="text-white" strokeWidth={1.5} />
-          </div>
-
-          <h3 className="text-lg font-bold text-[#333] dark:text-gray-100 uppercase tracking-[0.15em] mb-4 font-sans mt-2">
-            {section.title}
-          </h3>
-          
-          <div className="w-8 h-[2px] bg-gray-400 dark:bg-gray-500 mx-auto mb-6 transition-all duration-300 group-hover:w-12 group-hover:bg-primary dark:group-hover:bg-primary-light" />
-
-          <div className="text-base text-gray-500 dark:text-gray-400 leading-relaxed font-body">
-            {section.title === t('strategic.vision.title') ? (
-              t('strategic.vision.content')
-            ) : section.title === t('strategic.mission.title') ? (
-              t('strategic.mission.content')
-            ) : section.title === t('strategic.values.title') ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 text-left">
-                {(t('strategic.values.items', { returnObjects: true }) as { key: string; value: string }[]).map((item, valIdx) => (
-                  <div key={valIdx} className="bg-white dark:bg-dark-bg p-3 rounded-md shadow-sm border border-gray-100 dark:border-gray-800 hover:-translate-y-0.5 transition-transform">
-                    <span className="font-bold text-gray-700 dark:text-gray-300 text-xs uppercase tracking-wider block mb-1">{item.key}</span>
-                    <span className="text-sm text-gray-500 block leading-snug">{item.value}</span>
+            {/* Investor Matching & Knowledge */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-white border border-[#E5E7EB] rounded-[4px] p-7 sm:p-8">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-[4px] bg-[#FDF2F7] text-[#7B1E4A] flex items-center justify-center">
+                    <Briefcase size={20} strokeWidth={1.75} />
                   </div>
-                ))}
+                  <h3 className="text-lg font-bold text-[#0F172A]">
+                    {t("strategic.investorMatching.title")}
+                  </h3>
+                </div>
+                <h4 className="font-semibold text-[#0F172A] text-sm mb-3">
+                  {t("strategic.investorMatching.heading")}
+                </h4>
+                <ul className="space-y-2 text-sm text-[#475569]">
+                  {investorMatchingItems.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5">
+                      <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#7B1E4A] shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            ) : (
-              <div className="text-left">
-                {section.content}
+
+              <div className="bg-white border border-[#E5E7EB] rounded-[4px] p-7 sm:p-8">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-[4px] bg-[#F5F3FF] text-[#6D28D9] flex items-center justify-center">
+                    <BookOpen size={20} strokeWidth={1.75} />
+                  </div>
+                  <h3 className="text-lg font-bold text-[#0F172A]">
+                    {t("strategic.knowledge.title")}
+                  </h3>
+                </div>
+                <h4 className="font-semibold text-[#0F172A] text-sm mb-3">
+                  {t("strategic.knowledge.heading")}
+                </h4>
+                <ul className="space-y-2 text-sm text-[#475569]">
+                  {knowledgeItems.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5">
+                      <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#6D28D9] shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            )}
+            </div>
           </div>
         </div>
-      </div>
-    );
-  };
-
-  return (
-    <section id="strategic-objectives" className="bg-white dark:bg-dark-bg py-16 sm:py-20">
-      <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          className="text-center mb-14"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-3 font-sans tracking-tight">
-            {t('strategic.sectionTitle')}
-          </h2>
-          <div className="w-16 h-1 bg-primary mx-auto rounded-full mb-4" />
-          <p className="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto text-lg font-body">
-            {t('strategic.sectionSubtitle')}
-          </p>
-        </motion.div>
-
-        {/* Set 1: Core Identity (Vision, Mission, Values) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10 mb-16 pt-4">
-          <div>{renderCoreCard(redesignedSections[1])}</div> {/* Mission */}
-          <div>{renderCoreCard(redesignedSections[0])}</div> {/* Vision */}
-          <div className="md:col-span-2">{renderCoreCard(redesignedSections[5])}</div> {/* Values */}
-        </div>
-
-        {/* Quote Banner */}
-        <motion.div
-          className="mb-12 relative rounded-2xl overflow-hidden shadow-sm"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <div className="bg-gradient-to-r from-primary to-primary-dark py-12 px-6 text-center">
-            <blockquote className="text-xl sm:text-2xl text-white/95 italic font-sans font-medium max-w-3xl mx-auto leading-relaxed min-h-[80px] flex items-center justify-center">
-              <TypewriterText text={t('strategic.quote')} delay={40} />
-            </blockquote>
-          </div>
-        </motion.div>
-
-        {/* Set 2: Core Strategy (Gap Filling, Investor Matching, Knowledge) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10 mb-8 pt-4">
-          <div className="md:col-span-2">{renderCoreCard(redesignedSections[2])}</div>
-          <div>{renderCoreCard(redesignedSections[3])}</div>
-          <div>{renderCoreCard(redesignedSections[4])}</div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 };
 

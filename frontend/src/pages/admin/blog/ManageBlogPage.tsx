@@ -81,9 +81,9 @@ const ManageBlogScreen = () => {
     }, [showAlert]);
 
     return (
-        <Box sx={{ padding: 4 }}>
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-                <Typography variant="h4" sx={{color:'#003893'}} fontWeight="bold">
+        <Box className="admin-page" sx={{ padding: 4 }}>
+            <Box className="admin-page-heading" display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+                <Typography component="h1" className="admin-page-title" variant="h4" sx={{color:'#003893'}} fontWeight="bold">
                     Manage Blog
                 </Typography>
                 <Button

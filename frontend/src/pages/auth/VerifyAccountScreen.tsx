@@ -4,161 +4,170 @@ import {TextField, CircularProgress, InputAdornment} from "@mui/material";
 import {useAlert} from "../../components/common/AlertContextScreen.tsx";
 import authApi from "../../api/AuthApi";
 import {ApiResponse} from "../../utils/ApiResponse.ts";
-import AuthLayout from "../../components/layout/AuthLayout.tsx";
-import AccountVerificationDialog from "../../components/common/AccountVerificationDialog.tsx";
+import PublicAuthLayout from "../../components/public/PublicAuthLayout.tsx";
+import authVerifyAccountImg from "../../assets/auth/auth-verify-account.jpg";
 import {Mail, KeyRound, ShieldCheck, ArrowLeft, RefreshCw} from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { authInputSx } from "./authStyles.ts";
 
 const VerifyAccountScreen = () => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const {email: emailFromUrl} = useParams<{ email: string }>();
-    const [email, setEmail] = useState<string>(emailFromUrl || "");
-    const [emailOtp, setEmailOtp] = useState<string>("");
+    const [email, setEmail] = useState("");
+    const [emailOtp, setEmailOtp] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    const [errors, setErrors] = useState<{ email?: string; emailOtp?: string; general?: string }>({});
+    const navigate = useNavigate();
     const {showAlert} = useAlert();
-    const [openDialog, setOpenDialog] = useState(true);
 
     useEffect(() => {
-        if (emailFromUrl) setEmail(emailFromUrl);
+        if (emailFromUrl) {
+            setEmail(decodeURIComponent(emailFromUrl));
+        }
     }, [emailFromUrl]);
 
     const handleVerifyAccount = async () => {
-        if (!email || !emailOtp) {
-            showAlert(t('messages.emailOtpRequired'), "error");
+        setErrors({});
+        const trimmedEmail = email.trim();
+        const trimmedOtp = emailOtp.trim();
+        const newErrors: { email?: string; emailOtp?: string } = {};
+
+        if (!trimmedEmail) {
+            newErrors.email = t('messages.emailRequired', 'Email is required');
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+            newErrors.email = 'Please enter a valid email address';
+        }
+
+        if (!trimmedOtp) {
+            newErrors.emailOtp = t('messages.otpRequired', 'OTP is required');
+        } else if (trimmedOtp.length < 4) {
+            newErrors.emailOtp = 'Please enter a valid OTP code';
+        }
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
             return;
         }
 
         setIsLoading(true);
         try {
-            const response = (await authApi.verifyEmailOtp({email, emailOtp})) as ApiResponse;
+            const response = (await authApi.verifyEmailOtp({
+                email: trimmedEmail,
+                emailOtp: trimmedOtp,
+            })) as ApiResponse;
 
-            if (response?.status === true) {
+            if (response.status) {
                 showAlert(t('messages.accountVerified'), "success");
-                setTimeout(() => navigate("/login", {replace: true}), 2000);
+                navigate("/login");
             } else {
-                showAlert(response?.message || t('messages.otpVerificationFailed'), "error");
+                const msg = response.message || t('messages.verificationFailed');
+                setErrors({ emailOtp: msg });
+                showAlert(msg, "error");
             }
-        } catch {
-            showAlert(t('messages.verificationFailed'), "error");
+        } catch (err: any) {
+            const msg = err?.response?.data?.message || t('messages.verificationFailed');
+            setErrors({ emailOtp: msg });
+            showAlert(msg, "error");
         } finally {
             setIsLoading(false);
         }
     };
 
-    const glassInputSx = {
-        "& .MuiOutlinedInput-root": {
-            backgroundColor: "rgba(255, 255, 255, 0.08)",
-            backdropFilter: "blur(8px)",
-            borderRadius: "14px",
-            color: "#ffffff",
-            transition: "all 0.2s ease-in-out",
-            "& fieldset": {
-                borderColor: "rgba(255, 255, 255, 0.22)",
-            },
-            "&:hover fieldset": {
-                borderColor: "rgba(235, 120, 180, 0.6)",
-            },
-            "&.Mui-focused": {
-                backgroundColor: "rgba(255, 255, 255, 0.12)",
-                "& fieldset": {
-                    borderColor: "#e279b5",
-                    borderWidth: "1.5px",
-                },
-            },
-        },
-        "& .MuiInputLabel-root": {
-            color: "rgba(255, 255, 255, 0.75)",
-            "&.Mui-focused": {
-                color: "#f8a5d3",
-                fontWeight: 600,
-            },
-        },
-        "& .MuiInputBase-input": {
-            color: "#ffffff",
-        },
-    };
-
     return (
-        <>
-            <AccountVerificationDialog
-                openDialog={openDialog}
-                handleCloseDialog={() => setOpenDialog(false)}
-            />
+        <PublicAuthLayout
+            title={t('auth.verify.title')}
+            subtitle={t('auth.verify.subtitle')}
+            brandingHeading={t('auth.verify.almostThere')}
+            brandingText={t('auth.verify.almostText')}
+            heroImage={authVerifyAccountImg}
+            badgeText="ACCOUNT VERIFICATION"
+        >
+            <div className="space-y-4">
+                {errors.general && (
+                    <div className="p-3 rounded-[4px] bg-red-50 border border-red-200 border-l-[3px] border-l-red-600 text-red-700 text-xs font-medium">
+                        {errors.general}
+                    </div>
+                )}
 
-            <AuthLayout
-                title={t('auth.verify.title')}
-                subtitle={t('auth.verify.subtitle')}
-                brandingHeading={t('auth.verify.almostThere')}
-                brandingText={t('auth.verify.almostText')}
-            >
-                <div className="space-y-4">
-                    {!emailFromUrl && (
-                        <TextField
-                            label={t('auth.email')}
-                            type="email"
-                            fullWidth
-                            value={email}
-                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
-                            required
-                            sx={glassInputSx}
-                            onKeyDown={(e) => { if (e.key === " ") e.preventDefault(); }}
-                            InputProps={{
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <Mail size={18} className="text-white/60" />
-                                    </InputAdornment>
-                                ),
-                            }}
-                        />
-                    )}
-
+                {!emailFromUrl && (
                     <TextField
-                        label={t('auth.verify.emailOtp')}
-                        type="text"
+                        label={t('auth.email')}
+                        type="email"
                         fullWidth
-                        value={emailOtp}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmailOtp(e.target.value)}
+                        value={email}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setEmail(e.target.value);
+                            if (errors.email || errors.general) {
+                                setErrors((prev) => ({ ...prev, email: undefined, general: undefined }));
+                            }
+                        }}
                         required
-                        inputProps={{maxLength: 8}}
-                        sx={glassInputSx}
+                        error={!!errors.email}
+                        helperText={errors.email}
+                        sx={authInputSx}
+                        onKeyDown={(e) => { if (e.key === " ") e.preventDefault(); }}
                         InputProps={{
                             endAdornment: (
                                 <InputAdornment position="end">
-                                    <KeyRound size={18} className="text-white/60" />
+                                    <Mail size={17} className="text-[#94A3B8]" />
                                 </InputAdornment>
                             ),
                         }}
                     />
+                )}
 
-                    <div className="flex justify-end">
-                        <button
-                            type="button"
-                            onClick={() => navigate("/resend-otp")}
-                            className="text-sm text-pink-300 hover:text-pink-200 hover:underline font-medium flex items-center gap-1 transition-colors"
-                        >
-                            <RefreshCw size={14} /> {t('auth.verify.didntReceive')}
-                        </button>
-                    </div>
+                <TextField
+                    label={t('auth.verify.emailOtp')}
+                    type="text"
+                    fullWidth
+                    value={emailOtp}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                        setEmailOtp(e.target.value);
+                        if (errors.emailOtp || errors.general) {
+                            setErrors((prev) => ({ ...prev, emailOtp: undefined, general: undefined }));
+                        }
+                    }}
+                    required
+                    error={!!errors.emailOtp}
+                    helperText={errors.emailOtp}
+                    inputProps={{maxLength: 8}}
+                    sx={authInputSx}
+                    InputProps={{
+                        endAdornment: (
+                            <InputAdornment position="end">
+                                <KeyRound size={17} className="text-[#94A3B8]" />
+                            </InputAdornment>
+                        ),
+                    }}
+                />
 
-                    <button
-                        onClick={handleVerifyAccount}
-                        disabled={isLoading}
-                        className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#8C2963] via-[#a03273] to-[#6B1D4A] hover:from-[#9C3872] hover:to-[#8C2963] text-white font-semibold py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[#8C2963]/30 hover:shadow-xl hover:shadow-[#8C2963]/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                        {isLoading ? <CircularProgress size={22} color="inherit" /> : <><ShieldCheck size={18} /> {t('auth.verify.verifyButton')}</>}
-                    </button>
-
+                <div className="flex justify-end">
                     <button
                         type="button"
-                        onClick={() => navigate("/login")}
-                        className="w-full flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/20 hover:border-pink-400/50 text-white font-medium py-3 rounded-xl transition-all duration-200 text-sm backdrop-blur-sm"
+                        onClick={() => navigate("/resend-otp")}
+                        className="text-xs sm:text-sm text-[#7B1E4A] hover:text-[#63173B] hover:underline font-semibold inline-flex items-center gap-1.5 text-right transition-colors cursor-pointer"
                     >
-                        <ArrowLeft size={16} /> {t('auth.backToLogin')}
+                        <RefreshCw size={13} className="shrink-0" /> <span>{t('auth.verify.didntReceive')}</span>
                     </button>
                 </div>
-            </AuthLayout>
-        </>
+
+                <button
+                    onClick={handleVerifyAccount}
+                    disabled={isLoading}
+                    className="w-full flex items-center justify-center gap-2 bg-[#7B1E4A] hover:bg-[#63173B] text-white font-semibold py-3.5 rounded-[4px] transition-colors duration-150 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer text-sm"
+                >
+                    {isLoading ? <CircularProgress size={20} color="inherit" /> : <><ShieldCheck size={17} /> {t('auth.verify.verifyButton')}</>}
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => navigate("/login")}
+                    className="w-full flex items-center justify-center gap-2 bg-white hover:bg-[#F8FAFC] border border-[#D1D5DB] hover:border-[#7B1E4A] text-[#0F172A] font-semibold py-3 rounded-[4px] transition-colors text-sm cursor-pointer"
+                >
+                    <ArrowLeft size={15} /> {t('auth.backToLogin')}
+                </button>
+            </div>
+        </PublicAuthLayout>
     );
 };
 
